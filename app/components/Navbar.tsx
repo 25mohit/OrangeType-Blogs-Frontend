@@ -23,10 +23,10 @@ export default function Navbar() {
                     {/* <Link href="/" className="text-2xl font-bold">
                         <span className="text-orange-500">Orange</span>Type Blogs
                     </Link> */}
-                    <span className="flex items-center font-semibold gap-3 text-xl select-none">
+                    <Link href="/" className="flex items-center cursor-pointer font-semibold gap-3 text-xl select-none">
                         <OrangeTypeLogo className="w-45 h-fit" />
                         Blogs
-                    </span>
+                    </Link>
 
                     {/* Desktop Menu */}
                     <div className="hidden md:flex items-center gap-8">
