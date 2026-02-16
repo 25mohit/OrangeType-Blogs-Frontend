@@ -15,8 +15,9 @@ export default function Home() {
 
         </div>
       </section>
+
       {/* Blogs */}
-      <section className="max-w-7xl mx-auto p-4 bg-white flex flex-col gap-6  ">
+      <section className="max-w-7xl mx-auto p-4 bg-white flex flex-col gap-6">
         <h1 className="text-2xl text-heading font-semibold border-b border-primary border-b-2 pb-1 w-fit">Featured Blogs</h1>
         <div className="flex gap-4">
           <div style={{ backgroundImage: "url('/hero.jpg')", backgroundSize: "cover", backgroundPosition: "center" }} className="w-3/4 gap-25 text-white p-4 border border-gray-200 rounded-lg flex flex-col justify-between">
@@ -47,6 +48,67 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Latest Blogs */}
+      <section className="max-w-7xl mx-auto p-4 bg-white flex flex-col gap-6">
+        <h1 className="text-2xl text-heading font-semibold border-b border-primary border-b-2 pb-1 w-fit">Latest Blogs</h1>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <div className="flex flex-col gap-3">
+            <Image className="rounded-lg" src="/hero.jpg" alt="Blog 1" width={500} height={300} />
+            <h2 className="text-lg font-semibold text-heading">Mastering the Art of Typing and Speed</h2>
+            <div className="flex items-center gap-2 text-sm">
+              <FaUser />
+              <span>John Doe</span>
+              <span>April 1, 2026</span>
+            </div>
+          </div>
+          <div className="flex flex-col gap-3">
+            <Image className="rounded-lg" src="/hero.jpg" alt="Blog 1" width={500} height={300} />
+            <h2 className="text-lg font-semibold text-heading">Mastering the Art of Typing and Speed</h2>
+            <div className="flex items-center gap-2 text-sm">
+              <FaUser />
+              <span>John Doe</span>
+              <span>April 1, 2026</span>
+            </div>
+          </div>
+          <div className="flex flex-col gap-3">
+            <Image className="rounded-lg" src="/hero.jpg" alt="Blog 1" width={500} height={300} />
+            <h2 className="text-lg font-semibold text-heading">Mastering the Art of Typing and Speed</h2>
+            <div className="flex items-center gap-2 text-sm">
+              <FaUser />
+              <span>John Doe</span>
+              <span>April 1, 2026</span>
+            </div>
+          </div>
+          <div className="flex flex-col gap-3">
+            <Image className="rounded-lg" src="/hero.jpg" alt="Blog 1" width={500} height={300} />
+            <h2 className="text-lg font-semibold text-heading">Mastering the Art of Typing and Speed</h2>
+            <div className="flex items-center gap-2 text-sm">
+              <FaUser />
+              <span>John Doe</span>
+              <span>April 1, 2026</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Write a Blog */}
+      <div className="w-full flex justify-center px-4 my-6">
+        <div className="w-full max-w-4xl bg-gradient-to-r from-orange-400 to-orange-600 rounded-lg shadow-lg py-10 px-6 text-center">
+          <h2 className="text-white text-2xl md:text-3xl font-semibold">
+            Start Writing Today!
+          </h2>
+
+          <p className="text-orange-100 mt-2 text-sm md:text-base">
+            Join our community and share your ideas with the world.
+          </p>
+
+          <button className="mt-6 bg-primary cursor-pointer hover:bg-orange-700 text-white px-6 py-2 rounded-md shadow-md transition duration-300">
+            Write a Blog
+          </button>
+        </div>
+      </div>
+
     </div>
   );
 }
