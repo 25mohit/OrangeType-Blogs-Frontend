@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Montserrat  } from "next/font/google";
 import "./globals.css";
 import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
 
 const montserrat = Montserrat({
   subsets: ["latin"],
@@ -23,10 +24,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
+      style={{ backgroundColor: "#f5f5f5" }}
         className={`${montserrat.variable} antialiased`}
       >
         <Navbar />
         {children}
+        <Footer />
       </body>
     </html>
   );
