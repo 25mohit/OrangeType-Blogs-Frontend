@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Squash as Hamburger } from "hamburger-react";
+import { OrangeTypeLogo } from "@/app/icons";
 
 const navLinks = [
     { name: "Home", href: "/" },
@@ -19,9 +20,13 @@ export default function Navbar() {
                 <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
 
                     {/* Logo */}
-                    <Link href="/" className="text-2xl font-bold">
+                    {/* <Link href="/" className="text-2xl font-bold">
                         <span className="text-orange-500">Orange</span>Type Blogs
-                    </Link>
+                    </Link> */}
+                    <span className="flex items-center font-semibold gap-3 text-xl select-none">
+                        <OrangeTypeLogo className="w-45 h-fit" />
+                        Blogs
+                    </span>
 
                     {/* Desktop Menu */}
                     <div className="hidden md:flex items-center gap-8">
@@ -38,7 +43,7 @@ export default function Navbar() {
                         <div className="flex items-center gap-2">
                             <Link
                                 href="/write"
-                                className="bg-orange-500 text-white px-5 py-2 rounded-lg hover:bg-orange-600 transition"
+                                className="bg-primary text-white px-5 py-2 rounded-lg hover:bg-orange-600 transition"
                             >
                                 Write a Blog
                             </Link>
@@ -78,7 +83,7 @@ export default function Navbar() {
                     <Link
                         href="/write"
                         onClick={() => setOpen(false)}
-                        className="bg-orange-500 text-white px-4 py-2 rounded-lg text-center"
+                        className="bg-primary text-white px-4 py-2 rounded-lg text-center"
                     >
                         Write a Blog
                     </Link>

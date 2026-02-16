@@ -1,0 +1,1 @@
+export { default as OrangeTypeLogo } from "./OrangeTypeLogo";
