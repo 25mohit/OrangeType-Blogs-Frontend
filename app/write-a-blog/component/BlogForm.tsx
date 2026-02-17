@@ -29,6 +29,7 @@ const BlogForm = () => {
             fileInputRef.current.value = ''
         }
     }
+    
     return (
         <section className='p-4 rounded-lg bg-white flex flex-col gap-4 mt-6 mb-8'>
             <h2 className='text-2xl font-bold text-heading'>Write a Blog</h2>

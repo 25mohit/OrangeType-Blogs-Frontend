@@ -73,7 +73,7 @@ const MultiChipInput = ({
                     chips.map((chip) => (
                         <div
                             key={chip}
-                            className="flex items-center gap-1 bg-primary/10 text-primary px-2 py-1 rounded-md text-sm"
+                            className="flex break-all items-center gap-1 bg-primary/10 text-primary px-2 py-1 rounded-md text-sm"
                         >
                             {chip}
                             <button

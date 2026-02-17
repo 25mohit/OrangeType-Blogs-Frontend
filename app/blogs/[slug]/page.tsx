@@ -12,6 +12,8 @@ interface Blog {
     featuredImage: string;
     metaTitle: string;
     metaDescription: string;
+    metaKeywords: string[];
+    canonicalUrl: string;
     createdAt: string;
     author: {
         name: string;
@@ -47,6 +49,13 @@ export async function generateMetadata({
     return {
         title: blog.metaTitle || blog.title,
         description: blog.metaDescription,
+         // ✅ Keywords from blog
+    keywords: blog.metaKeywords?.length
+    ? blog.metaKeywords
+    : blog.title.split(" "),
+    alternates: {
+        canonical: blog.canonicalUrl,
+      },
         openGraph: {
             title: blog.title,
             description: blog.metaDescription,
