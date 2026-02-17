@@ -29,7 +29,7 @@ const BlogForm = () => {
             fileInputRef.current.value = ''
         }
     }
-    
+
     return (
         <section className='p-4 rounded-lg bg-white flex flex-col gap-4 mt-6 mb-8'>
             <h2 className='text-2xl font-bold text-heading'>Write a Blog</h2>
@@ -86,7 +86,7 @@ const BlogForm = () => {
             </div>
 
             <div className='flex gap-4'>
-                <div className='w-3/4 flex flex-col gap-4'>
+                <div className='w-full flex flex-col gap-4'>
                     <div className='flex flex-col gap-4'>
                         <h3 className='text-lg font-bold text-heading'>Blog Content</h3>
                         <ContentForm />
@@ -97,7 +97,7 @@ const BlogForm = () => {
                         <Button outlined label='View' onClick={() => { }} />
                     </footer>
                 </div>
-                <div className='w-1/4 bg-secondary h-fit p-3 rounded-lg flex flex-col gap-4'>
+                {/* <div className='w-1/4 bg-secondary h-fit p-3 rounded-lg flex flex-col gap-4'>
                     <h3 className='text-lg font-bold text-heading leading-none'>SEO Settings</h3>
                     <div className='flex flex-col gap-4'>
                         <Input label="Meta Title" type="text" />
@@ -109,7 +109,7 @@ const BlogForm = () => {
                         />
                         <Input label="Canonical URL" type="text" />
                     </div>
-                </div>
+                </div> */}
             </div>
         </section>
     )
