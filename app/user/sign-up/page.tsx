@@ -1,8 +1,9 @@
 import React from 'react'
+import SignupUI from './component/SignupUI'
 
 const page = () => {
   return (
-    <div>page</div>
+    <SignupUI />
   )
 }
 
