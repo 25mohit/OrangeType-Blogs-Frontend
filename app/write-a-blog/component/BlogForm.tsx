@@ -27,7 +27,7 @@ const BlogForm = () => {
         }
     }
     return (
-        <section className='bg-white p-4 flex flex-col gap-4'>
+        <section className='p-4 rounded-lg bg-white flex flex-col gap-4 mb-6'>
             <h2 className='text-2xl font-bold text-heading'>Write a Blog</h2>
             <Input label="Blog Title" type="text" />
 
@@ -41,7 +41,7 @@ const BlogForm = () => {
                     <>
                         <div
                             onClick={() => fileInputRef.current?.click()}
-                            className='border-2 border-dashed border-gray-300 rounded-lg h-48 flex flex-col items-center justify-center cursor-pointer hover:border-primary transition duration-300'
+                            className='border-2 border-dashed border-gray-300 rounded-lg h-48 flex flex-col items-center justify-center cursor-pointer hover:border-primary/50 transition duration-300'
                         >
                             <FaUpload className='text-3xl text-gray-300 mb-2' />
                             <p className='text-sm text-gray-400'>
@@ -86,8 +86,8 @@ const BlogForm = () => {
                     <h3 className='text-lg font-bold text-heading'>Blog Content</h3>
                     <ContentForm />
                 </div>
-                <div className='w-1/4 bg-secondary p-4 rounded-lg flex flex-col gap-4'>
-                    <h3 className='text-lg font-bold text-heading'>SEO Settings</h3>
+                <div className='w-1/4 bg-secondary p-3 rounded-lg flex flex-col gap-4'>
+                    <h3 className='text-lg font-bold text-heading leading-none'>SEO Settings</h3>
                     <div className='flex flex-col gap-4'>
                         <Input label="Meta Title" type="text" />
                         <Input label="Meta Description" type="text" />
