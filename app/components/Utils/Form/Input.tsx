@@ -28,7 +28,7 @@ const Input = ({
         isPassword ? (showPassword ? 'text' : 'password') : type
 
     return (
-        <div id={id} className={`${small ? 'h-9' : 'h-11'} shadow-sm rounded-lg relative ${className}`}>
+        <div id={id} className={`${small ? 'h-9' : 'h-11'} shadow-sm bg-white rounded-lg relative ${className}`}>
             <input type={inputType} {...props} id={id} placeholder=" " className={`
           peer
           w-full h-full
@@ -48,6 +48,7 @@ const Input = ({
         `} />
             <label className={`
           absolute
+          rounded-lg
           left-3
           top-1/2
           -translate-y-1/2
