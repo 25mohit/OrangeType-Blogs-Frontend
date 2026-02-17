@@ -42,7 +42,7 @@ export default function Navbar() {
 
                         <div className="flex items-center gap-2">
                             <Link
-                                href="/write"
+                                href="/write-a-blog"
                                 className="bg-primary text-white px-5 py-2 rounded-lg hover:bg-orange-600 transition"
                             >
                                 Write a Blog
