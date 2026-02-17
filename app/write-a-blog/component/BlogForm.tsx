@@ -4,6 +4,7 @@ import { Image } from 'antd'
 import React, { useRef, useState } from 'react'
 import { FaTrash, FaUpload } from 'react-icons/fa'
 import ContentForm from './ContentForm'
+import Button from '@/app/components/Utils/Form/Button'
 
 const BlogForm = () => {
     const [image, setImage] = useState<File | null>(null)
@@ -82,11 +83,18 @@ const BlogForm = () => {
             </div>
 
             <div className='flex gap-4'>
-                <div className='w-3/4'>
-                    <h3 className='text-lg font-bold text-heading'>Blog Content</h3>
-                    <ContentForm />
+                <div className='w-3/4 flex flex-col gap-4'>
+                    <div className='flex flex-col gap-4'>
+                        <h3 className='text-lg font-bold text-heading'>Blog Content</h3>
+                        <ContentForm />
+                    </div>
+                    <footer className='flex gap-2'>
+                        <Button outlined label='Save as Draft' onClick={() => {}} />
+                        <Button label='Submit for Review' onClick={() => {}} />
+                        <Button outlined label='View' onClick={() => {}} />
+                    </footer>
                 </div>
-                <div className='w-1/4 bg-secondary p-3 rounded-lg flex flex-col gap-4'>
+                <div className='w-1/4 bg-secondary h-fit p-3 rounded-lg flex flex-col gap-4'>
                     <h3 className='text-lg font-bold text-heading leading-none'>SEO Settings</h3>
                     <div className='flex flex-col gap-4'>
                         <Input label="Meta Title" type="text" />
