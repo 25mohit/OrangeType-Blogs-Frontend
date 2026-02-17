@@ -5,10 +5,12 @@ import React, { useRef, useState } from 'react'
 import { FaTrash, FaUpload } from 'react-icons/fa'
 import ContentForm from './ContentForm'
 import Button from '@/app/components/Utils/Form/Button'
+import MultiChipInput from '@/app/components/Utils/Form/MultiInput'
 
 const BlogForm = () => {
     const [image, setImage] = useState<File | null>(null)
     const [preview, setPreview] = useState<string | null>(null)
+    const [tags, setTags] = useState<string[]>([])
 
     const fileInputRef = useRef<HTMLInputElement | null>(null)
 
@@ -62,13 +64,13 @@ const BlogForm = () => {
                                 alt="Preview"
                                 className='object-cover w-fit rounded-lg w-full border border-gray-300 rounded-lg'
                             />
-                        <button
-                            type="button"
-                            onClick={handleRemoveImage}
-                            className='absolute cursor-pointer top-3 right-3 bg-red-500 text-white p-2 rounded-full hover:bg-red-600 transition'
-                        >
-                            <FaTrash size={14} />
-                        </button>
+                            <button
+                                type="button"
+                                onClick={handleRemoveImage}
+                                className='absolute cursor-pointer top-3 right-3 bg-red-500 text-white p-2 rounded-full hover:bg-red-600 transition'
+                            >
+                                <FaTrash size={14} />
+                            </button>
                         </div>
                     </div>
                 )}
@@ -89,9 +91,9 @@ const BlogForm = () => {
                         <ContentForm />
                     </div>
                     <footer className='flex gap-2'>
-                        <Button outlined label='Save as Draft' onClick={() => {}} />
-                        <Button label='Submit for Review' onClick={() => {}} />
-                        <Button outlined label='View' onClick={() => {}} />
+                        <Button outlined label='Save as Draft' onClick={() => { }} />
+                        <Button label='Submit for Review' onClick={() => { }} />
+                        <Button outlined label='View' onClick={() => { }} />
                     </footer>
                 </div>
                 <div className='w-1/4 bg-secondary h-fit p-3 rounded-lg flex flex-col gap-4'>
@@ -99,6 +101,11 @@ const BlogForm = () => {
                     <div className='flex flex-col gap-4'>
                         <Input label="Meta Title" type="text" />
                         <Input label="Meta Description" type="text" />
+                        <MultiChipInput
+                            label="Enter tags"
+                            value={tags}
+                            onChange={setTags}
+                        />
                         <Input label="Canonical URL" type="text" />
                     </div>
                 </div>
