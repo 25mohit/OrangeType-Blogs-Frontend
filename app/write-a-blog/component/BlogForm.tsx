@@ -28,7 +28,7 @@ const BlogForm = () => {
         }
     }
     return (
-        <section className='p-4 rounded-lg bg-white flex flex-col gap-4 mb-6'>
+        <section className='p-4 rounded-lg bg-white flex flex-col gap-4 mt-6 mb-8'>
             <h2 className='text-2xl font-bold text-heading'>Write a Blog</h2>
             <Input label="Blog Title" type="text" />
 
@@ -55,21 +55,21 @@ const BlogForm = () => {
                         <p className='text-xs text-gray-400 leading-none'>(1200x600px recommended)</p>
                     </>
                 ) : (
-                    <div className='relative w-full'>
-                        <div className='w-full p-4'>
+                    <div className='w-full'>
+                        <div className='relative w-fit'>
                             <Image
                                 src={preview}
                                 alt="Preview"
-                                className='object-cover w-fit rounded-lg'
+                                className='object-cover w-fit rounded-lg w-full border border-gray-300 rounded-lg'
                             />
-                        </div>
                         <button
                             type="button"
                             onClick={handleRemoveImage}
-                            className='absolute top-3 right-3 bg-red-500 text-white p-2 rounded-full hover:bg-red-600 transition'
+                            className='absolute cursor-pointer top-3 right-3 bg-red-500 text-white p-2 rounded-full hover:bg-red-600 transition'
                         >
                             <FaTrash size={14} />
                         </button>
+                        </div>
                     </div>
                 )}
 
