@@ -33,9 +33,9 @@ const BlogForm = () => {
     return (
         <section className='p-4 rounded-lg bg-white flex flex-col gap-4 mt-6 mb-8'>
             <h2 className='text-2xl font-bold text-heading'>Write a Blog</h2>
-            <div className='flex gap-4'>
-            <Input className='w-1/2' label="Blog Title" type="text" />
-            <Input className='w-1/2' label="Short Description" type="text" />
+            <div className='flex gap-4 max-md:flex-col'>
+                <Input className='w-1/2 max-md:w-full' label="Blog Title" type="text" />
+                <Input className='w-1/2 max-md:w-full' label="Short Description" type="text" />
             </div>
 
             {/* Upload Image */}

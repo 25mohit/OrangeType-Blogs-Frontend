@@ -157,13 +157,13 @@ export default function AboutUsUI() {
                     <div className="flex justify-center gap-4 flex-wrap">
                         <a
                             href="/blogs"
-                            className="bg-primary cursor-pointer hover:bg-orange-700 text-white px-6 py-2 rounded-md shadow-md transition duration-300"
+                            className="bg-primary cursor-pointer hover:bg-orange-700 max-sm:px-3 max-sm:py-1 text-white px-6 py-2 rounded-md shadow-md transition duration-300"
                         >
                             Explore Blogs
                         </a>
                         <a
                             href="/write"
-                            className="border border-white px-6 py-2 rounded-lg"
+                            className="border border-white max-sm:px-3 max-sm:py-1 px-6 py-2 rounded-lg"
                         >
                             Write a Blog
                         </a>

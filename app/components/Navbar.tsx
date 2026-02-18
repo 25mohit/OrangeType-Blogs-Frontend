@@ -24,7 +24,7 @@ export default function Navbar() {
                         <span className="text-orange-500">Orange</span>Type Blogs
                     </Link> */}
                 <Link href="/" className="flex items-center cursor-pointer font-semibold gap-3 text-xl select-none">
-                    <OrangeTypeLogo className="w-45 h-fit" />
+                    <OrangeTypeLogo className="w-45 h-13" />
                     Blogs
                 </Link>
 
@@ -65,7 +65,7 @@ export default function Navbar() {
 
             {/* Mobile Sidebar */}
             <div
-                className={`fixed top-0 right-0 h-full w-[280px] bg-white shadow-lg z-50 transform transition-transform duration-300 ${isOpen ? "translate-x-0" : "translate-x-full"
+                className={`fixed top-[75px] right-0 h-[calc(100vh-80px)] rounded-l-lg w-[280px] bg-white shadow-lg z-50 transform transition-transform duration-300 ${isOpen ? "translate-x-0" : "translate-x-full"
                     } md:hidden`}
             >
                 <div className="p-6 flex flex-col gap-6">
@@ -81,7 +81,7 @@ export default function Navbar() {
                     ))}
 
                     <Link
-                        href="/write"
+                        href="/write-a-blog"
                         onClick={() => setOpen(false)}
                         className="bg-primary text-white px-4 py-2 rounded-lg text-center"
                     >
