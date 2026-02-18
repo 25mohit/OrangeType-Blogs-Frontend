@@ -3,10 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Squash as Hamburger } from "hamburger-react";
+import { OrangeTypeLogo } from "@/app/icons";
 
 const navLinks = [
     { name: "Home", href: "/" },
-    { name: "Categories", href: "/categories" },
     { name: "About", href: "/about" },
     { name: "Contact", href: "/contact" },
 ];
@@ -16,12 +16,16 @@ export default function Navbar() {
 
     return (
         <>
-            <nav className="w-full border-b border-gray-200 bg-white sticky top-0 z-50">
-                <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+            <nav className="w-full backdrop-blur-sm  sticky top-0 z-50">
+                <div className="max-w-7xl mx-auto py-4 flex items-center justify-between">
 
                     {/* Logo */}
-                    <Link href="/" className="text-2xl font-bold">
+                    {/* <Link href="/" className="text-2xl font-bold">
                         <span className="text-orange-500">Orange</span>Type Blogs
+                    </Link> */}
+                    <Link href="/" className="flex items-center cursor-pointer font-semibold gap-3 text-xl select-none">
+                        <OrangeTypeLogo className="w-45 h-fit" />
+                        Blogs
                     </Link>
 
                     {/* Desktop Menu */}
@@ -36,12 +40,20 @@ export default function Navbar() {
                             </Link>
                         ))}
 
-                        <Link
-                            href="/write"
-                            className="bg-orange-500 text-white px-5 py-2 rounded-lg hover:bg-orange-600 transition"
-                        >
-                            Write a Blog
-                        </Link>
+                        <div className="flex items-center gap-2">
+                            <Link
+                                href="/write-a-blog"
+                                className="bg-primary text-white px-5 py-2 rounded-lg hover:bg-orange-600 transition"
+                            >
+                                Write a Blog
+                            </Link>
+                            <Link
+                                href="/user/sign-in"
+                                className="bg-gray-200 text-gray-700 px-5 py-2 rounded-lg hover:bg-gray-300 transition"
+                            >
+                                Login
+                            </Link>
+                        </div>
                     </div>
 
                     {/* Mobile Hamburger */}
@@ -71,7 +83,7 @@ export default function Navbar() {
                     <Link
                         href="/write"
                         onClick={() => setOpen(false)}
-                        className="bg-orange-500 text-white px-4 py-2 rounded-lg text-center"
+                        className="bg-primary text-white px-4 py-2 rounded-lg text-center"
                     >
                         Write a Blog
                     </Link>
