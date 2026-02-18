@@ -7,7 +7,7 @@ import Input from '@/app/components/Utils/Form/Input'
 
 const SignupUI = () => {
     return (
-        <div className='flex flex-col shadow-lg gap-4 min-w-3/4 items-center bg-white p-6 rounded-lg'>
+        <div className='flex flex-col shadow-lg gap-4 min-w-3/4 max-md:min-w-full items-center bg-white p-6 rounded-lg'>
             <div className='text-center'>
                 <h1 className='text-2xl text-heading font-bold'>Create an account</h1>
                 <p>Create an account to get started</p>

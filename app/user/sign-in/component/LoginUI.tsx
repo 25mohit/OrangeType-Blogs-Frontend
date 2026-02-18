@@ -11,7 +11,7 @@ const LoginUI = () => {
         password: ''
     })
     return (
-        <div className='flex flex-col shadow-lg gap-4 min-w-3/4 items-center bg-white p-6 rounded-lg'>
+        <div className='flex flex-col shadow-lg gap-4 max-md:min-w-full min-w-3/4 items-center bg-white p-6 rounded-lg'>
             <div className='text-center'>
                 <h1 className='text-2xl text-heading font-bold'>Welcome back!</h1>
                 <p>Log in to your account</p>
