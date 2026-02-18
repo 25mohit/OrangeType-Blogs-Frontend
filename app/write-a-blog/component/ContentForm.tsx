@@ -70,91 +70,95 @@ const Toolbar = ({ editor }: { editor: Editor }) => {
         active ? { backgroundColor: '#1677ff', color: '#fff' } : {}
 
     return (
-        <div className='p-2 flex gap-2 items-center'>
+        <div className='p-2 flex flex-wrap gap-2 items-center'>
 
-            <Tooltip title="Bold">
-                <Button
-                    icon={<FaBold />}
-                    style={buttonStyle(state.isBold)}
-                    onClick={() => editor.chain().focus().toggleBold().run()}
-                />
-            </Tooltip>
+            <div className="flex gap-2">
+                <Tooltip title="Bold">
+                    <Button
+                        icon={<FaBold />}
+                        style={buttonStyle(state.isBold)}
+                        onClick={() => editor.chain().focus().toggleBold().run()}
+                    />
+                </Tooltip>
 
-            <Tooltip title="Italic">
-                <Button
-                    icon={<FaItalic />}
-                    style={buttonStyle(state.isItalic)}
-                    onClick={() => editor.chain().focus().toggleItalic().run()}
-                />
-            </Tooltip>
+                <Tooltip title="Italic">
+                    <Button
+                        icon={<FaItalic />}
+                        style={buttonStyle(state.isItalic)}
+                        onClick={() => editor.chain().focus().toggleItalic().run()}
+                    />
+                </Tooltip>
 
-            <Tooltip title="Strike">
-                <Button
-                    icon={<FaStrikethrough />}
-                    style={buttonStyle(state.isStrike)}
-                    onClick={() => editor.chain().focus().toggleStrike().run()}
-                />
-            </Tooltip>
+                <Tooltip title="Strike">
+                    <Button
+                        icon={<FaStrikethrough />}
+                        style={buttonStyle(state.isStrike)}
+                        onClick={() => editor.chain().focus().toggleStrike().run()}
+                    />
+                </Tooltip>
 
-            <Tooltip title="Code">
-                <Button
-                    icon={<FaCode />}
-                    style={buttonStyle(state.isCode)}
-                    onClick={() => editor.chain().focus().toggleCode().run()}
-                />
-            </Tooltip>
+                <Tooltip title="Code">
+                    <Button
+                        icon={<FaCode />}
+                        style={buttonStyle(state.isCode)}
+                        onClick={() => editor.chain().focus().toggleCode().run()}
+                    />
+                </Tooltip>
 
-            <Tooltip title="Highlight">
-                <Button
-                    icon={<FaHighlighter />}
-                    style={buttonStyle(state.isHighlight)}
-                    onClick={() => editor.chain().focus().toggleHighlight().run()}
-                />
-            </Tooltip>
-
-            <Divider type="vertical" />
-
-            <Tooltip title="Bullet List">
-                <Button
-                    icon={<FaListUl />}
-                    style={buttonStyle(state.isBulletList)}
-                    onClick={() => editor.chain().focus().toggleBulletList().run()}
-                />
-            </Tooltip>
-
-            <Tooltip title="Ordered List">
-                <Button
-                    icon={<FaListOl />}
-                    style={buttonStyle(state.isOrderedList)}
-                    onClick={() => editor.chain().focus().toggleOrderedList().run()}
-                />
-            </Tooltip>
-
-            <Tooltip title="Blockquote">
-                <Button
-                    icon={<FaQuoteRight />}
-                    style={buttonStyle(state.isBlockquote)}
-                    onClick={() => editor.chain().focus().toggleBlockquote().run()}
-                />
-            </Tooltip>
+                <Tooltip title="Highlight">
+                    <Button
+                        icon={<FaHighlighter />}
+                        style={buttonStyle(state.isHighlight)}
+                        onClick={() => editor.chain().focus().toggleHighlight().run()}
+                    />
+                </Tooltip>
+            </div>
 
             <Divider type="vertical" />
 
-            <LinkPopover editor={editor} />
+            <div className="flex gap-2">
+                <Tooltip title="Bullet List">
+                    <Button
+                        icon={<FaListUl />}
+                        style={buttonStyle(state.isBulletList)}
+                        onClick={() => editor.chain().focus().toggleBulletList().run()}
+                    />
+                </Tooltip>
 
-            <Tooltip title="Undo">
-                <Button
-                    icon={<FaUndo />}
-                    onClick={() => editor.chain().focus().undo().run()}
-                />
-            </Tooltip>
+                <Tooltip title="Ordered List">
+                    <Button
+                        icon={<FaListOl />}
+                        style={buttonStyle(state.isOrderedList)}
+                        onClick={() => editor.chain().focus().toggleOrderedList().run()}
+                    />
+                </Tooltip>
 
-            <Tooltip title="Redo">
-                <Button
-                    icon={<FaRedo />}
-                    onClick={() => editor.chain().focus().redo().run()}
-                />
-            </Tooltip>
+                <Tooltip title="Blockquote">
+                    <Button
+                        icon={<FaQuoteRight />}
+                        style={buttonStyle(state.isBlockquote)}
+                        onClick={() => editor.chain().focus().toggleBlockquote().run()}
+                    />
+                </Tooltip>
+
+                <Divider type="vertical" />
+
+                <LinkPopover editor={editor} />
+
+                <Tooltip title="Undo">
+                    <Button
+                        icon={<FaUndo />}
+                        onClick={() => editor.chain().focus().undo().run()}
+                    />
+                </Tooltip>
+
+                <Tooltip title="Redo">
+                    <Button
+                        icon={<FaRedo />}
+                        onClick={() => editor.chain().focus().redo().run()}
+                    />
+                </Tooltip>
+            </div>
         </div>
     )
 }
