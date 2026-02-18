@@ -22,7 +22,7 @@ const Textarea = ({
 
     return (
         <div
-            className={`relative bg-white rounded-lg shadow-sm ${className}`}
+            className={`relative border border-gray-100 bg-white rounded-lg shadow-sm ${className}`}
         >
             <textarea
                 id={id}
