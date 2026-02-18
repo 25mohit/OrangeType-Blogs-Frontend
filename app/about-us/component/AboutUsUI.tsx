@@ -5,23 +5,23 @@ import PeopleGroup from '@/app/icons/Lottie/PeopleGroup.json'
 
 export default function AboutUsUI() {
     return (
-        <div className="bg-[#f5f6f8] max-w-7xl mx-auto my-10">
+        <div className="bg-[#f5f6f8] max-w-7xl  max-2xl:px-4 mx-auto my-10">
 
 
             {/* Page Title */}
-            <h1 className="text-4xl font-bold text-center">
+            <h1 className="text-4xl font-bold text-heading text-center">
                 About Us
             </h1>
 
-            <div>
+            <div className="flex flex-col gap-8 max-sm:gap-5">
                 {/* Hero Illustration */}
                 <div className="flex justify-center">
                     <Lottie className="w-180" animationData={PeopleGroup} loop={true} />
                 </div>
 
                 {/* Intro Section */}
-                <div className="text-center max-w-3xl mx-auto mb-12">
-                    <h2 className="text-2xl font-semibold mb-4">
+                <div className="text-center max-w-3xl mx-auto">
+                    <h2 className="text-2xl text-heading font-semibold mb-4">
                         Welcome to OrangeType Blogs!
                     </h2>
                     <p className="text-gray-600  leading-9">
@@ -33,7 +33,7 @@ export default function AboutUsUI() {
 
 
                 {/* What We Publish */}
-                <div className="bg-white rounded-xl p-8 shadow-sm mb-10">
+                <div className="bg-white rounded-xl p-8 max-sm:p-5 shadow-sm">
                     <h2 className="text-2xl font-semibold mb-6 text-primary">
                         📚 What You’ll Find Here
                     </h2>
@@ -49,9 +49,9 @@ export default function AboutUsUI() {
                 </div>
 
                 {/* Our Values */}
-                <div className="grid md:grid-cols-3 gap-6 mb-16">
+                <div className="grid md:grid-cols-3 gap-6">
 
-                    <div className="bg-white p-6 rounded-xl shadow-sm">
+                    <div className="bg-white p-6 max-sm:p-5 max-sm:p-5 rounded-xl shadow-sm">
                         <h2 className="text-2xl font-semibold mb-6 text-primary">
                             🔍 Clarity
                         </h2>
@@ -61,7 +61,7 @@ export default function AboutUsUI() {
                         </p>
                     </div>
 
-                    <div className="bg-white p-6 rounded-xl shadow-sm">
+                    <div className="bg-white p-6 max-sm:p-5 rounded-xl shadow-sm">
                         <h2 className="text-2xl font-semibold mb-6 text-primary">
                             📈 Growth
                         </h2>
@@ -71,7 +71,7 @@ export default function AboutUsUI() {
                         </p>
                     </div>
 
-                    <div className="bg-white p-6 rounded-xl shadow-sm">
+                    <div className="bg-white p-6 max-sm:p-5 rounded-xl shadow-sm">
                         <h2 className="text-2xl font-semibold mb-6 text-primary">
                             🤝 Community
                         </h2>
@@ -84,7 +84,7 @@ export default function AboutUsUI() {
                 </div>
 
                 {/* How It Works */}
-                <div className="bg-white rounded-xl p-8 shadow-sm mb-12">
+                <div className="bg-white rounded-xl p-8 max-sm:p-5 shadow-sm">
                     <h2 className="text-2xl font-semibold mb-4 text-primary">
                         ⚙️ How OrangeType Blogs Works
                     </h2>
@@ -103,7 +103,7 @@ export default function AboutUsUI() {
                 </div>
 
                 {/* Why We Exist */}
-                <div className="bg-white rounded-xl p-8 shadow-sm mb-10">
+                <div className="bg-white rounded-xl p-8 max-sm:p-5 shadow-sm">
                     <h2 className="text-2xl font-semibold mb-4 text-primary">
                         🚀 Why OrangeType Exists
                     </h2>
@@ -121,7 +121,7 @@ export default function AboutUsUI() {
                 </div>
 
                 {/* Mission Section */}
-                <div className="bg-white rounded-xl p-8 shadow-sm mb-8">
+                <div className="bg-white rounded-xl p-8 max-sm:p-5 shadow-sm">
                     <h3 className="text-xl font-semibold mb-4 text-primary">
                         🎯 Our Mission
                     </h3>
@@ -133,7 +133,7 @@ export default function AboutUsUI() {
                 </div>
 
                 {/* What We Offer */}
-                <div className="bg-white rounded-xl p-8 shadow-sm mb-12">
+                <div className="bg-white rounded-xl p-8 max-sm:p-5 shadow-sm">
                     <h3 className="text-xl font-semibold mb-4 text-primary">
                         💡 What We Offer
                     </h3>
@@ -147,7 +147,7 @@ export default function AboutUsUI() {
                 </div>
 
                 {/* CTA Section */}
-                <div className="bg-gradient-to-r from-orange-400 to-orange-600 text-white rounded-xl p-10 text-center">
+                <div className="bg-gradient-to-r from-orange-400 to-orange-600 text-white rounded-xl p-10 max-sm:p-5 text-center">
                     <h2 className="text-2xl font-semibold mb-4">
                         Ready to Improve Your Typing Skills?
                     </h2>
