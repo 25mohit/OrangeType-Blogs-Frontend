@@ -49,13 +49,13 @@ export async function generateMetadata({
     return {
         title: blog.metaTitle || blog.title,
         description: blog.metaDescription,
-         // ✅ Keywords from blog
-    keywords: blog.metaKeywords?.length
-    ? blog.metaKeywords
-    : blog.title.split(" "),
-    alternates: {
-        canonical: blog.canonicalUrl,
-      },
+        // ✅ Keywords from blog
+        keywords: blog.metaKeywords?.length
+            ? blog.metaKeywords
+            : blog.title.split(" "),
+        alternates: {
+            canonical: blog.canonicalUrl,
+        },
         openGraph: {
             title: blog.title,
             description: blog.metaDescription,
@@ -73,7 +73,7 @@ const page = async ({ params }: { params: Promise<{ slug: string }> }) => {
 
     console.log(blog);
     return (
-        <div className="max-w-7xl mx-auto px-4 flex flex-col gap-8 mb-6">
+        <div className="max-w-7xl mx-auto max-2xl:px-4 flex flex-col gap-8 mb-6">
 
             <nav className='mt-6'>
                 <h1 className='text-4xl font-bold text-heading mb-3'>{blog.title}</h1>
