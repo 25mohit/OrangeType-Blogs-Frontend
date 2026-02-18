@@ -7,7 +7,7 @@ import { OrangeTypeLogo } from "@/app/icons";
 
 const navLinks = [
     { name: "Home", href: "/" },
-    { name: "About", href: "/about" },
+    { name: "About", href: "/about-us" },
     { name: "Contact", href: "/contact" },
 ];
 
