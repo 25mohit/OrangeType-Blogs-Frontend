@@ -1,44 +1,6 @@
-import Image from "next/image";
 import { FaSearch, FaUser } from "react-icons/fa";
 import LatestBlogs from "./components/Utils/LatestBlogs";
 import MostPopularBlogs from "./components/Utils/MostPopularBlogs";
-import { Metadata } from "next";
-
-export const metadata: Metadata = {
-  title: "Typing Improvement Blogs & Guides | OrangeType Blogs",
-
-  description:
-    "Explore expert guides on improving typing speed, mastering touch typing, increasing accuracy, and boosting productivity. Read structured tutorials and practical tips on OrangeType Blogs.",
-
-  alternates: {
-    canonical: "https://blogs.orangetype.in/",
-  },
-
-  openGraph: {
-    title: "Typing Speed Improvement Blogs - OrangeType",
-    description:
-      "Learn how to improve typing speed, accuracy, and productivity with structured tutorials and practical typing guides on OrangeType Blogs.",
-    url: "https://blogs.orangetype.in/",
-    siteName: "OrangeType Blogs",
-    images: [
-      {
-        url: "https://blogs.orangetype.in/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "OrangeType Blogs - Typing Speed & Productivity Guides",
-      },
-    ],
-    type: "website",
-  },
-
-  twitter: {
-    card: "summary_large_image",
-    title: "Typing Speed & Productivity Blogs | OrangeType",
-    description:
-      "Master touch typing, improve typing speed, and boost productivity with structured guides from OrangeType Blogs.",
-    images: ["https://blogs.orangetype.in/og-image.png"],
-  },
-};
 
 export default function Home() {
   return (
