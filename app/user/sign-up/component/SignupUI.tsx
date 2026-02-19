@@ -50,8 +50,6 @@ const SignupUI = () => {
 
             <Lottie className='w-80' animationData={MenTyping} loop />
 
-
-
             {/* 🔥 Preview Modal */}
             <Image
                 style={{ display: 'none' }}
