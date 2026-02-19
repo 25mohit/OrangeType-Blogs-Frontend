@@ -25,12 +25,14 @@ export const metadata: Metadata = {
     "Explore expert guides on improving typing speed, mastering touch typing, increasing accuracy, and boosting productivity with structured tutorials on OrangeType Blogs.",
 
   keywords: [
-    "typing speed improvement",
-    "touch typing guide",
-    "typing accuracy",
-    "typing productivity",
-    "online typing tutorials",
-    "typing practice tips",
+    "orangetype blogs",
+    "typing blogs platform",
+    "typing improvement blog",
+    "typing speed blog",
+    "touch typing articles",
+    "typing productivity blog",
+    "typing skills platform",
+    "online typing guides",
   ],
 
   alternates: {
