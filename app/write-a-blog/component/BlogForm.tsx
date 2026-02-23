@@ -121,26 +121,16 @@ const BlogForm = () => {
                     onChange={(e) => handleChange('title', e.target.value)}
                     disabled={isSubmitting}
                 />
-                <Input
-                    className='w-1/2 max-md:w-full'
-                    label="Short Description"
-                    type="text"
-                    value={form.shortDescription}
-                    onChange={(e) => handleChange('shortDescription', e.target.value)}
-                    disabled={isSubmitting}
-                />
-                {/* <select
-                    value={form.category}
-                    onChange={(e) => handleChange('category', e.target.value)}
-                    disabled={isSubmitting}
-                >
-                    <option value="">Select Category</option>
-                    <option value="typing">Typing</option>
-                    <option value="productivity">Productivity</option>
-                    <option value="guides">Guides</option>
-                </select> */}
                 <Select className='w-1/2' label="Category" options={[{ value: '', label: 'Select Category' }, { value: 'typing', label: 'Typing' }, { value: 'productivity', label: 'Productivity' }, { value: 'guides', label: 'Guides' }]} value={form.category} onChange={(e) => handleChange('category', e.target.value)} />
             </div>
+
+            <Input
+                label="Short Description"
+                type="text"
+                value={form.shortDescription}
+                onChange={(e) => handleChange('shortDescription', e.target.value)}
+                disabled={isSubmitting}
+            />
 
             {/* Upload Image */}
             <div className='flex flex-col gap-3'>

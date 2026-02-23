@@ -23,7 +23,7 @@ const Select = ({
     return (
         <div id={id} className={`${small ? 'h-9' : 'h-11'} border border-secondary focus-within:border-orange-500 shadow-sm bg-white rounded-lg relative ${className}`}>
             <label htmlFor={id} className={`text-sm text-gray-400 peer-focus:text-primary px-1 -top-2 bg-white text-xs left-3 absolute`}>{label}</label>
-            <select {...props} value={value} className='w-full text-sm h-full pl-2 outline-none'>
+            <select {...props} value={value} className={`w-full text-sm h-full pl-2 outline-none text-heading`}>
                 {
                     options.map((option) => (
                         <option key={option.value} value={option.value}>{option.label}</option>
