@@ -21,16 +21,26 @@ import {
     FaRedo,
 } from 'react-icons/fa'
 
-const ContentForm = () => {
+type ContentFormProps = {
+    value?: string
+    onChange?: (value: string) => void
+}
+
+const ContentForm = ({ value, onChange }: ContentFormProps) => {
     const editor = useEditor({
         extensions: [StarterKit, Highlight.configure({ multicolor: true })], // define your extension array
-        content: '<p>Enter your content here...</p>', // initial content
+        content: value && value.trim().length > 0
+            ? value
+            : '<p>Enter your content here...</p>', // initial content
         editorProps: {
             attributes: {
                 class: `prose max-w-none focus:outline-none [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6`
             }
         },
-        immediatelyRender: false
+        immediatelyRender: false,
+        onUpdate: ({ editor }) => {
+            onChange?.(editor.getHTML())
+        },
     })
 
     return (
