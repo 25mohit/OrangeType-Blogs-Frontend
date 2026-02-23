@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Squash as Hamburger } from "hamburger-react";
 import { OrangeTypeLogo } from "@/app/icons";
+import { checkUserLogin } from "../lib/checkUserLogin";
+import { useAppDispatch } from "../store/hooks";
 
 const navLinks = [
     { name: "Home", href: "/" },
@@ -13,11 +15,19 @@ const navLinks = [
 
 export default function Navbar() {
     const [isOpen, setOpen] = useState(false);
+    const [isUserLoggedIn, setIsUserLoggedIn] = useState(checkUserLogin())
 
+    const dispatch = useAppDispatch()
+
+    useEffect(() => {
+        const isLoggedIn = checkUserLogin()
+        setIsUserLoggedIn(isLoggedIn)
+    }, [dispatch])
+
+    console.log('isUserLoggedIn', isUserLoggedIn)
     return (
         <>
             <nav className="w-full backdrop-blur-sm max-2xl:px-4 sticky top-0 z-50 max-w-7xl mx-auto py-4 flex items-center justify-between">
-
 
                 {/* Logo */}
                 {/* <Link href="/" className="text-2xl font-bold">
@@ -47,12 +57,23 @@ export default function Navbar() {
                         >
                             Write a Blog
                         </Link>
-                        <Link
-                            href="/user/sign-in"
-                            className="bg-gray-200 text-gray-700 px-5 py-2 rounded-lg hover:bg-gray-300 transition"
-                        >
-                            Login
-                        </Link>
+                        {
+                            isUserLoggedIn ? (
+                                <Link
+                                    href="/user/profile"
+                                    className="bg-gray-200 text-gray-700 px-5 py-2 rounded-lg hover:bg-gray-300 transition"
+                                >
+                                    Profile
+                                </Link>
+                            ) : (
+                                <Link
+                                    href="/user/sign-in"
+                                    className="bg-gray-200 text-gray-700 px-5 py-2 rounded-lg hover:bg-gray-300 transition"
+                                >
+                                    Login
+                                </Link>
+                            )
+                        }
                     </div>
                 </div>
 

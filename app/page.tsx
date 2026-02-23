@@ -51,7 +51,9 @@ export default function Home() {
       </section>
 
       {/* Latest Blogs */}
-      <LatestBlogs />
+      <div className="bg-white max-w-7xl mx-auto p-4">
+        <LatestBlogs />
+      </div>
 
       {/* Most Popular Blogs */}
       <MostPopularBlogs />
