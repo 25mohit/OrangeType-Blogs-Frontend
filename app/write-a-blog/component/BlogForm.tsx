@@ -9,6 +9,7 @@ import MultiChipInput from '@/app/components/Utils/Form/MultiInput'
 import { useAppDispatch, useAppSelector } from '@/app/store/hooks'
 import { clearBlogError, createBlog } from '@/app/store/features/blogs/blogSlice'
 import type { RootState } from '@/app/store/store'
+import Select from '@/app/components/Utils/Form/Select'
 
 const BlogForm = () => {
     const [image, setImage] = useState<File | null>(null)
@@ -128,7 +129,7 @@ const BlogForm = () => {
                     onChange={(e) => handleChange('shortDescription', e.target.value)}
                     disabled={isSubmitting}
                 />
-                <select
+                {/* <select
                     value={form.category}
                     onChange={(e) => handleChange('category', e.target.value)}
                     disabled={isSubmitting}
@@ -137,7 +138,8 @@ const BlogForm = () => {
                     <option value="typing">Typing</option>
                     <option value="productivity">Productivity</option>
                     <option value="guides">Guides</option>
-                </select>
+                </select> */}
+                <Select className='w-1/2' label="Category" options={[{ value: '', label: 'Select Category' }, { value: 'typing', label: 'Typing' }, { value: 'productivity', label: 'Productivity' }, { value: 'guides', label: 'Guides' }]} value={form.category} onChange={(e) => handleChange('category', e.target.value)} />
             </div>
 
             {/* Upload Image */}
