@@ -12,28 +12,28 @@ async function parseJsonResponse(response: Response) {
   return data;
 }
 
-export async function getPosts(): Promise<BlogPost[]> {
-  const response = await fetch(`${API_BASE}/blogs`, {
-    next: { revalidate: 60 }
-  });
+async function safeGetJson<T>(path: string, fallback: T): Promise<T> {
+  try {
+    const response = await fetch(`${API_BASE}${path}`, {
+      next: { revalidate: 60 }
+    });
 
-  if (!response.ok) {
-    return [];
+    if (!response.ok) {
+      return fallback;
+    }
+
+    return response.json();
+  } catch {
+    return fallback;
   }
+}
 
-  return response.json();
+export async function getPosts(): Promise<BlogPost[]> {
+  return safeGetJson<BlogPost[]>("/blogs", []);
 }
 
 export async function getPostBySlug(slug: string): Promise<BlogPost | undefined> {
-  const response = await fetch(`${API_BASE}/blogs/${slug}`, {
-    next: { revalidate: 60 }
-  });
-
-  if (!response.ok) {
-    return undefined;
-  }
-
-  return response.json();
+  return safeGetJson<BlogPost | undefined>(`/blogs/${slug}`, undefined);
 }
 
 export async function getDraftPreview(slug: string, token: string): Promise<BlogPost> {
