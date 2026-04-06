@@ -65,19 +65,21 @@ export function SiteHeader() {
 
   const links = isLoggedIn ? userLinks : guestLinks;
   const sidebarLinks = isLoggedIn ? [...userLinks, ...menuLinks] : guestLinks;
+  const sidebarCloseEase = [0.4, 0, 1, 1] as const;
+  const sidebarOpenEase = [0.22, 1, 0.36, 1] as const;
   const sidebarVariants = {
     closed: {
       x: "100%",
       transition: {
         duration: 0.24,
-        ease: [0.4, 0, 1, 1]
+        ease: sidebarCloseEase
       }
     },
     open: {
       x: 0,
       transition: {
         duration: 0.3,
-        ease: [0.22, 1, 0.36, 1]
+        ease: sidebarOpenEase
       }
     }
   };
@@ -90,7 +92,7 @@ export function SiteHeader() {
       transition: {
         delay: 0.05 + index * 0.04,
         duration: 0.22,
-        ease: [0.22, 1, 0.36, 1]
+        ease: sidebarOpenEase
       }
     })
   };

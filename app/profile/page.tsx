@@ -57,9 +57,11 @@ export default function ProfilePage() {
       return;
     }
 
+    const authToken = token;
+
     async function loadProfile() {
       try {
-        const result = await getProfile(token);
+        const result = await getProfile(authToken);
         setData(result);
       } catch (loadError) {
         setError(loadError instanceof Error ? loadError.message : "Unable to load your profile.");
