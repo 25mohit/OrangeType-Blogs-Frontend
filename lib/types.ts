@@ -22,16 +22,6 @@ export type BlogPost = {
   author: Author;
 };
 
-export type Product = {
-  slug: string;
-  name: string;
-  category: string;
-  description: string;
-  image: string;
-  price: string;
-  features: string[];
-};
-
 export type UserProfile = {
   _id: string;
   name: string;

@@ -3,12 +3,14 @@
 import { FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createPost } from "@/lib/api";
+import { HtmlEditor } from "@/components/editor/html-editor";
 
 export default function WritePage() {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submitLockRef = useRef(false);
+  const [content, setContent] = useState("");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -25,6 +27,11 @@ export default function WritePage() {
       return;
     }
 
+    if (!content || content === "<p><br></p>") {
+      setMessage("Please add blog content before saving the draft.");
+      return;
+    }
+
     try {
       submitLockRef.current = true;
       setIsSubmitting(true);
@@ -33,7 +40,7 @@ export default function WritePage() {
         {
           title: String(formData.get("title") || ""),
           excerpt: String(formData.get("excerpt") || ""),
-          content: String(formData.get("content") || ""),
+          content,
           category: String(formData.get("category") || "Typing"),
           coverImage: String(formData.get("coverImage") || ""),
           tags: String(formData.get("tags") || "")
@@ -79,7 +86,10 @@ export default function WritePage() {
         </label>
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-slate-700">Content</span>
-          <textarea name="content" className="min-h-56 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange" />
+          <HtmlEditor value={content} onChange={setContent} />
+          <p className="mt-3 text-xs leading-6 text-slate-500">
+            Rich HTML editor with headings, font sizes, colors, lists, alignment, links, quotes, and code blocks.
+          </p>
         </label>
         <div className="grid gap-5 md:grid-cols-2">
           <label className="block">

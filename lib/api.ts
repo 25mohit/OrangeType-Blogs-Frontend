@@ -1,5 +1,5 @@
-import { mockPosts, mockProducts } from "@/lib/mock-data";
-import { BlogPost, Product, ProfileResponse } from "@/lib/types";
+import { mockPosts } from "@/lib/mock-data";
+import { BlogPost, ProfileResponse } from "@/lib/types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
@@ -47,14 +47,6 @@ export async function getDraftPreview(slug: string, token: string): Promise<Blog
   });
 
   return parseJsonResponse(response);
-}
-
-export async function getProducts(): Promise<Product[]> {
-  return Promise.resolve(mockProducts);
-}
-
-export async function getProductBySlug(slug: string): Promise<Product | undefined> {
-  return Promise.resolve(mockProducts.find((product) => product.slug === slug));
 }
 
 export async function registerUser(payload: {

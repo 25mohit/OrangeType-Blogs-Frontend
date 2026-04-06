@@ -46,11 +46,17 @@ export default async function HomePage() {
           title="Fresh posts from the OrangeType community"
           description="Highlight the newest writing from contributors covering typing drills, productivity systems, hardware, and blogging workflows."
         />
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {latest.map((post) => (
-            <PostCard key={post._id} post={post} />
-          ))}
-        </div>
+        {latest.length > 0 ? (
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {latest.map((post) => (
+              <PostCard key={post._id} post={post} />
+            ))}
+          </div>
+        ) : (
+          <div className="section-card p-6 text-sm text-slate-600">
+            No published blogs are available yet. Publish a draft to make it appear here.
+          </div>
+        )}
       </section>
 
       <section className="page-shell py-10">
@@ -59,11 +65,17 @@ export default async function HomePage() {
           title="The posts readers keep coming back to"
           description="Use view counts or engagement scoring to feature posts with proven audience interest."
         />
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {mostViewed.map((post) => (
-            <PostCard key={post._id} post={post} />
-          ))}
-        </div>
+        {mostViewed.length > 0 ? (
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {mostViewed.map((post) => (
+              <PostCard key={post._id} post={post} />
+            ))}
+          </div>
+        ) : (
+          <div className="section-card p-6 text-sm text-slate-600">
+            No published blogs are available yet. Once posts are published, the most viewed list will appear here.
+          </div>
+        )}
       </section>
     </>
   );
