@@ -3,12 +3,14 @@
 import { FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createPost } from "@/lib/api";
+import { HtmlEditor } from "@/components/editor/html-editor";
 
 export default function WritePage() {
   const router = useRouter();
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submitLockRef = useRef(false);
+  const [content, setContent] = useState("");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -25,14 +27,20 @@ export default function WritePage() {
       return;
     }
 
+    if (!content || content === "<p><br></p>") {
+      setMessage("Please add blog content before saving the draft.");
+      return;
+    }
+
     try {
       submitLockRef.current = true;
       setIsSubmitting(true);
+      let keepLocked = false;
       const result = await createPost(
         {
           title: String(formData.get("title") || ""),
           excerpt: String(formData.get("excerpt") || ""),
-          content: String(formData.get("content") || ""),
+          content,
           category: String(formData.get("category") || "Typing"),
           coverImage: String(formData.get("coverImage") || ""),
           tags: String(formData.get("tags") || "")
@@ -44,14 +52,18 @@ export default function WritePage() {
       );
 
       if (result.slug) {
+        keepLocked = true;
         router.push(`/preview/${result.slug}`);
         return;
       }
 
       setMessage(result.message || "Request completed.");
+      if (!keepLocked) {
+        submitLockRef.current = false;
+        setIsSubmitting(false);
+      }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Backend request failed. Start the API server and try again.");
-    } finally {
       submitLockRef.current = false;
       setIsSubmitting(false);
     }
@@ -74,7 +86,10 @@ export default function WritePage() {
         </label>
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-slate-700">Content</span>
-          <textarea name="content" className="min-h-56 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange" />
+          <HtmlEditor value={content} onChange={setContent} />
+          <p className="mt-3 text-xs leading-6 text-slate-500">
+            Rich HTML editor with headings, font sizes, colors, lists, alignment, links, quotes, and code blocks.
+          </p>
         </label>
         <div className="grid gap-5 md:grid-cols-2">
           <label className="block">
@@ -93,7 +108,7 @@ export default function WritePage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? "Saving Draft..." : "Save Draft"}
         </button>

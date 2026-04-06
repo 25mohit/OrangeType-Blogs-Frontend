@@ -1,4 +1,4 @@
-import { BlogPost, Product } from "@/lib/types";
+import { BlogPost } from "@/lib/types";
 
 export const mockPosts: BlogPost[] = [
   {
@@ -61,26 +61,5 @@ export const mockPosts: BlogPost[] = [
       avatar: "RD",
       bio: "Writes about software and focused work."
     }
-  }
-];
-
-export const mockProducts: Product[] = [
-  {
-    slug: "orangetype-mechanical-keyboard",
-    name: "OrangeType Mechanical Keyboard",
-    category: "Keyboard",
-    description: "A writer-focused keyboard concept with tactile switches, warm backlight, and a compact layout.",
-    image: "https://images.unsplash.com/photo-1517430816045-df4b7de11d1d?auto=format&fit=crop&w=1200&q=80",
-    price: "Rs. 5,999",
-    features: ["Hot-swappable switches", "Warm white backlight", "Compact 75% layout", "Mac and Windows support"]
-  },
-  {
-    slug: "typing-course-pro",
-    name: "Typing Course Pro",
-    category: "Digital Product",
-    description: "A structured course for typing technique, speed building, and writing posture habits.",
-    image: "https://images.unsplash.com/photo-1513258496099-48168024aec0?auto=format&fit=crop&w=1200&q=80",
-    price: "Rs. 1,499",
-    features: ["Progress drills", "Weekly goals", "Writer-focused lessons", "Printable posture guide"]
   }
 ];

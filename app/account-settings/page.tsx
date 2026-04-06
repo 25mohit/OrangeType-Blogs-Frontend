@@ -225,7 +225,7 @@ export default function AccountSettingsPage() {
               type="button"
               onClick={handleSaveSettings}
               disabled={isSaving}
-              className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSaving ? "Saving..." : "Save Changes"}
             </button>
@@ -267,7 +267,7 @@ export default function AccountSettingsPage() {
                 type="button"
                 onClick={handlePasswordStepOne}
                 disabled={isPasswordSubmitting}
-                className="w-fit rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-fit rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isPasswordSubmitting ? "Sending OTP..." : "Request Password Change"}
               </button>
@@ -285,7 +285,7 @@ export default function AccountSettingsPage() {
                   type="button"
                   onClick={handlePasswordStepTwo}
                   disabled={isPasswordSubmitting}
-                  className="w-fit rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60"
+                  className="w-fit rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isPasswordSubmitting ? "Verifying..." : "Verify OTP and Update Password"}
                 </button>

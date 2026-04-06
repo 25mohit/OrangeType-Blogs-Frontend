@@ -17,19 +17,9 @@ export type BlogPost = {
   readTime: string;
   views: number;
   featured?: boolean;
-  status?: "draft" | "published";
+  status?: "draft" | "published" | "inactive";
   createdAt: string;
   author: Author;
-};
-
-export type Product = {
-  slug: string;
-  name: string;
-  category: string;
-  description: string;
-  image: string;
-  price: string;
-  features: string[];
 };
 
 export type UserProfile = {
@@ -44,7 +34,9 @@ export type UserProfile = {
 export type ProfileResponse = {
   user: UserProfile;
   stats: {
-    postsPublished: number;
+    drafts: number;
+    published: number;
+    inactive: number;
     totalViews: number;
   };
   posts: BlogPost[];
