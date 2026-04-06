@@ -41,11 +41,12 @@ export default function AccountSettingsPage() {
       return;
     }
 
-    setToken(storedToken);
+    const authToken = storedToken;
+    setToken(authToken);
 
     async function loadProfile() {
       try {
-        const profile = await getProfile(storedToken);
+        const profile = await getProfile(authToken);
 
         if (!profile?.user) {
           throw new Error("Profile unavailable");

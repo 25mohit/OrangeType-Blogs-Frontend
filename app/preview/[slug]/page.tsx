@@ -24,9 +24,11 @@ export default function PreviewBlogPage() {
       return;
     }
 
+    const authToken = token;
+
     async function loadPreview() {
       try {
-        const result = await getDraftPreview(params.slug, token);
+        const result = await getDraftPreview(params.slug, authToken);
         setPost(result);
       } catch (error) {
         setMessage(error instanceof Error ? error.message : "Unable to load draft preview.");

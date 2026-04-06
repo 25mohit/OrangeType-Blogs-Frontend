@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FormEvent, useMemo, useRef, useState } from "react";
+import { FormEvent, Suspense, useMemo, useRef, useState } from "react";
 import { resetPassword } from "@/lib/api";
 
-export default function ResetPasswordPage() {
+function ResetPasswordContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const email = useMemo(() => searchParams.get("email") || "", [searchParams]);
@@ -98,5 +98,19 @@ export default function ResetPasswordPage() {
         </p>
       </form>
     </section>
+  );
+}
+
+export default function ResetPasswordPage() {
+  return (
+    <Suspense
+      fallback={
+        <section className="page-shell py-14">
+          <div className="section-card mx-auto max-w-xl p-8 text-sm text-slate-600">Loading reset password form...</div>
+        </section>
+      }
+    >
+      <ResetPasswordContent />
+    </Suspense>
   );
 }
