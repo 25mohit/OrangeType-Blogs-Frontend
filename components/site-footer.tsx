@@ -20,7 +20,6 @@ export function SiteFooter() {
             >
               orangetype.in
             </a>
-            , then explore articles, guides, and creator stories here on OrangeType Blogs.
           </p>
         </div>
         <div className="space-y-3 text-sm flex flex-col text-slate-600">
@@ -57,7 +56,7 @@ export function SiteFooter() {
             <p className="font-semibold text-ink">Follow</p>
             <div className="mt-3 flex items-center gap-3">
               <a
-                href="https://www.linkedin.com"
+                href="https://www.linkedin.com/showcase/orangetype-blogs/"
                 target="_blank"
                 rel="noreferrer"
                 aria-label="LinkedIn"
