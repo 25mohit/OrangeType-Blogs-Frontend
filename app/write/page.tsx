@@ -1,0 +1,104 @@
+"use client";
+
+import { FormEvent, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { createPost } from "@/lib/api";
+
+export default function WritePage() {
+  const router = useRouter();
+  const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitLockRef = useRef(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (submitLockRef.current || isSubmitting) {
+      return;
+    }
+
+    const formData = new FormData(event.currentTarget);
+    const token = window.localStorage.getItem("orangetype_token");
+
+    if (!token) {
+      setMessage("Login or register first so a token is available in local storage.");
+      return;
+    }
+
+    try {
+      submitLockRef.current = true;
+      setIsSubmitting(true);
+      const result = await createPost(
+        {
+          title: String(formData.get("title") || ""),
+          excerpt: String(formData.get("excerpt") || ""),
+          content: String(formData.get("content") || ""),
+          category: String(formData.get("category") || "Typing"),
+          coverImage: String(formData.get("coverImage") || ""),
+          tags: String(formData.get("tags") || "")
+            .split(",")
+            .map((tag) => tag.trim())
+            .filter(Boolean)
+        },
+        token
+      );
+
+      if (result.slug) {
+        router.push(`/preview/${result.slug}`);
+        return;
+      }
+
+      setMessage(result.message || "Request completed.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Backend request failed. Start the API server and try again.");
+    } finally {
+      submitLockRef.current = false;
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <section className="page-shell py-14">
+      <form onSubmit={handleSubmit} className="section-card mx-auto max-w-4xl space-y-5 p-8">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">Publish a blog</p>
+          <h1 className="mt-3 font-display text-4xl font-semibold text-ink">Write your next article</h1>
+        </div>
+        <label className="block">
+          <span className="mb-2 block text-sm font-medium text-slate-700">Title</span>
+          <input name="title" className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange" />
+        </label>
+        <label className="block">
+          <span className="mb-2 block text-sm font-medium text-slate-700">Excerpt</span>
+          <textarea name="excerpt" className="min-h-24 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange" />
+        </label>
+        <label className="block">
+          <span className="mb-2 block text-sm font-medium text-slate-700">Content</span>
+          <textarea name="content" className="min-h-56 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange" />
+        </label>
+        <div className="grid gap-5 md:grid-cols-2">
+          <label className="block">
+            <span className="mb-2 block text-sm font-medium text-slate-700">Category</span>
+            <input name="category" defaultValue="Typing" className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange" />
+          </label>
+          <label className="block">
+            <span className="mb-2 block text-sm font-medium text-slate-700">Cover Image URL</span>
+            <input name="coverImage" className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange" />
+          </label>
+        </div>
+        <label className="block">
+          <span className="mb-2 block text-sm font-medium text-slate-700">Tags</span>
+          <input name="tags" placeholder="typing, productivity, software" className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange" />
+        </label>
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {isSubmitting ? "Saving Draft..." : "Save Draft"}
+        </button>
+        {message && <p className="rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-700">{message}</p>}
+      </form>
+    </section>
+  );
+}
