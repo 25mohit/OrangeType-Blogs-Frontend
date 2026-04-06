@@ -50,18 +50,22 @@ export default function PreviewBlogPage() {
     publishLockRef.current = true;
     setIsPublishing(true);
     setMessage("");
+    let keepLocked = false;
 
     try {
       const result = await publishPost(post.slug, token);
       setMessage(result.message || "Blog published successfully.");
+      keepLocked = true;
       window.setTimeout(() => {
         router.push(`/blog/${post.slug}`);
       }, 700);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to publish this blog.");
     } finally {
-      publishLockRef.current = false;
-      setIsPublishing(false);
+      if (!keepLocked) {
+        publishLockRef.current = false;
+        setIsPublishing(false);
+      }
     }
   }
 
@@ -103,7 +107,7 @@ export default function PreviewBlogPage() {
               type="button"
               onClick={handlePublish}
               disabled={isPublishing}
-              className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isPublishing ? "Publishing..." : "Publish Blog"}
             </button>

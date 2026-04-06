@@ -46,6 +46,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     setIsSubmitting(true);
     setSubmitted(false);
     setMessage("");
+    let keepLocked = false;
 
     try {
       const result =
@@ -62,6 +63,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         if (mode === "register") {
           setSubmitted(true);
           setMessage("Registration successful. Redirecting to login...");
+          keepLocked = true;
           window.setTimeout(() => {
             router.push("/login");
           }, 900);
@@ -70,6 +72,7 @@ export function AuthForm({ mode }: AuthFormProps) {
           window.dispatchEvent(new Event("orangetype-auth-change"));
           setSubmitted(true);
           setMessage("Login successful. Redirecting to homepage...");
+          keepLocked = true;
           window.setTimeout(() => {
             router.push("/");
           }, 700);
@@ -82,8 +85,10 @@ export function AuthForm({ mode }: AuthFormProps) {
       setSubmitted(true);
       setMessage(error instanceof Error ? error.message : "API is not reachable yet. Start the backend server and try again.");
     } finally {
-      submitLockRef.current = false;
-      setIsSubmitting(false);
+      if (!keepLocked) {
+        submitLockRef.current = false;
+        setIsSubmitting(false);
+      }
     }
   }
 
@@ -101,7 +106,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         <button
           type="button"
           disabled={isSubmitting}
-          className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
+          className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange disabled:pointer-events-none disabled:opacity-60"
         >
           <Chrome className="h-4 w-4" />
           Google
@@ -109,7 +114,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         <button
           type="button"
           disabled={isSubmitting}
-          className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
+          className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange disabled:pointer-events-none disabled:opacity-60"
         >
           <Github className="h-4 w-4" />
           GitHub
@@ -117,7 +122,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         <button
           type="button"
           disabled={isSubmitting}
-          className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
+          className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange disabled:pointer-events-none disabled:opacity-60"
         >
           <Gitlab className="h-4 w-4" />
           GitLab
@@ -180,7 +185,7 @@ export function AuthForm({ mode }: AuthFormProps) {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isSubmitting ? (mode === "login" ? "Logging in..." : "Registering...") : mode === "login" ? "Login" : "Register"}
       </button>

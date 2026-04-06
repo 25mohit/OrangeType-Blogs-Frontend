@@ -28,6 +28,7 @@ export default function WritePage() {
     try {
       submitLockRef.current = true;
       setIsSubmitting(true);
+      let keepLocked = false;
       const result = await createPost(
         {
           title: String(formData.get("title") || ""),
@@ -44,14 +45,18 @@ export default function WritePage() {
       );
 
       if (result.slug) {
+        keepLocked = true;
         router.push(`/preview/${result.slug}`);
         return;
       }
 
       setMessage(result.message || "Request completed.");
+      if (!keepLocked) {
+        submitLockRef.current = false;
+        setIsSubmitting(false);
+      }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Backend request failed. Start the API server and try again.");
-    } finally {
       submitLockRef.current = false;
       setIsSubmitting(false);
     }
@@ -93,7 +98,7 @@ export default function WritePage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? "Saving Draft..." : "Save Draft"}
         </button>

@@ -36,12 +36,14 @@ function ResetPasswordContent() {
     submitLockRef.current = true;
     setIsSubmitting(true);
     setMessage("");
+    let keepLocked = false;
 
     try {
       const result = await resetPassword({ email, token, password });
       setMessage(result.message || "Password reset successful.");
 
       if ((result.message || "").toLowerCase().includes("successful")) {
+        keepLocked = true;
         window.setTimeout(() => {
           router.push("/login");
         }, 1000);
@@ -49,8 +51,10 @@ function ResetPasswordContent() {
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to reset password right now.");
     } finally {
-      submitLockRef.current = false;
-      setIsSubmitting(false);
+      if (!keepLocked) {
+        submitLockRef.current = false;
+        setIsSubmitting(false);
+      }
     }
   }
 
@@ -85,7 +89,7 @@ function ResetPasswordContent() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? "Updating..." : "Reset Password"}
         </button>
