@@ -23,11 +23,15 @@ export default async function HomePage() {
               title="Curated ideas for writers and typists"
               description="Feature stories, how-to articles, and setup advice to help users learn faster and publish better."
             />
-            <div className="grid gap-6 md:grid-cols-2">
-              {recommended.map((post) => (
-                <PostCard key={post._id} post={post} />
-              ))}
-            </div>
+            {recommended.length > 0 ? (
+              <div className="grid gap-6 md:grid-cols-2">
+                {recommended.map((post) => (
+                  <PostCard key={post._id} post={post} />
+                ))}
+              </div>
+            ) : (
+              <div className="section-card p-6 text-sm text-slate-600">No blogs to show.</div>
+            )}
           </div>
           <aside className="section-card self-start p-6">
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">Animated highlight</p>
@@ -53,9 +57,7 @@ export default async function HomePage() {
             ))}
           </div>
         ) : (
-          <div className="section-card p-6 text-sm text-slate-600">
-            No published blogs are available yet. Publish a draft to make it appear here.
-          </div>
+          <div className="section-card p-6 text-sm text-slate-600">No blogs to show.</div>
         )}
       </section>
 
@@ -72,9 +74,7 @@ export default async function HomePage() {
             ))}
           </div>
         ) : (
-          <div className="section-card p-6 text-sm text-slate-600">
-            No published blogs are available yet. Once posts are published, the most viewed list will appear here.
-          </div>
+          <div className="section-card p-6 text-sm text-slate-600">No blogs to show.</div>
         )}
       </section>
     </>
