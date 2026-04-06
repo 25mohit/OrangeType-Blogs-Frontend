@@ -1,4 +1,3 @@
-import { mockPosts } from "@/lib/mock-data";
 import { BlogPost, ProfileResponse } from "@/lib/types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
@@ -13,7 +12,7 @@ async function parseJsonResponse(response: Response) {
   return data;
 }
 
-async function safeFetch<T>(path: string, fallback: T): Promise<T> {
+async function safeGetJson<T>(path: string, fallback: T): Promise<T> {
   try {
     const response = await fetch(`${API_BASE}${path}`, {
       next: { revalidate: 60 }
@@ -23,19 +22,18 @@ async function safeFetch<T>(path: string, fallback: T): Promise<T> {
       return fallback;
     }
 
-    return (await response.json()) as T;
+    return response.json();
   } catch {
     return fallback;
   }
 }
 
 export async function getPosts(): Promise<BlogPost[]> {
-  return safeFetch<BlogPost[]>("/blogs", mockPosts);
+  return safeGetJson<BlogPost[]>("/blogs", []);
 }
 
 export async function getPostBySlug(slug: string): Promise<BlogPost | undefined> {
-  const fallback = mockPosts.find((post) => post.slug === slug);
-  return safeFetch<BlogPost | undefined>(`/blogs/${slug}`, fallback);
+  return safeGetJson<BlogPost | undefined>(`/blogs/${slug}`, undefined);
 }
 
 export async function getDraftPreview(slug: string, token: string): Promise<BlogPost> {
