@@ -1,4 +1,4 @@
-import { BlogComment, BlogPost, Category, CommentsResponse, ProfileResponse } from "@/lib/types";
+import { BlogComment, BlogPost, Category, CommentsResponse, ProfileResponse, PublicProfileResponse } from "@/lib/types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
@@ -63,7 +63,6 @@ export async function registerUser(payload: {
   name: string;
   email: string;
   password: string;
-  bio?: string;
 }) {
   const response = await fetch(`${API_BASE}/auth/register`, {
     method: "POST",
@@ -187,6 +186,23 @@ export async function getProfile(token: string): Promise<ProfileResponse> {
       Authorization: `Bearer ${token}`
     },
     cache: "no-store"
+  });
+
+  return parseJsonResponse(response);
+}
+
+export async function getPublicProfile(publicId: string): Promise<PublicProfileResponse | undefined> {
+  return safeGetJson<PublicProfileResponse | undefined>(`/users/public/${publicId}`, undefined);
+}
+
+export async function updateBlogStatus(token: string, slug: string, status: "inactive" | "published") {
+  const response = await fetch(`${API_BASE}/blogs/${slug}/status`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify({ status })
   });
 
   return parseJsonResponse(response);

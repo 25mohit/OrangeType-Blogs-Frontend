@@ -4,6 +4,7 @@ import "./globals.css";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { TopLoader } from "@/components/top-loader";
+import { Analytics } from '@vercel/analytics/next';
 
 export const metadata: Metadata = {
   title: "OrangeType Blogs",
@@ -14,11 +15,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body>
+        <Analytics />
         <Suspense fallback={null}>
           <TopLoader />
         </Suspense>
         <SiteHeader />
         <main>{children}</main>
+        <Analytics />
         <SiteFooter />
       </body>
     </html>

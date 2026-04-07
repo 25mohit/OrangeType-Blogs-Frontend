@@ -1,7 +1,9 @@
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BlogComments } from "@/components/blog-comments";
 import { getPostBySlug } from "@/lib/api";
+import { getPostCoverImage } from "@/lib/post-cover";
 
 export default async function BlogDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -11,18 +13,22 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
     notFound();
   }
 
+  const coverImage = getPostCoverImage(post);
+
   return (
     <>
       <section className="page-shell py-14">
         <article className="section-card overflow-hidden">
           <div className="relative h-[360px]">
-            <Image src={post.coverImage} alt={post.title} fill className="object-cover" />
+            <Image src={coverImage} alt={post.title} fill className="object-cover" />
           </div>
           <div className="mx-auto max-w-4xl p-8 sm:p-10">
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">{post.category}</p>
             <h1 className="mt-4 font-display text-4xl font-semibold text-ink sm:text-5xl">{post.title}</h1>
             <div className="mt-5 flex flex-wrap gap-4 text-sm text-slate-500">
-              <span>{post.author.name}</span>
+              <Link href={`/u/${post.author.publicId}`} className="transition hover:text-orange">
+                {post.author.name}
+              </Link>
               <span>{post.readTime}</span>
               <span>{post.views.toLocaleString()} views</span>
             </div>

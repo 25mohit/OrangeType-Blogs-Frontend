@@ -1,5 +1,6 @@
 export type Author = {
   name: string;
+  publicId: string;
   username: string;
   avatar: string;
   bio: string;
@@ -57,6 +58,7 @@ export type CommentsResponse = {
 
 export type UserProfile = {
   _id: string;
+  publicId: string;
   name: string;
   email: string;
   bio: string;
@@ -70,6 +72,15 @@ export type ProfileResponse = {
     drafts: number;
     published: number;
     inactive: number;
+    totalViews: number;
+  };
+  posts: BlogPost[];
+};
+
+export type PublicProfileResponse = {
+  user: Pick<UserProfile, "_id" | "publicId" | "name" | "bio" | "avatar">;
+  stats: {
+    published: number;
     totalViews: number;
   };
   posts: BlogPost[];

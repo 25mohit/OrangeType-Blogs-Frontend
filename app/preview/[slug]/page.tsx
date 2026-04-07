@@ -1,10 +1,12 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { AlertTriangle } from "lucide-react";
 import { getDraftPreview, publishPost } from "@/lib/api";
+import { getPostCoverImage } from "@/lib/post-cover";
 import { BlogPost } from "@/lib/types";
 
 export default function PreviewBlogPage() {
@@ -87,6 +89,8 @@ export default function PreviewBlogPage() {
     );
   }
 
+  const coverImage = getPostCoverImage(post);
+
   return (
     <section className="page-shell py-14">
       <article className="section-card overflow-hidden">
@@ -97,9 +101,13 @@ export default function PreviewBlogPage() {
                 <AlertTriangle className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-amber-700">Draft Preview</p>
+                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-amber-700">
+                  {post.status === "inactive" ? "Inactive Preview" : "Draft Preview"}
+                </p>
                 <p className="mt-1 text-sm leading-7 text-amber-900">
-                  This blog is currently in draft. Review it here, then click publish when you&apos;re ready to make it visible publicly.
+                  {post.status === "inactive"
+                    ? "This blog is currently inactive. Review it here, then publish it again whenever you want to make it visible publicly."
+                    : "This blog is currently in draft. Review it here, then click publish when you're ready to make it visible publicly."}
                 </p>
               </div>
             </div>
@@ -109,20 +117,22 @@ export default function PreviewBlogPage() {
               disabled={isPublishing}
               className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isPublishing ? "Publishing..." : "Publish Blog"}
+              {isPublishing ? "Publishing..." : post.status === "inactive" ? "Publish Again" : "Publish Blog"}
             </button>
           </div>
           {message && <p className="mt-4 rounded-2xl bg-white/70 px-4 py-3 text-sm text-slate-700">{message}</p>}
         </div>
 
         <div className="relative h-[360px]">
-          <Image src={post.coverImage} alt={post.title} fill className="object-cover" />
+          <Image src={coverImage} alt={post.title} fill className="object-cover" />
         </div>
         <div className="mx-auto max-w-4xl p-8 sm:p-10">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">{post.category}</p>
           <h1 className="mt-4 font-display text-4xl font-semibold text-ink sm:text-5xl">{post.title}</h1>
           <div className="mt-5 flex flex-wrap gap-4 text-sm text-slate-500">
-            <span>{post.author.name}</span>
+            <Link href={`/u/${post.author.publicId}`} className="transition hover:text-orange">
+              {post.author.name}
+            </Link>
             <span>{post.readTime}</span>
             <span className="capitalize">{post.status}</span>
           </div>

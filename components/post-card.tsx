@@ -1,16 +1,19 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BlogPost } from "@/lib/types";
+import { getPostCoverImage } from "@/lib/post-cover";
 
 type PostCardProps = {
   post: BlogPost;
 };
 
 export function PostCard({ post }: PostCardProps) {
+  const coverImage = getPostCoverImage(post);
+
   return (
     <article className="section-card overflow-hidden">
       <div className="relative h-56">
-        <Image src={post.coverImage} alt={post.title} fill className="object-cover" />
+        <Image src={coverImage} alt={post.title} fill className="object-cover" />
       </div>
       <div className="space-y-4 p-6">
         <div className="flex items-center justify-between text-sm text-slate-500">
@@ -22,7 +25,9 @@ export function PostCard({ post }: PostCardProps) {
         </Link>
         <p className="text-sm leading-7 text-slate-600">{post.excerpt}</p>
         <div className="flex items-center justify-between text-sm text-slate-500">
-          <span>{post.author.name}</span>
+          <Link href={`/u/${post.author.publicId}`} className="transition hover:text-orange">
+            {post.author.name}
+          </Link>
           <span>{post.views.toLocaleString()} views</span>
         </div>
       </div>
