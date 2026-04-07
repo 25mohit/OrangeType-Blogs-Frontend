@@ -1,9 +1,10 @@
 "use client";
 
-import { FormEvent, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { createPost } from "@/lib/api";
+import { createPost, getCategories } from "@/lib/api";
 import { HtmlEditor } from "@/components/editor/html-editor";
+import { Category } from "@/lib/types";
 
 export default function WritePage() {
   const router = useRouter();
@@ -11,6 +12,21 @@ export default function WritePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submitLockRef = useRef(false);
   const [content, setContent] = useState("");
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState("");
+
+  useEffect(() => {
+    async function loadCategories() {
+      const result = await getCategories();
+      setCategories(result);
+
+      if (result.length > 0) {
+        setSelectedCategory(result[0].name);
+      }
+    }
+
+    loadCategories();
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -41,7 +57,7 @@ export default function WritePage() {
           title: String(formData.get("title") || ""),
           excerpt: String(formData.get("excerpt") || ""),
           content,
-          category: String(formData.get("category") || "Typing"),
+          category: selectedCategory,
           coverImage: String(formData.get("coverImage") || ""),
           tags: String(formData.get("tags") || "")
             .split(",")
@@ -94,7 +110,21 @@ export default function WritePage() {
         <div className="grid gap-5 md:grid-cols-2">
           <label className="block">
             <span className="mb-2 block text-sm font-medium text-slate-700">Category</span>
-            <input name="category" defaultValue="Typing" className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange" />
+            <select
+              value={selectedCategory}
+              onChange={(event) => setSelectedCategory(event.target.value)}
+              className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-orange"
+            >
+              {categories.length > 0 ? (
+                categories.map((category) => (
+                  <option key={category._id} value={category.name}>
+                    {category.name}
+                  </option>
+                ))
+              ) : (
+                <option value="">No categories available</option>
+              )}
+            </select>
           </label>
           <label className="block">
             <span className="mb-2 block text-sm font-medium text-slate-700">Cover Image URL</span>

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { BlogComments } from "@/components/blog-comments";
 import { getPostBySlug } from "@/lib/api";
 
 export default async function BlogDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -11,29 +12,35 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
   }
 
   return (
-    <section className="page-shell py-14">
-      <article className="section-card overflow-hidden">
-        <div className="relative h-[360px]">
-          <Image src={post.coverImage} alt={post.title} fill className="object-cover" />
-        </div>
-        <div className="mx-auto max-w-4xl p-8 sm:p-10">
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">{post.category}</p>
-          <h1 className="mt-4 font-display text-4xl font-semibold text-ink sm:text-5xl">{post.title}</h1>
-          <div className="mt-5 flex flex-wrap gap-4 text-sm text-slate-500">
-            <span>{post.author.name}</span>
-            <span>{post.readTime}</span>
-            <span>{post.views.toLocaleString()} views</span>
+    <>
+      <section className="page-shell py-14">
+        <article className="section-card overflow-hidden">
+          <div className="relative h-[360px]">
+            <Image src={post.coverImage} alt={post.title} fill className="object-cover" />
           </div>
-          <p className="mt-8 text-lg leading-8 text-slate-700">{post.content}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            {post.tags.map((tag) => (
-              <span key={tag} className="rounded-full bg-orange/10 px-4 py-2 text-sm font-medium text-orange">
-                {tag}
-              </span>
-            ))}
+          <div className="mx-auto max-w-4xl p-8 sm:p-10">
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">{post.category}</p>
+            <h1 className="mt-4 font-display text-4xl font-semibold text-ink sm:text-5xl">{post.title}</h1>
+            <div className="mt-5 flex flex-wrap gap-4 text-sm text-slate-500">
+              <span>{post.author.name}</span>
+              <span>{post.readTime}</span>
+              <span>{post.views.toLocaleString()} views</span>
+            </div>
+            <div
+              className="prose prose-slate mt-8 max-w-none text-lg leading-8"
+              dangerouslySetInnerHTML={{ __html: post.content }}
+            />
+            <div className="mt-8 flex flex-wrap gap-3">
+              {post.tags.map((tag) => (
+                <span key={tag} className="rounded-full bg-orange/10 px-4 py-2 text-sm font-medium text-orange">
+                  {tag}
+                </span>
+              ))}
+            </div>
           </div>
-        </div>
-      </article>
-    </section>
+        </article>
+      </section>
+      <BlogComments slug={slug} />
+    </>
   );
 }

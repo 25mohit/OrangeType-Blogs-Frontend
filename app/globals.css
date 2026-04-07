@@ -53,6 +53,10 @@ a {
   border-radius: 1.75rem 1.75rem 0 0;
   padding: 0.95rem 1rem;
   background: #ffffff;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: thin;
 }
 
 .editor-shell .ql-container.ql-snow {
@@ -77,4 +81,27 @@ a {
 
 .editor-shell .ql-snow .ql-picker {
   color: #334155;
+}
+
+.editor-shell .ql-toolbar.ql-snow .ql-formats {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 0.75rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .editor-shell .ql-toolbar.ql-snow {
+    display: block;
+    padding: 0.8rem 0.75rem;
+  }
+
+  .editor-shell .ql-toolbar.ql-snow::-webkit-scrollbar {
+    height: 8px;
+  }
+
+  .editor-shell .ql-toolbar.ql-snow::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+  }
 }

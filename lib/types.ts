@@ -22,6 +22,39 @@ export type BlogPost = {
   author: Author;
 };
 
+export type Category = {
+  _id: string;
+  name: string;
+  slug: string;
+  description: string;
+  order: number;
+};
+
+export type CommentAuthor = {
+  _id: string;
+  name: string;
+  avatar: string;
+};
+
+export type BlogComment = {
+  _id: string;
+  blog: string;
+  parentComment: string | null;
+  content: string;
+  depth: number;
+  createdAt: string;
+  author: CommentAuthor;
+  replies: BlogComment[];
+};
+
+export type CommentsResponse = {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  comments: BlogComment[];
+};
+
 export type UserProfile = {
   _id: string;
   name: string;

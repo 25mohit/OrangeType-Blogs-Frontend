@@ -1,4 +1,4 @@
-import { BlogPost, ProfileResponse } from "@/lib/types";
+import { BlogComment, BlogPost, Category, CommentsResponse, ProfileResponse } from "@/lib/types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
@@ -45,6 +45,18 @@ export async function getDraftPreview(slug: string, token: string): Promise<Blog
   });
 
   return parseJsonResponse(response);
+}
+
+export async function getCategories(): Promise<Category[]> {
+  const response = await fetch(`${API_BASE}/categories`, {
+    cache: "no-store"
+  });
+
+  if (!response.ok) {
+    return [];
+  }
+
+  return response.json();
 }
 
 export async function registerUser(payload: {
@@ -129,6 +141,41 @@ export async function publishPost(slug: string, token: string) {
     headers: {
       Authorization: `Bearer ${token}`
     }
+  });
+
+  return parseJsonResponse(response);
+}
+
+export async function getComments(slug: string, page = 1, limit = 30): Promise<CommentsResponse> {
+  const response = await fetch(`${API_BASE}/blogs/${slug}/comments?page=${page}&limit=${limit}`, {
+    cache: "no-store"
+  });
+
+  if (!response.ok) {
+    return {
+      page,
+      limit,
+      total: 0,
+      totalPages: 1,
+      comments: []
+    };
+  }
+
+  return response.json();
+}
+
+export async function createComment(
+  slug: string,
+  token: string,
+  payload: { content: string; parentCommentId?: string }
+): Promise<BlogComment> {
+  const response = await fetch(`${API_BASE}/blogs/${slug}/comments`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify(payload)
   });
 
   return parseJsonResponse(response);
