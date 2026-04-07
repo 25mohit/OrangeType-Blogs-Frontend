@@ -11,17 +11,17 @@ export function PostCard({ post }: PostCardProps) {
   const coverImage = getPostCoverImage(post);
 
   return (
-    <article className="section-card overflow-hidden">
+    <article className="section-card max-sm:rounded-lg  overflow-hidden">
       <div className="relative h-56">
         <Image src={coverImage} alt={post.title} fill className="object-cover" />
       </div>
-      <div className="space-y-4 p-6">
+      <div className="space-y-4 p-6 max-sm:px-2 max-sm:py-3">
         <div className="flex items-center justify-between text-sm text-slate-500">
           <span>{post.category}</span>
           <span>{post.readTime}</span>
         </div>
         <Link href={`/blog/${post.slug}`}>
-          <h3 className="font-display text-2xl font-semibold text-ink transition hover:text-orange">{post.title}</h3>
+          <h3 className="font-display mt-3 text-2xl font-semibold text-ink transition hover:text-orange">{post.title}</h3>
         </Link>
         <p className="text-sm leading-7 text-slate-600">{post.excerpt}</p>
         <div className="flex items-center justify-between text-sm text-slate-500">

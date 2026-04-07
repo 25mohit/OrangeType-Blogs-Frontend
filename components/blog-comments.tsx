@@ -162,8 +162,8 @@ export function BlogComments({ slug }: BlogCommentsProps) {
   }
 
   return (
-    <section className="page-shell pb-14">
-      <div className="section-card mx-auto max-w-4xl p-8 sm:p-10">
+    <section className="page-shell max-sm:pb-7 pb-14">
+      <div className="section-card mx-auto max-w-4xl p-4 sm:p-10">
         <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">Comments</p>
         <h2 className="mt-3 font-display text-3xl font-semibold text-ink">Join the discussion</h2>
         <form onSubmit={handleCommentSubmit} className="mt-6 space-y-4">
