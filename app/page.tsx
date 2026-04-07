@@ -5,8 +5,6 @@ import { PostCard } from "@/components/post-card";
 import { SectionHeading } from "@/components/section-heading";
 import { getPosts } from "@/lib/api";
 
-export const dynamic = "force-dynamic";
-
 export default async function HomePage() {
   const posts = await getPosts();
   const recommended = posts.filter((post) => post.featured);

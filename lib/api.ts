@@ -12,10 +12,14 @@ async function parseJsonResponse(response: Response) {
   return data;
 }
 
-async function safeGetJson<T>(path: string, fallback: T): Promise<T> {
+async function safeGetJson<T>(
+  path: string,
+  fallback: T,
+  init?: RequestInit & { next?: { revalidate?: number; tags?: string[] } }
+): Promise<T> {
   try {
     const response = await fetch(`${API_BASE}${path}`, {
-      cache: "no-store"
+      ...init
     });
 
     if (!response.ok) {
@@ -29,11 +33,15 @@ async function safeGetJson<T>(path: string, fallback: T): Promise<T> {
 }
 
 export async function getPosts(): Promise<BlogPost[]> {
-  return safeGetJson<BlogPost[]>("/blogs", []);
+  return safeGetJson<BlogPost[]>("/blogs", [], {
+    next: { revalidate: 300, tags: ["blogs"] }
+  });
 }
 
 export async function getPostBySlug(slug: string): Promise<BlogPost | undefined> {
-  return safeGetJson<BlogPost | undefined>(`/blogs/${slug}`, undefined);
+  return safeGetJson<BlogPost | undefined>(`/blogs/${slug}`, undefined, {
+    next: { revalidate: 300, tags: [`blog:${slug}`, "blogs"] }
+  });
 }
 
 export async function getDraftPreview(slug: string, token: string): Promise<BlogPost> {
@@ -142,7 +150,9 @@ export async function publishPost(slug: string, token: string) {
     }
   });
 
-  return parseJsonResponse(response);
+  const data = await parseJsonResponse(response);
+  await revalidatePublishedContent(data?.blog?.slug, data?.blog?.author?.publicId);
+  return data;
 }
 
 export async function getComments(slug: string, page = 1, limit = 30): Promise<CommentsResponse> {
@@ -192,7 +202,23 @@ export async function getProfile(token: string): Promise<ProfileResponse> {
 }
 
 export async function getPublicProfile(publicId: string): Promise<PublicProfileResponse | undefined> {
-  return safeGetJson<PublicProfileResponse | undefined>(`/users/public/${publicId}`, undefined);
+  return safeGetJson<PublicProfileResponse | undefined>(`/users/public/${publicId}`, undefined, {
+    next: { revalidate: 300, tags: [`public-profile:${publicId}`, "blogs"] }
+  });
+}
+
+async function revalidatePublishedContent(slug?: string, publicId?: string) {
+  try {
+    await fetch("/api/revalidate-content", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ slug, publicId })
+    });
+  } catch {
+    // Ignore cache refresh failures and allow normal TTL-based refresh.
+  }
 }
 
 export async function updateBlogStatus(token: string, slug: string, status: "inactive" | "published") {
@@ -205,7 +231,9 @@ export async function updateBlogStatus(token: string, slug: string, status: "ina
     body: JSON.stringify({ status })
   });
 
-  return parseJsonResponse(response);
+  const data = await parseJsonResponse(response);
+  await revalidatePublishedContent(data?.blog?.slug, data?.blog?.author?.publicId);
+  return data;
 }
 
 export async function updateAccountSettings(
