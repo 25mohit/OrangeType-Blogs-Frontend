@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { BlogComments } from "@/components/blog-comments";
 import { getPostBySlug } from "@/lib/api";
 import { getPostCoverImage } from "@/lib/post-cover";
-import { Metadata } from "next";
+import { absoluteAssetUrl } from "@/lib/seo-metadata";
+import { getSiteUrl } from "@/lib/site-url";
+import type { Metadata } from "next";
 
 export async function generateMetadata(
   { params }: { params: Promise<{ slug: string }> }
@@ -14,11 +16,15 @@ export async function generateMetadata(
 
   if (!post) return {};
 
-  const url = `${process.env.NEXT_PUBLIC_SITE_URL}/blog/${post.slug}`;
+  const siteUrl = getSiteUrl();
+  const url = `${siteUrl}/blog/${post.slug}`;
+  const imageUrl = absoluteAssetUrl(siteUrl, post.coverImage || "");
+  const keywords = [...post.tags, post.category, "OrangeType Blogs", "typing blog", post.author.name];
 
   return {
     title: post.title,
     description: post.excerpt,
+    keywords,
     alternates: {
       canonical: url,
     },
@@ -26,13 +32,22 @@ export async function generateMetadata(
       title: post.title,
       description: post.excerpt,
       url,
-      images: [{ url: post.coverImage }],
+      siteName: "OrangeType Blogs",
+      locale: "en_US",
+      type: "article",
+      publishedTime: post.createdAt,
+      authors: [post.author.name],
+      images: [{ url: imageUrl, alt: post.title }],
     },
     twitter: {
       card: "summary_large_image",
       title: post.title,
       description: post.excerpt,
-      images: [post.coverImage],
+      images: [imageUrl],
+    },
+    robots: {
+      index: true,
+      follow: true,
     },
   };
 }

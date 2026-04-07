@@ -4,11 +4,16 @@ import "./globals.css";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { TopLoader } from "@/components/top-loader";
-import { Analytics } from '@vercel/analytics/next';
+import { Analytics } from "@vercel/analytics/next";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
-  title: "OrangeType Blogs",
-  description: "A blogging platform for typing, software, computers, and digital writing."
+  metadataBase: new URL(getSiteUrl()),
+  title: {
+    default: "OrangeType Blogs",
+    template: "%s | OrangeType Blogs",
+  },
+  description: "A blogging platform for typing, software, computers, and digital writing.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

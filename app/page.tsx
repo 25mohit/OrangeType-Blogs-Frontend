@@ -4,40 +4,35 @@ import { LottiePlayer } from "@/components/lottie-player";
 import { PostCard } from "@/components/post-card";
 import { SectionHeading } from "@/components/section-heading";
 import { getPosts } from "@/lib/api";
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo-metadata";
+import { HomePageSrOnlySupplement } from "@/components/seo-sr-only-supplements";
+import { getSiteUrl } from "@/lib/site-url";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
+  absoluteDocumentTitle: true,
   title: "OrangeType - Typing Practice & Blogging Platform",
   description:
-    "Improve your typing speed, read expert blogs, and learn productivity systems with OrangeType. Join a growing community of writers and typists.",
+    "Improve your typing speed, read expert blogs, and learn productivity systems with OrangeType. Join a growing community of writers and typists publishing on OrangeType Blogs.",
+  socialDescription:
+    "Learn typing faster and explore blogs on productivity, writing, software, keyboards, and tools.",
+  path: "/",
   keywords: [
     "typing speed",
     "typing practice",
     "blogging platform",
-    "orangetype",
+    "OrangeType",
+    "OrangeType Blogs",
     "typing improvement",
+    "software blog",
+    "productivity writing",
+    "blogs.orangetype.in",
   ],
-  alternates: {
-    canonical: "https://blogs.orangetype.in",
-  },
-  openGraph: {
-    title: "OrangeType - Typing Practice & Blogging Platform",
-    description:
-      "Learn typing faster and explore blogs on productivity, writing, and tools.",
-    url: "https://blogs.orangetype.in",
-    siteName: "OrangeType",
-    images: [
-      {
-        url: "/og-image.png", // create this image
-        width: 1200,
-        height: 630,
-      },
-    ],
-    type: "website",
-  },
-};
+  ogImageAlt: "OrangeType — typing practice and blogging",
+});
 
 export default async function HomePage() {
+  const siteUrl = getSiteUrl();
   const posts = await getPosts();
   const recommended = posts.filter((post) => post.featured);
   const latest = [...posts].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
@@ -52,10 +47,12 @@ export default async function HomePage() {
             "@context": "https://schema.org",
             "@type": "WebSite",
             name: "OrangeType Blogs",
-            url: "https://blogs.orangetype.in",
+            url: siteUrl,
+            description:
+              "Typing practice, software, and productivity articles from the OrangeType community.",
             potentialAction: {
               "@type": "SearchAction",
-              target: "https://blogs.orangetype.in/blog?q={search_term_string}",
+              target: `${siteUrl}/blog?q={search_term_string}`,
               "query-input": "required name=search_term_string",
             },
           }),
@@ -125,6 +122,7 @@ export default async function HomePage() {
           <div className="section-card p-6 text-sm text-slate-600">No blogs to show.</div>
         )}
       </section>
+      <HomePageSrOnlySupplement />
     </>
   );
 }
