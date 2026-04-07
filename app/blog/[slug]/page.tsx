@@ -73,12 +73,12 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
 
   return (
     <>
-      <section className="page-shell py-14">
-        <article className="section-card overflow-hidden">
+      <section className="page-shell max-sm:py-7 max-sm:bg-transparent py-14 ">
+        <article className="section-card max-sm:rounded-lg max-sm:bg-transparent max-sm:shadow-none max-sm:border-none overflow-hidden">
           <div className="relative h-[360px]">
             <Image src={coverImage} alt={post.title} fill className="object-cover" />
           </div>
-          <div className="mx-auto max-w-4xl p-8 sm:p-10">
+          <div className="mx-auto max-w-4xl px-0 py-2 sm:p-10">
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">{post.category}</p>
             <h1 className="mt-4 font-display text-4xl font-semibold text-ink sm:text-5xl">{post.title}</h1>
             <div className="mt-5 flex flex-wrap gap-4 text-sm text-slate-500">
