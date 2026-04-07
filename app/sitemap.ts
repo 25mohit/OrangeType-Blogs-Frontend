@@ -9,8 +9,6 @@ const STATIC_PATHS: { path: string; changeFrequency: "weekly" | "monthly"; prior
   { path: "/write", changeFrequency: "monthly", priority: 0.7 },
   { path: "/login", changeFrequency: "monthly", priority: 0.5 },
   { path: "/register", changeFrequency: "monthly", priority: 0.5 },
-  { path: "/forgot-password", changeFrequency: "monthly", priority: 0.3 },
-  { path: "/profile", changeFrequency: "weekly", priority: 0.5 },
   { path: "/privacy-policy", changeFrequency: "monthly", priority: 0.4 },
   { path: "/terms", changeFrequency: "monthly", priority: 0.4 },
 ];
