@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ProfilePageSrOnlySupplement } from "@/components/seo-sr-only-supplements";
 import { getProfile, updateBlogStatus } from "@/lib/api";
 import { BlogPost, ProfileResponse } from "@/lib/types";
 
@@ -239,6 +240,7 @@ export default function ProfilePage() {
           />
         </div>
       </div>
+      <ProfilePageSrOnlySupplement />
     </section>
   );
 }

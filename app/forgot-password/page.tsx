@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useRef, useState } from "react";
+import { ForgotPasswordPageSrOnlySupplement } from "@/components/seo-sr-only-supplements";
 import { forgotPassword } from "@/lib/api";
 
 export default function ForgotPasswordPage() {
@@ -33,6 +34,7 @@ export default function ForgotPasswordPage() {
   }
 
   return (
+    <>
     <section className="page-shell py-14">
       <form onSubmit={handleSubmit} className="section-card mx-auto max-w-xl space-y-5 p-8">
         <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">Forgot password</p>
@@ -66,5 +68,7 @@ export default function ForgotPasswordPage() {
         </p>
       </form>
     </section>
+    <ForgotPasswordPageSrOnlySupplement />
+    </>
   );
 }

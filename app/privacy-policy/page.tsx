@@ -1,3 +1,25 @@
+import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo-metadata";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "Privacy Policy — how OrangeType Blogs uses your data",
+  description:
+    "OrangeType Blogs Privacy Policy: what personal data we collect (accounts, profiles, published content, comments), how we use cookies and analytics, data retention, your rights, and how to contact us regarding privacy at blogs.orangetype.in.",
+  socialDescription:
+    "Read how OrangeType Blogs collects, stores, and protects account and publishing data.",
+  path: "/privacy-policy",
+  keywords: [
+    "OrangeType Blogs privacy",
+    "privacy policy",
+    "data protection",
+    "blog platform privacy",
+    "GDPR",
+    "user data",
+    "blogs.orangetype.in",
+  ],
+  ogImageAlt: "OrangeType Blogs Privacy Policy",
+});
+
 export default function PrivacyPolicyPage() {
   return (
     <section className="page-shell py-14">
@@ -19,122 +41,103 @@ export default function PrivacyPolicyPage() {
               uploaded images, profile avatars, and messages sent through any contact or support forms.
             </p>
             <p className="mt-2">
-              We may also collect technical information such as IP address, browser type, device information, operating
-              system, referral source, session behavior, and pages viewed. This information helps us understand usage
-              trends, improve performance, and maintain platform security.
+              We may also collect technical information automatically when you use the service, such as IP address,
+              browser type, device identifiers, approximate location derived from network data, pages viewed, referring
+              URLs, and timestamps. This helps us operate, secure, and improve the platform.
             </p>
           </div>
 
           <div>
-            <h2 className="text-xl font-semibold text-ink">2. How we use your information</h2>
+            <h2 className="text-xl font-semibold text-ink">2. How we use information</h2>
             <p className="mt-2">
-              Information collected through OrangeType Blogs may be used to create and manage user accounts, authenticate
-              logins, display author profiles, publish and distribute blog posts, personalize content recommendations,
-              respond to support requests, and maintain the overall functionality of the website.
-            </p>
-            <p className="mt-2">
-              We may also use data to detect abuse, moderate user-generated content, prevent spam, improve product
-              decisions, analyze engagement, and develop new features related to typing, software, computers, and
-              educational blog content.
+              We use collected information to provide and maintain accounts, authenticate users, publish and display
+              content you submit, process comments, measure readership and performance, send transactional emails (such
+              as password resets), respond to support requests, detect abuse or security issues, comply with legal
+              obligations, and improve features and reliability of OrangeType Blogs.
             </p>
           </div>
 
           <div>
-            <h2 className="text-xl font-semibold text-ink">3. Cookies and analytics</h2>
+            <h2 className="text-xl font-semibold text-ink">3. Cookies and similar technologies</h2>
             <p className="mt-2">
-              OrangeType Blogs may use cookies, local storage, analytics scripts, and similar technologies to remember
-              login state, improve user experience, measure traffic, and understand how visitors use the platform.
-              These technologies may store small amounts of information on your device for functional and analytical
-              purposes.
-            </p>
-            <p className="mt-2">
-              You can typically control cookies through your browser settings. Disabling certain cookies may affect the
-              availability or performance of some features, including authentication and personalized experiences.
+              We may use cookies, local storage, or similar technologies to keep you signed in where applicable,
+              remember preferences, understand traffic patterns, and support analytics or hosting features provided by our
+              infrastructure partners. You can control cookies through your browser settings, though some features may not
+              work correctly if you disable them.
             </p>
           </div>
 
           <div>
-            <h2 className="text-xl font-semibold text-ink">4. User-generated content</h2>
+            <h2 className="text-xl font-semibold text-ink">4. Sharing and processors</h2>
             <p className="mt-2">
-              Any content you publish publicly, including your display name, profile bio, article text, images, and
-              related metadata, may be visible to other users and search engines. Please avoid posting sensitive
-              personal, financial, or confidential information in public areas of the platform.
-            </p>
-            <p className="mt-2">
-              We reserve the right to moderate, restrict, or remove content that violates platform standards, applicable
-              laws, intellectual property rights, or community safety requirements.
+              We do not sell your personal information. We may share data with service providers that help us run the
+              platform (for example hosting, email delivery, analytics, or security vendors) subject to appropriate
+              confidentiality and processing terms. We may disclose information if required by law, to protect rights and
+              safety, or in connection with a merger or asset transfer after notice where required.
             </p>
           </div>
 
           <div>
-            <h2 className="text-xl font-semibold text-ink">5. Data sharing</h2>
+            <h2 className="text-xl font-semibold text-ink">5. Data retention</h2>
             <p className="mt-2">
-              We do not sell personal information to third parties. We may share limited information with service
-              providers, hosting partners, analytics tools, email providers, payment tools if introduced later, and
-              legal authorities when necessary to operate the service, enforce our terms, or comply with legal
-              obligations.
-            </p>
-            <p className="mt-2">
-              If OrangeType Blogs is involved in a merger, acquisition, asset transfer, or restructuring, user
-              information may be transferred as part of that business transaction, subject to appropriate safeguards.
+              We retain account and content data for as long as your account is active or as needed to provide the
+              service. Published articles may remain visible according to your publishing settings until removed. Some
+              records may be kept longer where necessary for security, backups, dispute resolution, or legal compliance,
+              then deleted or anonymized when no longer required.
             </p>
           </div>
 
           <div>
-            <h2 className="text-xl font-semibold text-ink">6. Data retention</h2>
+            <h2 className="text-xl font-semibold text-ink">6. Security</h2>
             <p className="mt-2">
-              We retain personal information only for as long as necessary to provide the service, maintain legitimate
-              business records, resolve disputes, enforce agreements, and comply with legal obligations. Public content
-              may remain visible until it is removed by the author or the platform.
+              We implement reasonable technical and organizational measures designed to protect personal information.
+              No method of transmission or storage is completely secure; we encourage strong passwords and prompt
+              reporting of suspected unauthorized access.
             </p>
           </div>
 
           <div>
-            <h2 className="text-xl font-semibold text-ink">7. Account access and user rights</h2>
+            <h2 className="text-xl font-semibold text-ink">7. Your rights and choices</h2>
             <p className="mt-2">
-              Users may request access to their account information, correction of inaccurate data, updates to profile
-              details, or deletion of their account where applicable. Depending on jurisdiction, users may also have
-              rights relating to objection, restriction, or portability of personal data.
-            </p>
-            <p className="mt-2">
-              Requests related to privacy or personal data should be handled through the site owner or support channel
-              designated for OrangeType Blogs.
+              Depending on your location, you may have rights to access, correct, delete, or export certain personal
+              data, or to object to or restrict some processing. You may update profile information through in-product
+              settings where available. To exercise other rights or ask questions, contact us using the details in the
+              contact section below.
             </p>
           </div>
 
           <div>
-            <h2 className="text-xl font-semibold text-ink">8. Security</h2>
+            <h2 className="text-xl font-semibold text-ink">8. Children&apos;s privacy</h2>
             <p className="mt-2">
-              We take reasonable technical and organizational measures to protect personal information from unauthorized
-              access, misuse, disclosure, or loss. However, no internet-based service can guarantee absolute security,
-              and users should also take care to protect their passwords and devices.
+              OrangeType Blogs is not directed at children under the age where parental consent is required in your
+              region. We do not knowingly collect personal information from such children. If you believe we have done
+              so, please contact us so we can delete the information.
             </p>
           </div>
 
           <div>
-            <h2 className="text-xl font-semibold text-ink">9. Children&apos;s privacy</h2>
+            <h2 className="text-xl font-semibold text-ink">9. International users</h2>
             <p className="mt-2">
-              OrangeType Blogs is not intended for children below the age required by applicable law to create an
-              account without parental or guardian consent. If you believe a child has provided personal information
-              improperly, the site owner should be contacted so the information can be reviewed and removed if needed.
+              If you access the platform from outside the country where servers are located, your information may be
+              transferred to and processed in jurisdictions with different data protection laws. We take steps designed
+              to provide appropriate safeguards where required.
             </p>
           </div>
 
           <div>
             <h2 className="text-xl font-semibold text-ink">10. Changes to this policy</h2>
             <p className="mt-2">
-              This Privacy Policy may be updated from time to time to reflect legal, operational, or product changes.
-              Updated versions should be posted on this page with a revised effective date when you move this project to
-              production.
+              We may update this Privacy Policy from time to time. We will post the revised policy on this page and update
+              the effective date where shown. Continued use of the platform after changes become effective constitutes
+              acceptance of the updated policy, except where your consent is required for new uses.
             </p>
           </div>
 
           <div>
             <h2 className="text-xl font-semibold text-ink">11. Contact</h2>
             <p className="mt-2">
-              For privacy-related questions, requests, or complaints, OrangeType Blogs should provide an official
-              contact email or support form before public launch. Replace this section with your final business contact
-              details before deployment.
+              For privacy-related requests or questions about OrangeType Blogs, replace this paragraph with official
+              contact details (email and, if applicable, postal address) before launch.
             </p>
           </div>
         </div>

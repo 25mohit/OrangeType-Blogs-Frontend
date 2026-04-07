@@ -1,3 +1,25 @@
+import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo-metadata";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "Terms of Service for OrangeType Blogs",
+  description:
+    "Official Terms of Service for OrangeType Blogs: account rules, eligibility, publishing and moderation, user content license, prohibited conduct, disclaimers, liability limits, termination, governing law, and contact for legal notices on blogs.orangetype.in.",
+  socialDescription:
+    "Terms governing accounts, publishing, intellectual property, and acceptable use on OrangeType Blogs.",
+  path: "/terms",
+  keywords: [
+    "OrangeType Blogs terms",
+    "terms of service",
+    "user agreement",
+    "blog platform terms",
+    "content license",
+    "acceptable use",
+    "blogs.orangetype.in",
+  ],
+  ogImageAlt: "OrangeType Blogs Terms of Service",
+});
+
 export default function TermsPage() {
   return (
     <section className="page-shell py-14">

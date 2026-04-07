@@ -1,7 +1,35 @@
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { PostCard } from "@/components/post-card";
 import { SectionHeading } from "@/components/section-heading";
 import { getPublicProfile } from "@/lib/api";
+import { PublicWriterProfileSrOnlySupplement } from "@/components/seo-sr-only-supplements";
+import { buildPublicWriterMetadata } from "@/lib/seo-metadata";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ publicId: string }>;
+}): Promise<Metadata> {
+  const { publicId } = await params;
+  const profile = await getPublicProfile(publicId);
+  if (!profile) {
+    return {
+      title: "Writer profile",
+      robots: { index: false, follow: true },
+    };
+  }
+  const bio = profile.user.bio?.trim();
+  const description =
+    bio && bio.length > 0
+      ? `${profile.user.name} on OrangeType Blogs: ${bio.slice(0, 155)}${bio.length > 155 ? "…" : ""}`
+      : `Read published articles, view counts, and bio for ${profile.user.name} on OrangeType Blogs — typing, software, and productivity writing.`;
+  return buildPublicWriterMetadata({
+    publicId,
+    name: profile.user.name,
+    description,
+  });
+}
 
 export default async function PublicProfilePage({ params }: { params: Promise<{ publicId: string }> }) {
   const { publicId } = await params;
@@ -45,6 +73,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
           <div className="section-card p-6 text-sm text-slate-600">No blogs to show.</div>
         )}
       </div>
+      <PublicWriterProfileSrOnlySupplement writerName={profile.user.name} />
     </section>
   );
 }

@@ -24,12 +24,12 @@ export function Hero() {
             >
               Start Writing
             </Link>
-            <Link
+            {/* <Link
               href="/blog/build-faster-typing-habits"
               className="rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
             >
               Explore Featured Post
-            </Link>
+            </Link> */}
           </div>
         </div>
         <div className="relative">
