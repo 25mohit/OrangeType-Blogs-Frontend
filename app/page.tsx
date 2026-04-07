@@ -4,6 +4,38 @@ import { LottiePlayer } from "@/components/lottie-player";
 import { PostCard } from "@/components/post-card";
 import { SectionHeading } from "@/components/section-heading";
 import { getPosts } from "@/lib/api";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "OrangeType - Typing Practice & Blogging Platform",
+  description:
+    "Improve your typing speed, read expert blogs, and learn productivity systems with OrangeType. Join a growing community of writers and typists.",
+  keywords: [
+    "typing speed",
+    "typing practice",
+    "blogging platform",
+    "orangetype",
+    "typing improvement",
+  ],
+  alternates: {
+    canonical: "https://blogs.orangetype.in",
+  },
+  openGraph: {
+    title: "OrangeType - Typing Practice & Blogging Platform",
+    description:
+      "Learn typing faster and explore blogs on productivity, writing, and tools.",
+    url: "https://blogs.orangetype.in",
+    siteName: "OrangeType",
+    images: [
+      {
+        url: "/og-image.png", // create this image
+        width: 1200,
+        height: 630,
+      },
+    ],
+    type: "website",
+  },
+};
 
 export default async function HomePage() {
   const posts = await getPosts();
@@ -13,6 +45,22 @@ export default async function HomePage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: "OrangeType Blogs",
+            url: "https://blogs.orangetype.in",
+            potentialAction: {
+              "@type": "SearchAction",
+              target: "https://blogs.orangetype.in/blog?q={search_term_string}",
+              "query-input": "required name=search_term_string",
+            },
+          }),
+        }}
+      />
       <Hero />
 
       <section className="page-shell py-10">
