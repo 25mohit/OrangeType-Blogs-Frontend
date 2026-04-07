@@ -15,8 +15,7 @@ export function AuthForm({ mode }: AuthFormProps) {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    password: "",
-    bio: ""
+    password: ""
   });
   const [submitted, setSubmitted] = useState(false);
   const [message, setMessage] = useState("");
@@ -54,8 +53,7 @@ export function AuthForm({ mode }: AuthFormProps) {
           ? await registerUser({
             name: formData.name.trim(),
             email: formData.email.trim(),
-            password: formData.password,
-            bio: formData.bio.trim()
+            password: formData.password
           })
           : await loginUser({ email: formData.email, password: formData.password });
 
@@ -164,16 +162,6 @@ export function AuthForm({ mode }: AuthFormProps) {
           className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
         />
       </label>
-      {mode === "register" && (
-        <label className="block">
-          <span className="mb-2 block text-sm font-medium text-slate-700">Bio</span>
-          <textarea
-            value={formData.bio}
-            onChange={(event) => setFormData((current) => ({ ...current, bio: event.target.value }))}
-            className="min-h-28 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
-          />
-        </label>
-      )}
       {mode === "login" && (
         <p className="text-right text-sm text-slate-600">
           Forgot your password?{" "}
@@ -195,7 +183,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         </p>
       )}
       <p className="text-center text-sm text-slate-600">
-        {mode === "login" ? "Don’t have an account?" : "Already have an account?"}{" "}
+        {mode === "login" ? "Don't have an account?" : "Already have an account?"}{" "}
         <Link
           href={mode === "login" ? "/register" : "/login"}
           className="font-semibold text-orange transition hover:text-ink"

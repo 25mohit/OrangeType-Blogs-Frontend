@@ -1,5 +1,6 @@
 export type Author = {
   name: string;
+  publicId: string;
   username: string;
   avatar: string;
   bio: string;
@@ -22,8 +23,42 @@ export type BlogPost = {
   author: Author;
 };
 
+export type Category = {
+  _id: string;
+  name: string;
+  slug: string;
+  description: string;
+  order: number;
+};
+
+export type CommentAuthor = {
+  _id: string;
+  name: string;
+  avatar: string;
+};
+
+export type BlogComment = {
+  _id: string;
+  blog: string;
+  parentComment: string | null;
+  content: string;
+  depth: number;
+  createdAt: string;
+  author: CommentAuthor;
+  replies: BlogComment[];
+};
+
+export type CommentsResponse = {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  comments: BlogComment[];
+};
+
 export type UserProfile = {
   _id: string;
+  publicId: string;
   name: string;
   email: string;
   bio: string;
@@ -37,6 +72,15 @@ export type ProfileResponse = {
     drafts: number;
     published: number;
     inactive: number;
+    totalViews: number;
+  };
+  posts: BlogPost[];
+};
+
+export type PublicProfileResponse = {
+  user: Pick<UserProfile, "_id" | "publicId" | "name" | "bio" | "avatar">;
+  stats: {
+    published: number;
     totalViews: number;
   };
   posts: BlogPost[];

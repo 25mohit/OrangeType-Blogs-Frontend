@@ -1,12 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { getProfile } from "@/lib/api";
+import { getProfile, updateBlogStatus } from "@/lib/api";
 import { BlogPost, ProfileResponse } from "@/lib/types";
 
-function BlogGroup({ title, description, posts, emptyText }: { title: string; description: string; posts: BlogPost[]; emptyText: string }) {
+function BlogGroup({
+  title,
+  description,
+  posts,
+  emptyText,
+  onStatusChange,
+  processingSlug
+}: {
+  title: string;
+  description: string;
+  posts: BlogPost[];
+  emptyText: string;
+  onStatusChange: (slug: string, status: "inactive" | "published") => void;
+  processingSlug: string;
+}) {
   return (
     <section className="section-card p-8">
       <div className="mb-6">
@@ -18,24 +32,53 @@ function BlogGroup({ title, description, posts, emptyText }: { title: string; de
       ) : (
         <div className="space-y-4">
           {posts.map((post) => (
-            <Link
-              key={post._id}
-              href={post.status === "draft" ? `/preview/${post.slug}` : `/blog/${post.slug}`}
-              className="block rounded-2xl border border-slate-200 p-5 transition hover:border-orange"
-            >
+            <article key={post._id} className="rounded-2xl border border-slate-200 p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-sm font-semibold text-orange">{post.category}</p>
                 <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                   {post.status}
                 </span>
               </div>
-              <h3 className="mt-3 text-xl font-semibold text-ink">{post.title}</h3>
+              <Link
+                href={post.status === "published" ? `/blog/${post.slug}` : `/preview/${post.slug}`}
+                className="mt-3 block text-xl font-semibold text-ink transition hover:text-orange"
+              >
+                {post.title}
+              </Link>
               <p className="mt-2 text-sm leading-7 text-slate-600">{post.excerpt}</p>
               <div className="mt-4 flex flex-wrap gap-4 text-sm text-slate-500">
                 <span>{post.readTime}</span>
                 <span>{post.views.toLocaleString()} views</span>
               </div>
-            </Link>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Link
+                  href={post.status === "published" ? `/blog/${post.slug}` : `/preview/${post.slug}`}
+                  className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
+                >
+                  {post.status === "published" ? "View Blog" : post.status === "draft" ? "Open Draft" : "Open Preview"}
+                </Link>
+                {post.status === "published" && (
+                  <button
+                    type="button"
+                    onClick={() => onStatusChange(post.slug, "inactive")}
+                    disabled={processingSlug === post.slug}
+                    className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60"
+                  >
+                    {processingSlug === post.slug ? "Updating..." : "Move to Inactive"}
+                  </button>
+                )}
+                {post.status === "inactive" && (
+                  <button
+                    type="button"
+                    onClick={() => onStatusChange(post.slug, "published")}
+                    disabled={processingSlug === post.slug}
+                    className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60"
+                  >
+                    {processingSlug === post.slug ? "Updating..." : "Publish Again"}
+                  </button>
+                )}
+              </div>
+            </article>
           ))}
         </div>
       )}
@@ -48,16 +91,20 @@ export default function ProfilePage() {
   const [data, setData] = useState<ProfileResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [token, setToken] = useState("");
+  const [processingSlug, setProcessingSlug] = useState("");
+  const statusLockRef = useRef(false);
 
   useEffect(() => {
-    const token = window.localStorage.getItem("orangetype_token");
+    const storedToken = window.localStorage.getItem("orangetype_token");
 
-    if (!token) {
+    if (!storedToken) {
       router.push("/login");
       return;
     }
 
-    const authToken = token;
+    const authToken = storedToken;
+    setToken(authToken);
 
     async function loadProfile() {
       try {
@@ -72,6 +119,46 @@ export default function ProfilePage() {
 
     loadProfile();
   }, [router]);
+
+  async function handleStatusChange(slug: string, status: "inactive" | "published") {
+    if (!token || statusLockRef.current) {
+      return;
+    }
+
+    statusLockRef.current = true;
+    setProcessingSlug(slug);
+    setError("");
+
+    try {
+      const result = await updateBlogStatus(token, slug, status);
+
+      setData((current) => {
+        if (!current) {
+          return current;
+        }
+
+        const nextPosts = current.posts.map((post) =>
+          post.slug === slug ? { ...post, status: result.blog.status } : post
+        );
+
+        return {
+          ...current,
+          posts: nextPosts,
+          stats: {
+            drafts: nextPosts.filter((post) => post.status === "draft").length,
+            published: nextPosts.filter((post) => post.status === "published").length,
+            inactive: nextPosts.filter((post) => post.status === "inactive").length,
+            totalViews: nextPosts.reduce((sum, post) => sum + post.views, 0)
+          }
+        };
+      });
+    } catch (statusError) {
+      setError(statusError instanceof Error ? statusError.message : "Unable to update blog status.");
+    } finally {
+      statusLockRef.current = false;
+      setProcessingSlug("");
+    }
+  }
 
   const drafts = useMemo(() => data?.posts.filter((post) => post.status === "draft") || [], [data]);
   const published = useMemo(() => data?.posts.filter((post) => post.status === "published") || [], [data]);
@@ -101,6 +188,7 @@ export default function ProfilePage() {
             {data.user.name.slice(0, 2).toUpperCase()}
           </div>
           <h1 className="mt-5 font-display text-4xl font-semibold text-ink">{data.user.name}</h1>
+          <p className="mt-2 text-sm font-medium text-slate-500">Public ID: {data.user.publicId}</p>
           <p className="mt-3 text-sm leading-7 text-slate-600">{data.user.bio || "Update your bio from account settings."}</p>
           <div className="mt-6 space-y-3 text-sm text-slate-600">
             <p>Draft blogs: {data.stats.drafts}</p>
@@ -108,25 +196,46 @@ export default function ProfilePage() {
             <p>Inactive blogs: {data.stats.inactive}</p>
             <p>Total views: {data.stats.totalViews.toLocaleString()}</p>
           </div>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link
+              href={`/u/${data.user.publicId}`}
+              className="rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+            >
+              View as Public
+            </Link>
+            <Link
+              href="/account-settings"
+              className="rounded-full border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
+            >
+              Account Settings
+            </Link>
+          </div>
         </aside>
         <div className="space-y-6">
+          {error && <div className="section-card p-4 text-sm text-rose-700">{error}</div>}
           <BlogGroup
             title="Draft Blogs"
             description="Continue editing or publish drafts from preview."
             posts={drafts}
             emptyText="You have no draft blogs yet."
+            onStatusChange={handleStatusChange}
+            processingSlug={processingSlug}
           />
           <BlogGroup
             title="Published Blogs"
             description="These blogs are live and visible publicly on the platform."
             posts={published}
             emptyText="You have not published any blogs yet."
+            onStatusChange={handleStatusChange}
+            processingSlug={processingSlug}
           />
           <BlogGroup
             title="Inactive Blogs"
             description="These blogs are stored but not currently active on the public site."
             posts={inactive}
             emptyText="You have no inactive blogs."
+            onStatusChange={handleStatusChange}
+            processingSlug={processingSlug}
           />
         </div>
       </div>

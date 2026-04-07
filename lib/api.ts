@@ -1,4 +1,4 @@
-import { BlogPost, ProfileResponse } from "@/lib/types";
+import { BlogComment, BlogPost, Category, CommentsResponse, ProfileResponse, PublicProfileResponse } from "@/lib/types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
@@ -12,10 +12,14 @@ async function parseJsonResponse(response: Response) {
   return data;
 }
 
-async function safeGetJson<T>(path: string, fallback: T): Promise<T> {
+async function safeGetJson<T>(
+  path: string,
+  fallback: T,
+  init?: RequestInit & { next?: { revalidate?: number; tags?: string[] } }
+): Promise<T> {
   try {
     const response = await fetch(`${API_BASE}${path}`, {
-      next: { revalidate: 60 }
+      ...init
     });
 
     if (!response.ok) {
@@ -29,11 +33,15 @@ async function safeGetJson<T>(path: string, fallback: T): Promise<T> {
 }
 
 export async function getPosts(): Promise<BlogPost[]> {
-  return safeGetJson<BlogPost[]>("/blogs", []);
+  return safeGetJson<BlogPost[]>("/blogs", [], {
+    next: { revalidate: 300, tags: ["blogs"] }
+  });
 }
 
 export async function getPostBySlug(slug: string): Promise<BlogPost | undefined> {
-  return safeGetJson<BlogPost | undefined>(`/blogs/${slug}`, undefined);
+  return safeGetJson<BlogPost | undefined>(`/blogs/${slug}`, undefined, {
+    next: { revalidate: 300, tags: [`blog:${slug}`, "blogs"] }
+  });
 }
 
 export async function getDraftPreview(slug: string, token: string): Promise<BlogPost> {
@@ -47,11 +55,22 @@ export async function getDraftPreview(slug: string, token: string): Promise<Blog
   return parseJsonResponse(response);
 }
 
+export async function getCategories(): Promise<Category[]> {
+  const response = await fetch(`${API_BASE}/categories`, {
+    cache: "no-store"
+  });
+
+  if (!response.ok) {
+    return [];
+  }
+
+  return response.json();
+}
+
 export async function registerUser(payload: {
   name: string;
   email: string;
   password: string;
-  bio?: string;
 }) {
   const response = await fetch(`${API_BASE}/auth/register`, {
     method: "POST",
@@ -131,6 +150,43 @@ export async function publishPost(slug: string, token: string) {
     }
   });
 
+  const data = await parseJsonResponse(response);
+  await revalidatePublishedContent(data?.blog?.slug, data?.blog?.author?.publicId);
+  return data;
+}
+
+export async function getComments(slug: string, page = 1, limit = 30): Promise<CommentsResponse> {
+  const response = await fetch(`${API_BASE}/blogs/${slug}/comments?page=${page}&limit=${limit}`, {
+    cache: "no-store"
+  });
+
+  if (!response.ok) {
+    return {
+      page,
+      limit,
+      total: 0,
+      totalPages: 1,
+      comments: []
+    };
+  }
+
+  return response.json();
+}
+
+export async function createComment(
+  slug: string,
+  token: string,
+  payload: { content: string; parentCommentId?: string }
+): Promise<BlogComment> {
+  const response = await fetch(`${API_BASE}/blogs/${slug}/comments`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify(payload)
+  });
+
   return parseJsonResponse(response);
 }
 
@@ -143,6 +199,41 @@ export async function getProfile(token: string): Promise<ProfileResponse> {
   });
 
   return parseJsonResponse(response);
+}
+
+export async function getPublicProfile(publicId: string): Promise<PublicProfileResponse | undefined> {
+  return safeGetJson<PublicProfileResponse | undefined>(`/users/public/${publicId}`, undefined, {
+    next: { revalidate: 300, tags: [`public-profile:${publicId}`, "blogs"] }
+  });
+}
+
+async function revalidatePublishedContent(slug?: string, publicId?: string) {
+  try {
+    await fetch("/api/revalidate-content", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ slug, publicId })
+    });
+  } catch {
+    // Ignore cache refresh failures and allow normal TTL-based refresh.
+  }
+}
+
+export async function updateBlogStatus(token: string, slug: string, status: "inactive" | "published") {
+  const response = await fetch(`${API_BASE}/blogs/${slug}/status`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify({ status })
+  });
+
+  const data = await parseJsonResponse(response);
+  await revalidatePublishedContent(data?.blog?.slug, data?.blog?.author?.publicId);
+  return data;
 }
 
 export async function updateAccountSettings(

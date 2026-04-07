@@ -242,7 +242,7 @@ export default function AccountSettingsPage() {
 
         <div className="section-card p-8">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">Password security</p>
-          <h2 className="mt-3 font-display text-3xl font-semibold text-ink">Change your password with OTP verification</h2>
+          <h2 className="mt-3 font-display text-3xl font-semibold text-ink">Change your password</h2>
           <div className="mt-8 grid gap-5">
             <label className="block">
               <span className="mb-2 block text-sm font-medium text-slate-700">Current Password</span>
