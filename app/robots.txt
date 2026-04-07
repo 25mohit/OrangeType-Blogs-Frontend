@@ -1,4 +1,0 @@
-User-Agent: *
-Allow: /
-
-Sitemap: https://blogs.orangetype.in/sitemap.xml

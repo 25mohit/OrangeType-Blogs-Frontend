@@ -1,9 +1,13 @@
 /**
  * Screen-reader–oriented clipping (sr-only) supplementary copy for crawlers and accessibility.
  * Visible layout and styling elsewhere are unchanged.
+ * Rendered only on the production deployment (see `isProductionSeo`).
  */
 
+import { isProductionSeo } from "@/lib/seo-environment";
+
 export function HomePageSrOnlySupplement() {
+  if (!isProductionSeo()) return null;
   return (
     <div className="sr-only">
       <p>
@@ -45,6 +49,7 @@ export function HomePageSrOnlySupplement() {
 }
 
 export function WritePageSrOnlySupplement() {
+  if (!isProductionSeo()) return null;
   return (
     <div className="sr-only">
       <p>
@@ -97,6 +102,7 @@ export function WritePageSrOnlySupplement() {
 }
 
 export function LoginPageSrOnlySupplement() {
+  if (!isProductionSeo()) return null;
   return (
     <div className="sr-only">
       <p>
@@ -151,6 +157,7 @@ export function LoginPageSrOnlySupplement() {
 }
 
 export function RegisterPageSrOnlySupplement() {
+  if (!isProductionSeo()) return null;
   return (
     <div className="sr-only">
       <p>
@@ -205,6 +212,7 @@ export function RegisterPageSrOnlySupplement() {
 }
 
 export function ForgotPasswordPageSrOnlySupplement() {
+  if (!isProductionSeo()) return null;
   return (
     <div className="sr-only">
       <p>
@@ -263,6 +271,7 @@ export function ForgotPasswordPageSrOnlySupplement() {
 }
 
 export function ProfilePageSrOnlySupplement() {
+  if (!isProductionSeo()) return null;
   return (
     <div className="sr-only">
       <p>
@@ -326,6 +335,7 @@ type PublicWriterProfileSrOnlyProps = {
 };
 
 export function PublicWriterProfileSrOnlySupplement({ writerName }: PublicWriterProfileSrOnlyProps) {
+  if (!isProductionSeo()) return null;
   return (
     <div className="sr-only">
       <p>

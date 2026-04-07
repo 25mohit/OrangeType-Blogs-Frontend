@@ -5,6 +5,7 @@ import { BlogComments } from "@/components/blog-comments";
 import { getPostBySlug } from "@/lib/api";
 import { getPostCoverImage } from "@/lib/post-cover";
 import { absoluteAssetUrl } from "@/lib/seo-metadata";
+import { isProductionSeo } from "@/lib/seo-environment";
 import { getSiteUrl } from "@/lib/site-url";
 import type { Metadata } from "next";
 
@@ -15,6 +16,14 @@ export async function generateMetadata(
   const post = await getPostBySlug(slug);
 
   if (!post) return {};
+
+  if (!isProductionSeo()) {
+    return {
+      title: post.title,
+      description: post.excerpt,
+      robots: { index: false, follow: false },
+    };
+  }
 
   const siteUrl = getSiteUrl();
   const url = `${siteUrl}/blog/${post.slug}`;

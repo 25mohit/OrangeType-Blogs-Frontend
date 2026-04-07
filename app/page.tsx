@@ -7,6 +7,7 @@ import { getPosts } from "@/lib/api";
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 import { HomePageSrOnlySupplement } from "@/components/seo-sr-only-supplements";
+import { isProductionSeo } from "@/lib/seo-environment";
 import { getSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -40,24 +41,26 @@ export default async function HomePage() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "WebSite",
-            name: "OrangeType Blogs",
-            url: siteUrl,
-            description:
-              "Typing practice, software, and productivity articles from the OrangeType community.",
-            potentialAction: {
-              "@type": "SearchAction",
-              target: `${siteUrl}/blog?q={search_term_string}`,
-              "query-input": "required name=search_term_string",
-            },
-          }),
-        }}
-      />
+      {isProductionSeo() && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: "OrangeType Blogs",
+              url: siteUrl,
+              description:
+                "Typing practice, software, and productivity articles from the OrangeType community.",
+              potentialAction: {
+                "@type": "SearchAction",
+                target: `${siteUrl}/blog?q={search_term_string}`,
+                "query-input": "required name=search_term_string",
+              },
+            }),
+          }}
+        />
+      )}
       <Hero />
 
       <section className="page-shell py-10">

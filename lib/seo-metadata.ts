@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isProductionSeo } from "@/lib/seo-environment";
 import { getSiteUrl } from "@/lib/site-url";
 
 /** Resolve a post cover or site path to an absolute URL for Open Graph / Twitter. */
@@ -27,6 +28,14 @@ export type BuildPageSeoInput = {
 };
 
 export function buildPageMetadata(input: BuildPageSeoInput): Metadata {
+  if (!isProductionSeo()) {
+    return {
+      title: input.absoluteDocumentTitle ? { absolute: input.title } : input.title,
+      description: input.description,
+      robots: { index: false, follow: false },
+    };
+  }
+
   const siteUrl = getSiteUrl();
   const path = input.path.startsWith("/") ? input.path : `/${input.path}`;
   const pageUrl = `${siteUrl}${path}`;
