@@ -47,16 +47,27 @@ a {
   color: transparent;
 }
 
+.editor-shell .editor-toolbar-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-bottom: 1px solid #e2e8f0;
+  border-radius: 1.75rem 1.75rem 0 0;
+  background: #ffffff;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
 .editor-shell .ql-toolbar.ql-snow {
   border: 0;
-  border-bottom: 1px solid #e2e8f0;
   border-radius: 1.75rem 1.75rem 0 0;
   padding: 0.95rem 1rem;
   background: #ffffff;
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: visible;
   white-space: nowrap;
-  scrollbar-width: thin;
+  min-width: max-content;
+  display: inline-block;
 }
 
 .editor-shell .ql-container.ql-snow {
@@ -81,6 +92,33 @@ a {
 
 .editor-shell .ql-snow .ql-picker {
   color: #334155;
+  position: relative;
+}
+
+.editor-floating-tooltip {
+  position: fixed;
+  transform: translate(-50%, -100%);
+  white-space: nowrap;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.92);
+  color: #fff;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.72rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  z-index: 9999;
+}
+
+.editor-floating-tooltip[data-visible="true"] {
+  opacity: 1;
+  transform: translate(-50%, calc(-100% - 4px));
+}
+
+.editor-shell .ql-snow .ql-picker.ql-expanded .ql-picker-options {
+  z-index: 40;
 }
 
 .editor-shell .ql-toolbar.ql-snow .ql-formats {
@@ -90,18 +128,48 @@ a {
   white-space: nowrap;
 }
 
+.blog-rich-content a {
+  color: #ea580c;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.blog-rich-content a:hover {
+  color: #c2410c;
+}
+
+.blog-rich-content a::after {
+  content: "↗";
+  display: inline-block;
+  margin-left: 0.3rem;
+  font-size: 0.85em;
+  vertical-align: text-top;
+}
+
 @media (max-width: 640px) {
-  .editor-shell .ql-toolbar.ql-snow {
-    display: block;
-    padding: 0.8rem 0.75rem;
+  .editor-shell {
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
   }
 
-  .editor-shell .ql-toolbar.ql-snow::-webkit-scrollbar {
+  .editor-shell .editor-toolbar-scroll::-webkit-scrollbar {
     height: 8px;
   }
 
-  .editor-shell .ql-toolbar.ql-snow::-webkit-scrollbar-thumb {
+  .editor-shell .editor-toolbar-scroll::-webkit-scrollbar-thumb {
     background: #cbd5e1;
     border-radius: 999px;
+  }
+
+  .editor-shell .ql-toolbar.ql-snow {
+    padding: 0.8rem 0.75rem;
+  }
+
+  .editor-shell .ql-snow .ql-picker.ql-expanded .ql-picker-options {
+    left: 0;
+    right: auto;
+    min-width: 9rem;
+    max-width: min(15rem, calc(100vw - 4rem));
   }
 }

@@ -136,7 +136,10 @@ export default function PreviewBlogPage() {
             <span>{post.readTime}</span>
             <span className="capitalize">{post.status}</span>
           </div>
-          <p className="mt-8 text-lg leading-8 text-slate-700">{post.content}</p>
+          <div
+            className="blog-rich-content prose prose-slate mt-8 max-w-none text-lg leading-8 text-slate-700"
+            dangerouslySetInnerHTML={{ __html: post.content }}
+          />
           <div className="mt-8 flex flex-wrap gap-3">
             {post.tags.map((tag) => (
               <span key={tag} className="rounded-full bg-orange/10 px-4 py-2 text-sm font-medium text-orange">

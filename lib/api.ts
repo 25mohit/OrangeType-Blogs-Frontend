@@ -15,7 +15,7 @@ async function parseJsonResponse(response: Response) {
 async function safeGetJson<T>(path: string, fallback: T): Promise<T> {
   try {
     const response = await fetch(`${API_BASE}${path}`, {
-      next: { revalidate: 60 }
+      cache: "no-store"
     });
 
     if (!response.ok) {

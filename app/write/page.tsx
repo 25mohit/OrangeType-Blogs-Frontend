@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createPost, getCategories } from "@/lib/api";
+import { BLOG_EXCERPT_MAX_LENGTH, BLOG_TITLE_MAX_LENGTH } from "@/lib/blog-rules";
 import { HtmlEditor } from "@/components/editor/html-editor";
 import { Category } from "@/lib/types";
 
@@ -14,6 +15,8 @@ export default function WritePage() {
   const [content, setContent] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("");
+  const [title, setTitle] = useState("");
+  const [excerpt, setExcerpt] = useState("");
 
   useEffect(() => {
     async function loadCategories() {
@@ -48,14 +51,24 @@ export default function WritePage() {
       return;
     }
 
+    if (!title.trim()) {
+      setMessage("Please add a title before saving the draft.");
+      return;
+    }
+
+    if (!excerpt.trim()) {
+      setMessage("Please add a short excerpt before saving the draft.");
+      return;
+    }
+
     try {
       submitLockRef.current = true;
       setIsSubmitting(true);
       let keepLocked = false;
       const result = await createPost(
         {
-          title: String(formData.get("title") || ""),
-          excerpt: String(formData.get("excerpt") || ""),
+          title: title.trim(),
+          excerpt: excerpt.trim(),
           content,
           category: selectedCategory,
           coverImage: String(formData.get("coverImage") || ""),
@@ -94,18 +107,33 @@ export default function WritePage() {
         </div>
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-slate-700">Title</span>
-          <input name="title" className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange" />
+          <input
+            name="title"
+            value={title}
+            maxLength={BLOG_TITLE_MAX_LENGTH}
+            onChange={(event) => setTitle(event.target.value)}
+            className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
+          />
+          <p className="mt-2 text-xs text-slate-500">
+            Recommended max: {BLOG_TITLE_MAX_LENGTH} characters. {title.length}/{BLOG_TITLE_MAX_LENGTH}
+          </p>
         </label>
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-slate-700">Excerpt</span>
-          <textarea name="excerpt" className="min-h-24 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange" />
+          <textarea
+            name="excerpt"
+            value={excerpt}
+            maxLength={BLOG_EXCERPT_MAX_LENGTH}
+            onChange={(event) => setExcerpt(event.target.value)}
+            className="min-h-24 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
+          />
+          <p className="mt-2 text-xs text-slate-500">
+            Recommended max: {BLOG_EXCERPT_MAX_LENGTH} characters. {excerpt.length}/{BLOG_EXCERPT_MAX_LENGTH}
+          </p>
         </label>
         <label className="block">
           <span className="mb-2 block text-sm font-medium text-slate-700">Content</span>
           <HtmlEditor value={content} onChange={setContent} />
-          <p className="mt-3 text-xs leading-6 text-slate-500">
-            Rich HTML editor with headings, font sizes, colors, lists, alignment, links, quotes, and code blocks.
-          </p>
         </label>
         <div className="grid gap-5 md:grid-cols-2">
           <label className="block">
