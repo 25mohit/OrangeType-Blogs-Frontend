@@ -190,6 +190,24 @@ export async function createComment(
   return parseJsonResponse(response);
 }
 
+export async function socialLogin(payload: {
+  email: string;
+  name: string;
+  image?: string;
+  provider: "google" | "github" | "gitlab";
+  providerId: string;
+}) {
+  const response = await fetch(`${API_BASE}/auth/social`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(payload)
+  });
+
+  return parseJsonResponse(response);
+}
+
 export async function getProfile(token: string): Promise<ProfileResponse> {
   const response = await fetch(`${API_BASE}/users/profile`, {
     headers: {

@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FormEvent, useRef, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { Chrome, Github, Gitlab } from "lucide-react";
-import { loginUser, registerUser } from "@/lib/api";
+import { signIn, signOut, useSession } from "next-auth/react";
+import { loginUser, registerUser, socialLogin } from "@/lib/api";
 
 type AuthFormProps = {
   mode: "login" | "register";
 };
+
+type SocialProvider = "google" | "github" | "gitlab";
 
 export function AuthForm({ mode }: AuthFormProps) {
   const router = useRouter();
@@ -20,7 +23,61 @@ export function AuthForm({ mode }: AuthFormProps) {
   const [submitted, setSubmitted] = useState(false);
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [socialLoading, setSocialLoading] = useState<SocialProvider | null>(null);
   const submitLockRef = useRef(false);
+  const socialExchangeRef = useRef(false);
+  const { data, status } = useSession();
+
+  useEffect(() => {
+    async function exchangeSocialSession() {
+      const provider = data?.user?.provider as SocialProvider | undefined;
+      const providerId = data?.user?.providerId;
+      const email = data?.user?.email;
+      const name = data?.user?.name;
+
+      if (status !== "authenticated" || socialExchangeRef.current || !provider || !providerId || !email || !name) {
+        return;
+      }
+
+      socialExchangeRef.current = true;
+      setIsSubmitting(true);
+      setSubmitted(false);
+      setMessage("");
+
+      try {
+        const result = await socialLogin({
+          email,
+          name,
+          image: data?.user?.image || "",
+          provider,
+          providerId
+        });
+
+        if (result.token) {
+          window.localStorage.setItem("orangetype_token", result.token);
+          window.dispatchEvent(new Event("orangetype-auth-change"));
+          setSubmitted(true);
+          setMessage("Social login successful. Redirecting to homepage...");
+          window.setTimeout(() => {
+            router.push("/");
+          }, 600);
+          return;
+        }
+
+        setSubmitted(true);
+        setMessage(result.message || "Social login completed.");
+      } catch (error) {
+        await signOut({ redirect: false });
+        socialExchangeRef.current = false;
+        setSubmitted(true);
+        setMessage(error instanceof Error ? error.message : "Social login could not be completed.");
+        setIsSubmitting(false);
+        setSocialLoading(null);
+      }
+    }
+
+    exchangeSocialSession();
+  }, [data, router, status]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -90,6 +147,23 @@ export function AuthForm({ mode }: AuthFormProps) {
     }
   }
 
+  async function handleSocialLogin(provider: SocialProvider) {
+    try {
+      socialExchangeRef.current = false;
+      setSocialLoading(provider);
+      setIsSubmitting(true);
+      setSubmitted(false);
+      setMessage("");
+      await signIn(provider, { redirect: false });
+    } catch (error) {
+      console.error(error);
+      setSubmitted(true);
+      setMessage("Social login failed");
+      setIsSubmitting(false);
+      setSocialLoading(null);
+    }
+  }
+
   return (
     <form onSubmit={handleSubmit} className="section-card mx-auto max-w-xl space-y-5 p-8">
       <div>
@@ -104,26 +178,29 @@ export function AuthForm({ mode }: AuthFormProps) {
         <button
           type="button"
           disabled={isSubmitting}
+          onClick={() => handleSocialLogin("google")}
           className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange disabled:pointer-events-none disabled:opacity-60"
         >
           <Chrome className="h-4 w-4" />
-          Google
+          {socialLoading === "google" ? "Opening..." : "Google"}
         </button>
         <button
           type="button"
           disabled={isSubmitting}
+          onClick={() => handleSocialLogin("github")}
           className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange disabled:pointer-events-none disabled:opacity-60"
         >
           <Github className="h-4 w-4" />
-          GitHub
+          {socialLoading === "github" ? "Opening..." : "GitHub"}
         </button>
         <button
           type="button"
           disabled={isSubmitting}
+          onClick={() => handleSocialLogin("gitlab")}
           className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange disabled:pointer-events-none disabled:opacity-60"
         >
           <Gitlab className="h-4 w-4" />
-          GitLab
+          {socialLoading === "gitlab" ? "Opening..." : "GitLab"}
         </button>
       </div>
       <div className="flex items-center gap-4">
