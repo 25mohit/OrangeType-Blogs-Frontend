@@ -8,6 +8,7 @@ import {
   updateAccountSettings,
   verifyPasswordChange
 } from "@/lib/api";
+import { signOut } from "next-auth/react";
 
 export default function AccountSettingsPage() {
   const router = useRouter();
@@ -158,6 +159,7 @@ export default function AccountSettingsPage() {
   }
 
   function handleLogout() {
+    signOut({ redirect: false });
     window.localStorage.removeItem("orangetype_token");
     window.dispatchEvent(new Event("orangetype-auth-change"));
     router.push("/");
