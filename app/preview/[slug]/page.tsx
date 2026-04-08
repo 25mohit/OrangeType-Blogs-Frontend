@@ -111,26 +111,28 @@ export default function PreviewBlogPage() {
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={handlePublish}
-              disabled={isPublishing}
-              className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {isPublishing ? "Publishing..." : post.status === "inactive" ? "Publish Again" : "Publish Blog"}
-            </button>
-            <Link
-              href={`/edit/${post.slug}`}
-              className="rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
-            >
-              Edit Blog
-            </Link>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={handlePublish}
+                disabled={isPublishing}
+                className="rounded-full whitespace-nowrap bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isPublishing ? "Publishing..." : post.status === "inactive" ? "Publish Again" : "Publish Blog"}
+              </button>
+              <Link
+                href={`/edit/${post.slug}`}
+                className="rounded-full whitespace-nowrap border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
+              >
+                Edit Blog
+              </Link>
+            </div>
           </div>
           {message && <p className="mt-4 rounded-2xl bg-white/70 px-4 py-3 text-sm text-slate-700">{message}</p>}
         </div>
 
         <div className="relative h-[360px]">
-          <Image src={coverImage} alt={post.title} fill className="object-cover" />
+          <img src={coverImage} alt={post.title} className="object-cover w-full h-full" />
         </div>
         <div className="mx-auto max-w-4xl p-8 sm:p-10">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">{post.category}</p>
