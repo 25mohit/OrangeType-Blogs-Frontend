@@ -7,6 +7,7 @@ import { TopLoader } from "@/components/top-loader";
 import { Analytics } from "@vercel/analytics/next";
 import { isProductionSeo } from "@/lib/seo-environment";
 import { getSiteUrl } from "@/lib/site-url";
+import SessionProvider from "@/providers/SessionProvider";
 
 export async function generateMetadata(): Promise<Metadata> {
   const base: Metadata = {
@@ -34,14 +35,16 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body>
-        <Analytics />
-        <Suspense fallback={null}>
-          <TopLoader />
-        </Suspense>
-        <SiteHeader />
-        <main>{children}</main>
-        <Analytics />
-        <SiteFooter />
+        <SessionProvider>
+          <Analytics />
+          <Suspense fallback={null}>
+            <TopLoader />
+          </Suspense>
+          <SiteHeader />
+          <main>{children}</main>
+          <Analytics />
+          <SiteFooter />
+        </SessionProvider>
       </body>
     </html>
   );
