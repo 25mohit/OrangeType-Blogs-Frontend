@@ -58,6 +58,12 @@ function BlogGroup({
                 >
                   {post.status === "published" ? "View Blog" : post.status === "draft" ? "Open Draft" : "Open Preview"}
                 </Link>
+                <Link
+                  href={`/edit/${post.slug}`}
+                  className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
+                >
+                  Edit Blog
+                </Link>
                 {post.status === "published" && (
                   <button
                     type="button"

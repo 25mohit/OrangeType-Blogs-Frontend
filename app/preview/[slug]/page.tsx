@@ -119,6 +119,12 @@ export default function PreviewBlogPage() {
             >
               {isPublishing ? "Publishing..." : post.status === "inactive" ? "Publish Again" : "Publish Blog"}
             </button>
+            <Link
+              href={`/edit/${post.slug}`}
+              className="rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
+            >
+              Edit Blog
+            </Link>
           </div>
           {message && <p className="mt-4 rounded-2xl bg-white/70 px-4 py-3 text-sm text-slate-700">{message}</p>}
         </div>

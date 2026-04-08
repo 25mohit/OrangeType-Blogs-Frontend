@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BlogPost } from "@/lib/types";
 import { getPostCoverImage } from "@/lib/post-cover";
+import { formatPublishedDate } from "@/lib/format-date";
 
 type PostCardProps = {
   post: BlogPost;
@@ -9,6 +10,7 @@ type PostCardProps = {
 
 export function PostCard({ post }: PostCardProps) {
   const coverImage = getPostCoverImage(post);
+  const createdDate = formatPublishedDate(post.createdAt);
 
   return (
     <article className="section-card max-sm:rounded-lg  overflow-hidden">
@@ -20,6 +22,7 @@ export function PostCard({ post }: PostCardProps) {
           <span>{post.category}</span>
           <span>{post.readTime}</span>
         </div>
+        <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-500">Published on {createdDate}</p>
         <Link href={`/blog/${post.slug}`}>
           <h3 className="font-display mt-3 text-2xl font-semibold text-ink transition hover:text-orange">{post.title}</h3>
         </Link>
