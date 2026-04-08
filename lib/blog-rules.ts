@@ -1,2 +1,2 @@
-export const BLOG_TITLE_MAX_LENGTH = 60;
-export const BLOG_EXCERPT_MAX_LENGTH = 160;
+export const BLOG_TITLE_MAX_LENGTH = 110;
+export const BLOG_EXCERPT_MAX_LENGTH = 200;
