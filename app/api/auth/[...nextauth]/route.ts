@@ -3,7 +3,6 @@ import GoogleProvider from "next-auth/providers/google";
 import GitHubProvider from "next-auth/providers/github";
 import GitLabProvider from "next-auth/providers/gitlab";
 import TwitterProvider from "next-auth/providers/twitter";
-import type { JWT } from "next-auth/jwt";
 
 const googleClientId = process.env.GOOGLE_CLIENT_ID || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "";
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_SECRET || "";
@@ -83,6 +82,9 @@ const handler = NextAuth({
       return session;
     },
   },
+  pages: {
+    error: "/auth/error",
+  }
 });
 
 export { handler as GET, handler as POST };

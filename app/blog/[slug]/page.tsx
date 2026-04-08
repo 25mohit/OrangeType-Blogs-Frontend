@@ -7,6 +7,7 @@ import { getPostCoverImage } from "@/lib/post-cover";
 import { absoluteAssetUrl } from "@/lib/seo-metadata";
 import { isProductionSeo } from "@/lib/seo-environment";
 import { getSiteUrl } from "@/lib/site-url";
+import { formatPublishedDate } from "@/lib/format-date";
 import type { Metadata } from "next";
 
 export async function generateMetadata(
@@ -70,6 +71,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
   }
 
   const coverImage = getPostCoverImage(post);
+  const createdDate = formatPublishedDate(post.createdAt);
 
   return (
     <>
@@ -85,6 +87,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
               <Link href={`/u/${post.author.publicId}`} className="transition hover:text-orange">
                 {post.author.name}
               </Link>
+              <span>Published on {createdDate}</span>
               <span>{post.readTime}</span>
               <span>{post.views.toLocaleString()} views</span>
             </div>

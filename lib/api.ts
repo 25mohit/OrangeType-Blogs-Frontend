@@ -55,6 +55,17 @@ export async function getDraftPreview(slug: string, token: string): Promise<Blog
   return parseJsonResponse(response);
 }
 
+export async function getOwnedBlog(slug: string, token: string): Promise<BlogPost> {
+  const response = await fetch(`${API_BASE}/blogs/${slug}/preview`, {
+    headers: {
+      Authorization: `Bearer ${token}`
+    },
+    cache: "no-store"
+  });
+
+  return parseJsonResponse(response);
+}
+
 export async function getCategories(): Promise<Category[]> {
   const response = await fetch(`${API_BASE}/categories`, {
     cache: "no-store"
@@ -140,6 +151,32 @@ export async function createPost(
   });
 
   return parseJsonResponse(response);
+}
+
+export async function updatePost(
+  slug: string,
+  payload: {
+    title: string;
+    excerpt: string;
+    content: string;
+    category: string;
+    coverImage: string;
+    tags: string[];
+  },
+  token: string
+) {
+  const response = await fetch(`${API_BASE}/blogs/${slug}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify(payload)
+  });
+
+  const data = await parseJsonResponse(response);
+  await revalidatePublishedContent(data?.blog?.slug, data?.blog?.author?.publicId);
+  return data;
 }
 
 export async function publishPost(slug: string, token: string) {
