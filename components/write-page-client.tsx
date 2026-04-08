@@ -122,8 +122,8 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
         category: selectedCategory,
         coverImage: coverImage.trim(),
         tags: tagsInput
-          .split(",")
-          .map((tag) => tag.trim())
+          .split(/[,\s]+/) // split by comma OR any whitespace
+          .map((tag) => tag.replace(/^#/, "").trim()) // remove starting #
           .filter(Boolean)
       };
 
