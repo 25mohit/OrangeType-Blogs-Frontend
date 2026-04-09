@@ -101,7 +101,7 @@ export default function ProfilePage() {
   const [token, setToken] = useState("");
   const [processingSlug, setProcessingSlug] = useState("");
   const [processingFavoriteSlug, setProcessingFavoriteSlug] = useState("");
-  const [activeBlogTab, setActiveBlogTab] = useState<"draft" | "published" | "inactive">("draft");
+  const [activeBlogTab, setActiveBlogTab] = useState<"draft" | "published" | "inactive">("published");
   const statusLockRef = useRef(false);
   const favoriteLockRef = useRef(false);
 
@@ -256,34 +256,32 @@ export default function ProfilePage() {
           {error && <div className="section-card p-4 text-sm text-rose-700">{error}</div>}
           <section className="section-card p-5 sm:p-6">
             <div className="flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => setActiveBlogTab("draft")}
-                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${
-                  activeBlogTab === "draft" ? "bg-ink text-white" : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
-                }`}
-              >
-                Draft ({drafts.length})
-              </button>
+
               <button
                 type="button"
                 onClick={() => setActiveBlogTab("published")}
-                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${
-                  activeBlogTab === "published"
+                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${activeBlogTab === "published"
                     ? "bg-ink text-white"
                     : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
-                }`}
+                  }`}
               >
                 Published ({published.length})
               </button>
               <button
                 type="button"
+                onClick={() => setActiveBlogTab("draft")}
+                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${activeBlogTab === "draft" ? "bg-ink text-white" : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
+                  }`}
+              >
+                Draft ({drafts.length})
+              </button>
+              <button
+                type="button"
                 onClick={() => setActiveBlogTab("inactive")}
-                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${
-                  activeBlogTab === "inactive"
+                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${activeBlogTab === "inactive"
                     ? "bg-ink text-white"
                     : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
-                }`}
+                  }`}
               >
                 Inactive ({inactive.length})
               </button>
