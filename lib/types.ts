@@ -66,6 +66,7 @@ export type UserProfile = {
   publicId: string;
   name: string;
   email: string;
+  authProvider?: "local" | "google" | "github" | "gitlab";
   bio: string;
   avatar?: string;
   interests?: string[];

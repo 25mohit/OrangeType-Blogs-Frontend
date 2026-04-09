@@ -17,6 +17,7 @@ export default function AccountSettingsPage() {
   const [message, setMessage] = useState("");
   const [passwordMessage, setPasswordMessage] = useState("");
   const [requiresOtp, setRequiresOtp] = useState(false);
+  const [authProvider, setAuthProvider] = useState<"local" | "google" | "github" | "gitlab">("local");
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -60,6 +61,7 @@ export default function AccountSettingsPage() {
           avatar: profile.user.avatar || "",
           interests: (profile.user.interests || []).join(", ")
         });
+        setAuthProvider(profile.user.authProvider || "local");
       } catch {
         window.localStorage.removeItem("orangetype_token");
         window.dispatchEvent(new Event("orangetype-auth-change"));
@@ -165,6 +167,8 @@ export default function AccountSettingsPage() {
     router.push("/");
   }
 
+  const isSocialAccount = authProvider !== "local";
+
   if (loading) {
     return (
       <section className="page-shell py-14">
@@ -242,9 +246,14 @@ export default function AccountSettingsPage() {
           {message && <p className="mt-5 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{message}</p>}
         </div>
 
-        <div className="section-card p-8">
+        <div className={`section-card p-8 ${isSocialAccount ? "opacity-80" : ""}`}>
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">Password security</p>
           <h2 className="mt-3 font-display text-3xl font-semibold text-ink">Change your password</h2>
+          {isSocialAccount && (
+            <p className="mt-3 rounded-2xl bg-slate-100 px-4 py-3 text-sm text-slate-600">
+              Password change is disabled for {authProvider} login accounts. Please continue using {authProvider} sign-in.
+            </p>
+          )}
           <div className="mt-8 grid gap-5">
             <label className="block">
               <span className="mb-2 block text-sm font-medium text-slate-700">Current Password</span>
@@ -252,7 +261,8 @@ export default function AccountSettingsPage() {
                 type="password"
                 value={passwordData.oldPassword}
                 onChange={(event) => setPasswordData((current) => ({ ...current, oldPassword: event.target.value }))}
-                className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
+                disabled={isSocialAccount}
+                className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
               />
             </label>
             <label className="block">
@@ -261,14 +271,15 @@ export default function AccountSettingsPage() {
                 type="password"
                 value={passwordData.newPassword}
                 onChange={(event) => setPasswordData((current) => ({ ...current, newPassword: event.target.value }))}
-                className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
+                disabled={isSocialAccount}
+                className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
               />
             </label>
             {!requiresOtp ? (
               <button
                 type="button"
                 onClick={handlePasswordStepOne}
-                disabled={isPasswordSubmitting}
+                disabled={isPasswordSubmitting || isSocialAccount}
                 className="w-fit rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isPasswordSubmitting ? "Sending OTP..." : "Request Password Change"}
@@ -280,13 +291,14 @@ export default function AccountSettingsPage() {
                   <input
                     value={passwordData.otp}
                     onChange={(event) => setPasswordData((current) => ({ ...current, otp: event.target.value }))}
-                    className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
+                    disabled={isSocialAccount}
+                    className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
                   />
                 </label>
                 <button
                   type="button"
                   onClick={handlePasswordStepTwo}
-                  disabled={isPasswordSubmitting}
+                  disabled={isPasswordSubmitting || isSocialAccount}
                   className="w-fit rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isPasswordSubmitting ? "Verifying..." : "Verify OTP and Update Password"}
