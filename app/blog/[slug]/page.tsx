@@ -73,6 +73,8 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
 
   const coverImage = getPostCoverImage(post);
   const createdDate = formatPublishedDate(post.createdAt);
+  const updatedDate = formatPublishedDate(post.updatedAt);
+  const showLastUpdated = new Date(post.updatedAt).getTime() > new Date(post.createdAt).getTime();
 
   return (
     <>
@@ -89,6 +91,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
                 {post.author.name}
               </Link>
               <span>Published on {createdDate}</span>
+              {showLastUpdated && <span>Last updated on {updatedDate}</span>}
               <span>{post.readTime}</span>
               <span>{post.views.toLocaleString()} views</span>
             </div>

@@ -26,7 +26,8 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
     likesCount: initialLikesCount,
     favoritesCount: initialFavoritesCount,
     isLiked: false,
-    isFavorited: false
+    isFavorited: false,
+    canReact: true
   });
   const [message, setMessage] = useState("");
   const [isLiking, setIsLiking] = useState(false);
@@ -64,6 +65,11 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
       return;
     }
 
+    if (reactionState.canReact === false) {
+      setMessage("You cannot like your own blog.");
+      return;
+    }
+
     if (likeLockRef.current || isLiking) {
       return;
     }
@@ -88,6 +94,11 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
 
     if (!token) {
       setMessage("Please login to save this blog as favorite.");
+      return;
+    }
+
+    if (reactionState.canReact === false) {
+      setMessage("You cannot favorite your own blog.");
       return;
     }
 
@@ -146,7 +157,7 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
         <button
           type="button"
           onClick={handleLike}
-          disabled={isLiking}
+          disabled={isLiking || reactionState.canReact === false}
           className={`${baseButtonClass} ${
             reactionState.isLiked
               ? "border-orange bg-orange/10 text-orange"
@@ -159,7 +170,7 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
         <button
           type="button"
           onClick={handleFavorite}
-          disabled={isFavoriting}
+          disabled={isFavoriting || reactionState.canReact === false}
           className={`${baseButtonClass} ${
             reactionState.isFavorited
               ? "border-orange bg-orange/10 text-orange"
@@ -187,6 +198,9 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
         </button>
       </div>
       {message && <p className="mt-3 text-sm text-slate-600">{message}</p>}
+      {reactionState.canReact === false && (
+        <p className="mt-2 text-sm text-slate-500">You cannot like or favorite your own blog.</p>
+      )}
     </div>
   );
 }

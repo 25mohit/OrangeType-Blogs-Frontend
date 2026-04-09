@@ -7,6 +7,7 @@ export type BlogReactionState = {
   favoritesCount: number;
   isLiked: boolean;
   isFavorited: boolean;
+  canReact?: boolean;
 };
 
 async function parseJsonResponse(response: Response) {

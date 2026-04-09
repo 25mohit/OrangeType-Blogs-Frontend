@@ -24,6 +24,7 @@ export type BlogPost = {
   featured?: boolean;
   status?: "draft" | "published" | "inactive";
   createdAt: string;
+  updatedAt: string;
   author: Author;
 };
 

@@ -101,6 +101,7 @@ export default function ProfilePage() {
   const [token, setToken] = useState("");
   const [processingSlug, setProcessingSlug] = useState("");
   const [processingFavoriteSlug, setProcessingFavoriteSlug] = useState("");
+  const [activeBlogTab, setActiveBlogTab] = useState<"draft" | "published" | "inactive">("draft");
   const statusLockRef = useRef(false);
   const favoriteLockRef = useRef(false);
 
@@ -202,6 +203,7 @@ export default function ProfilePage() {
   const drafts = useMemo(() => data?.posts.filter((post) => post.status === "draft") || [], [data]);
   const published = useMemo(() => data?.posts.filter((post) => post.status === "published") || [], [data]);
   const inactive = useMemo(() => data?.posts.filter((post) => post.status === "inactive") || [], [data]);
+  const activePosts = activeBlogTab === "draft" ? drafts : activeBlogTab === "published" ? published : inactive;
 
   if (loading) {
     return (
@@ -252,27 +254,58 @@ export default function ProfilePage() {
         </aside>
         <div className="space-y-6">
           {error && <div className="section-card p-4 text-sm text-rose-700">{error}</div>}
+          <section className="section-card p-5 sm:p-6">
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => setActiveBlogTab("draft")}
+                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${
+                  activeBlogTab === "draft" ? "bg-ink text-white" : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
+                }`}
+              >
+                Draft ({drafts.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveBlogTab("published")}
+                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${
+                  activeBlogTab === "published"
+                    ? "bg-ink text-white"
+                    : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
+                }`}
+              >
+                Published ({published.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveBlogTab("inactive")}
+                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${
+                  activeBlogTab === "inactive"
+                    ? "bg-ink text-white"
+                    : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
+                }`}
+              >
+                Inactive ({inactive.length})
+              </button>
+            </div>
+          </section>
           <BlogGroup
-            title="Draft Blogs"
-            description="Continue editing or publish drafts from preview."
-            posts={drafts}
-            emptyText="You have no draft blogs yet."
-            onStatusChange={handleStatusChange}
-            processingSlug={processingSlug}
-          />
-          <BlogGroup
-            title="Published Blogs"
-            description="These blogs are live and visible publicly on the platform."
-            posts={published}
-            emptyText="You have not published any blogs yet."
-            onStatusChange={handleStatusChange}
-            processingSlug={processingSlug}
-          />
-          <BlogGroup
-            title="Inactive Blogs"
-            description="These blogs are stored but not currently active on the public site."
-            posts={inactive}
-            emptyText="You have no inactive blogs."
+            title={activeBlogTab === "draft" ? "Draft Blogs" : activeBlogTab === "published" ? "Published Blogs" : "Inactive Blogs"}
+            description={
+              activeBlogTab === "draft"
+                ? "Continue editing or publish drafts from preview."
+                : activeBlogTab === "published"
+                  ? "These blogs are live and visible publicly on the platform."
+                  : "These blogs are stored but not currently active on the public site."
+            }
+            posts={activePosts}
+            emptyText={
+              activeBlogTab === "draft"
+                ? "You have no draft blogs yet."
+                : activeBlogTab === "published"
+                  ? "You have not published any blogs yet."
+                  : "You have no inactive blogs."
+            }
             onStatusChange={handleStatusChange}
             processingSlug={processingSlug}
           />
