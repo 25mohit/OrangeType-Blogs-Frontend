@@ -158,7 +158,7 @@ export function SiteHeader() {
     }
 
     setIsNotificationsOpen(false);
-    if (notification.type === "comment" && notification.blog?.slug) {
+    if ((notification.type === "comment" || notification.type === "like" || notification.type === "favorite") && notification.blog?.slug) {
       router.push(`/blog/${notification.blog.slug}`);
       return;
     }

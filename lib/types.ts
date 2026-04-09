@@ -82,7 +82,7 @@ export type PublicUser = {
 
 export type NotificationItem = {
   _id: string;
-  type: "follow" | "comment";
+  type: "follow" | "comment" | "like" | "favorite";
   message: string;
   isRead: boolean;
   createdAt: string;
