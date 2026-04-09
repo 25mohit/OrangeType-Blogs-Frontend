@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BlogComments } from "@/components/blog-comments";
+import { BlogActions } from "@/components/blog-actions";
 import { getPostBySlug } from "@/lib/api";
 import { getPostCoverImage } from "@/lib/post-cover";
 import { absoluteAssetUrl } from "@/lib/seo-metadata";
@@ -91,6 +92,11 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
               <span>{post.readTime}</span>
               <span>{post.views.toLocaleString()} views</span>
             </div>
+            <BlogActions
+              slug={post.slug}
+              initialLikesCount={post.likesCount || 0}
+              initialFavoritesCount={post.favoritesCount || 0}
+            />
             <div
               className="blog-rich-content mt-8 max-w-none text-lg leading-8 ql-editor"
               dangerouslySetInnerHTML={{ __html: post.content }}

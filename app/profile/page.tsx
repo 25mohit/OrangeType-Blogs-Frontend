@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProfilePageSrOnlySupplement } from "@/components/seo-sr-only-supplements";
-import { getProfile, updateBlogStatus } from "@/lib/api";
+import { getProfile, toggleBlogFavorite, updateBlogStatus } from "@/lib/api";
 import { BlogPost, ProfileResponse } from "@/lib/types";
 
 function BlogGroup({
@@ -100,7 +100,9 @@ export default function ProfilePage() {
   const [error, setError] = useState("");
   const [token, setToken] = useState("");
   const [processingSlug, setProcessingSlug] = useState("");
+  const [processingFavoriteSlug, setProcessingFavoriteSlug] = useState("");
   const statusLockRef = useRef(false);
+  const favoriteLockRef = useRef(false);
 
   useEffect(() => {
     const storedToken = window.localStorage.getItem("orangetype_token");
@@ -164,6 +166,36 @@ export default function ProfilePage() {
     } finally {
       statusLockRef.current = false;
       setProcessingSlug("");
+    }
+  }
+
+  async function handleRemoveFavorite(slug: string) {
+    if (!token || favoriteLockRef.current) {
+      return;
+    }
+
+    favoriteLockRef.current = true;
+    setProcessingFavoriteSlug(slug);
+    setError("");
+
+    try {
+      await toggleBlogFavorite(slug, token);
+
+      setData((current) => {
+        if (!current) {
+          return current;
+        }
+
+        return {
+          ...current,
+          favoritePosts: current.favoritePosts.filter((post) => post.slug !== slug)
+        };
+      });
+    } catch (favoriteError) {
+      setError(favoriteError instanceof Error ? favoriteError.message : "Unable to remove favorite blog.");
+    } finally {
+      favoriteLockRef.current = false;
+      setProcessingFavoriteSlug("");
     }
   }
 
@@ -244,6 +276,56 @@ export default function ProfilePage() {
             onStatusChange={handleStatusChange}
             processingSlug={processingSlug}
           />
+          <section className="section-card p-8">
+            <div className="mb-6">
+              <h2 className="font-display text-3xl font-semibold text-ink">Favorite Blogs</h2>
+              <p className="mt-2 text-sm leading-7 text-slate-600">
+                Blogs you saved as favorites. You can remove any blog from favorites here.
+              </p>
+            </div>
+            {data.favoritePosts.length === 0 ? (
+              <p className="rounded-2xl bg-slate-50 px-4 py-4 text-sm text-slate-600">
+                You have no favorite blogs yet.
+              </p>
+            ) : (
+              <div className="space-y-4">
+                {data.favoritePosts.map((post) => (
+                  <article key={post._id} className="rounded-2xl border border-slate-200 p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <p className="text-sm font-semibold text-orange">{post.category}</p>
+                      <span className="text-sm text-slate-500">{post.views.toLocaleString()} views</span>
+                    </div>
+                    <Link href={`/blog/${post.slug}`} className="mt-3 block text-xl font-semibold text-ink transition hover:text-orange">
+                      {post.title}
+                    </Link>
+                    <p className="mt-2 text-sm leading-7 text-slate-600">{post.excerpt}</p>
+                    <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-slate-500">
+                      <Link href={`/u/${post.author.publicId}`} className="transition hover:text-orange">
+                        {post.author.name}
+                      </Link>
+                      <span>{post.readTime}</span>
+                    </div>
+                    <div className="mt-5 flex flex-wrap gap-3">
+                      <Link
+                        href={`/blog/${post.slug}`}
+                        className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
+                      >
+                        View Blog
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveFavorite(post.slug)}
+                        disabled={processingFavoriteSlug === post.slug}
+                        className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60"
+                      >
+                        {processingFavoriteSlug === post.slug ? "Removing..." : "Remove Favorite"}
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
         </div>
       </div>
       <ProfilePageSrOnlySupplement />

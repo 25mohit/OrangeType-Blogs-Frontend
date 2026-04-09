@@ -197,7 +197,7 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
             </p>
           </label>
           <label className="block">
-            <span className="mb-2 block text-sm font-medium text-slate-700">Excerpt</span>
+            <span className="mb-2 block text-sm font-medium text-slate-700">Excerpt / Description</span>
             <textarea
               name="excerpt"
               value={excerpt}

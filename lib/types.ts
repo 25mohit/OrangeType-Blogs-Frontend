@@ -17,6 +17,10 @@ export type BlogPost = {
   tags: string[];
   readTime: string;
   views: number;
+  likesCount: number;
+  favoritesCount: number;
+  isLiked?: boolean;
+  isFavorited?: boolean;
   featured?: boolean;
   status?: "draft" | "published" | "inactive";
   createdAt: string;
@@ -75,6 +79,7 @@ export type ProfileResponse = {
     totalViews: number;
   };
   posts: BlogPost[];
+  favoritePosts: BlogPost[];
 };
 
 export type PublicProfileResponse = {

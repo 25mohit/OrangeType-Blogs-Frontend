@@ -2,6 +2,13 @@ import { BlogComment, BlogPost, Category, CommentsResponse, ProfileResponse, Pub
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
+export type BlogReactionState = {
+  likesCount: number;
+  favoritesCount: number;
+  isLiked: boolean;
+  isFavorited: boolean;
+};
+
 async function parseJsonResponse(response: Response) {
   const data = await response.json();
 
@@ -222,6 +229,39 @@ export async function createComment(
       Authorization: `Bearer ${token}`
     },
     body: JSON.stringify(payload)
+  });
+
+  return parseJsonResponse(response);
+}
+
+export async function getBlogReactions(slug: string, token: string): Promise<BlogReactionState> {
+  const response = await fetch(`${API_BASE}/blogs/${slug}/reactions`, {
+    headers: {
+      Authorization: `Bearer ${token}`
+    },
+    cache: "no-store"
+  });
+
+  return parseJsonResponse(response);
+}
+
+export async function toggleBlogLike(slug: string, token: string): Promise<BlogReactionState> {
+  const response = await fetch(`${API_BASE}/blogs/${slug}/like`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });
+
+  return parseJsonResponse(response);
+}
+
+export async function toggleBlogFavorite(slug: string, token: string): Promise<BlogReactionState> {
+  const response = await fetch(`${API_BASE}/blogs/${slug}/favorite`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
   });
 
   return parseJsonResponse(response);
