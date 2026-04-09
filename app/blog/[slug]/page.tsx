@@ -92,7 +92,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
               <span>{post.views.toLocaleString()} views</span>
             </div>
             <div
-              className="blog-rich-content prose prose-slate mt-8 max-w-none text-lg leading-8"
+              className="blog-rich-content mt-8 max-w-none text-lg leading-8 ql-editor"
               dangerouslySetInnerHTML={{ __html: post.content }}
             />
             <div className="mt-8 flex flex-wrap gap-3">
