@@ -17,9 +17,14 @@ export type BlogPost = {
   tags: string[];
   readTime: string;
   views: number;
+  likesCount: number;
+  favoritesCount: number;
+  isLiked?: boolean;
+  isFavorited?: boolean;
   featured?: boolean;
   status?: "draft" | "published" | "inactive";
   createdAt: string;
+  updatedAt: string;
   author: Author;
 };
 
@@ -61,9 +66,36 @@ export type UserProfile = {
   publicId: string;
   name: string;
   email: string;
+  authProvider?: "local" | "google" | "github" | "gitlab";
   bio: string;
   avatar?: string;
   interests?: string[];
+};
+
+export type PublicUser = {
+  _id: string;
+  publicId: string;
+  name: string;
+  bio?: string;
+  avatar?: string;
+};
+
+export type NotificationItem = {
+  _id: string;
+  type: "follow" | "comment" | "like" | "favorite";
+  message: string;
+  isRead: boolean;
+  createdAt: string;
+  actor: {
+    _id: string;
+    name: string;
+    publicId: string;
+  };
+  blog: {
+    _id: string;
+    slug: string;
+    title: string;
+  } | null;
 };
 
 export type ProfileResponse = {
@@ -73,8 +105,12 @@ export type ProfileResponse = {
     published: number;
     inactive: number;
     totalViews: number;
+    followers: number;
+    following: number;
   };
   posts: BlogPost[];
+  followingUsers: PublicUser[];
+  favoritePosts: BlogPost[];
 };
 
 export type PublicProfileResponse = {
@@ -82,6 +118,7 @@ export type PublicProfileResponse = {
   stats: {
     published: number;
     totalViews: number;
+    followers: number;
   };
   posts: BlogPost[];
 };

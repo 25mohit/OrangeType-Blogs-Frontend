@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProfilePageSrOnlySupplement } from "@/components/seo-sr-only-supplements";
-import { getProfile, updateBlogStatus } from "@/lib/api";
+import { getProfile, toggleBlogFavorite, toggleFollow, updateBlogStatus } from "@/lib/api";
 import { BlogPost, ProfileResponse } from "@/lib/types";
 
 function BlogGroup({
@@ -100,7 +100,12 @@ export default function ProfilePage() {
   const [error, setError] = useState("");
   const [token, setToken] = useState("");
   const [processingSlug, setProcessingSlug] = useState("");
+  const [processingFavoriteSlug, setProcessingFavoriteSlug] = useState("");
+  const [processingFollowPublicId, setProcessingFollowPublicId] = useState("");
+  const [activeBlogTab, setActiveBlogTab] = useState<"draft" | "published" | "inactive">("published");
   const statusLockRef = useRef(false);
+  const favoriteLockRef = useRef(false);
+  const followLockRef = useRef(false);
 
   useEffect(() => {
     const storedToken = window.localStorage.getItem("orangetype_token");
@@ -155,7 +160,9 @@ export default function ProfilePage() {
             drafts: nextPosts.filter((post) => post.status === "draft").length,
             published: nextPosts.filter((post) => post.status === "published").length,
             inactive: nextPosts.filter((post) => post.status === "inactive").length,
-            totalViews: nextPosts.reduce((sum, post) => sum + post.views, 0)
+            totalViews: nextPosts.reduce((sum, post) => sum + post.views, 0),
+            followers: current.stats.followers,
+            following: current.stats.following
           }
         };
       });
@@ -167,9 +174,76 @@ export default function ProfilePage() {
     }
   }
 
+  async function handleRemoveFavorite(slug: string) {
+    if (!token || favoriteLockRef.current) {
+      return;
+    }
+
+    favoriteLockRef.current = true;
+    setProcessingFavoriteSlug(slug);
+    setError("");
+
+    try {
+      await toggleBlogFavorite(slug, token);
+
+      setData((current) => {
+        if (!current) {
+          return current;
+        }
+
+        return {
+          ...current,
+          favoritePosts: current.favoritePosts.filter((post) => post.slug !== slug)
+        };
+      });
+    } catch (favoriteError) {
+      setError(favoriteError instanceof Error ? favoriteError.message : "Unable to remove favorite blog.");
+    } finally {
+      favoriteLockRef.current = false;
+      setProcessingFavoriteSlug("");
+    }
+  }
+
+  async function handleUnfollow(publicId: string) {
+    if (!token || followLockRef.current) {
+      return;
+    }
+
+    followLockRef.current = true;
+    setProcessingFollowPublicId(publicId);
+    setError("");
+
+    try {
+      const result = await toggleFollow(publicId, token);
+
+      if (!result.isFollowing) {
+        setData((current) => {
+          if (!current) {
+            return current;
+          }
+
+          return {
+            ...current,
+            stats: {
+              ...current.stats,
+              following: Math.max(0, current.stats.following - 1)
+            },
+            followingUsers: current.followingUsers.filter((user) => user.publicId !== publicId)
+          };
+        });
+      }
+    } catch (followError) {
+      setError(followError instanceof Error ? followError.message : "Unable to update follow status.");
+    } finally {
+      followLockRef.current = false;
+      setProcessingFollowPublicId("");
+    }
+  }
+
   const drafts = useMemo(() => data?.posts.filter((post) => post.status === "draft") || [], [data]);
   const published = useMemo(() => data?.posts.filter((post) => post.status === "published") || [], [data]);
   const inactive = useMemo(() => data?.posts.filter((post) => post.status === "inactive") || [], [data]);
+  const activePosts = activeBlogTab === "draft" ? drafts : activeBlogTab === "published" ? published : inactive;
 
   if (loading) {
     return (
@@ -202,6 +276,8 @@ export default function ProfilePage() {
             <p>Published blogs: {data.stats.published}</p>
             <p>Inactive blogs: {data.stats.inactive}</p>
             <p>Total views: {data.stats.totalViews.toLocaleString()}</p>
+            <p>Followers: {data.stats.followers.toLocaleString()}</p>
+            <p>Following: {data.stats.following.toLocaleString()}</p>
           </div>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
@@ -220,30 +296,141 @@ export default function ProfilePage() {
         </aside>
         <div className="space-y-6">
           {error && <div className="section-card p-4 text-sm text-rose-700">{error}</div>}
+          <section className="section-card p-5 sm:p-6">
+            <div className="flex flex-wrap gap-3">
+
+              <button
+                type="button"
+                onClick={() => setActiveBlogTab("published")}
+                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${activeBlogTab === "published"
+                    ? "bg-ink text-white"
+                    : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
+                  }`}
+              >
+                Published ({published.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveBlogTab("draft")}
+                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${activeBlogTab === "draft" ? "bg-ink text-white" : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
+                  }`}
+              >
+                Draft ({drafts.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveBlogTab("inactive")}
+                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${activeBlogTab === "inactive"
+                    ? "bg-ink text-white"
+                    : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
+                  }`}
+              >
+                Inactive ({inactive.length})
+              </button>
+            </div>
+          </section>
           <BlogGroup
-            title="Draft Blogs"
-            description="Continue editing or publish drafts from preview."
-            posts={drafts}
-            emptyText="You have no draft blogs yet."
+            title={activeBlogTab === "draft" ? "Draft Blogs" : activeBlogTab === "published" ? "Published Blogs" : "Inactive Blogs"}
+            description={
+              activeBlogTab === "draft"
+                ? "Continue editing or publish drafts from preview."
+                : activeBlogTab === "published"
+                  ? "These blogs are live and visible publicly on the platform."
+                  : "These blogs are stored but not currently active on the public site."
+            }
+            posts={activePosts}
+            emptyText={
+              activeBlogTab === "draft"
+                ? "You have no draft blogs yet."
+                : activeBlogTab === "published"
+                  ? "You have not published any blogs yet."
+                  : "You have no inactive blogs."
+            }
             onStatusChange={handleStatusChange}
             processingSlug={processingSlug}
           />
-          <BlogGroup
-            title="Published Blogs"
-            description="These blogs are live and visible publicly on the platform."
-            posts={published}
-            emptyText="You have not published any blogs yet."
-            onStatusChange={handleStatusChange}
-            processingSlug={processingSlug}
-          />
-          <BlogGroup
-            title="Inactive Blogs"
-            description="These blogs are stored but not currently active on the public site."
-            posts={inactive}
-            emptyText="You have no inactive blogs."
-            onStatusChange={handleStatusChange}
-            processingSlug={processingSlug}
-          />
+          <section className="section-card p-8">
+            <div className="mb-6">
+              <h2 className="font-display text-3xl font-semibold text-ink">Following</h2>
+              <p className="mt-2 text-sm leading-7 text-slate-600">People you follow on OrangeType Blogs.</p>
+            </div>
+            {data.followingUsers.length === 0 ? (
+              <p className="rounded-2xl bg-slate-50 px-4 py-4 text-sm text-slate-600">You are not following anyone yet.</p>
+            ) : (
+              <div className="space-y-4">
+                {data.followingUsers.map((user) => (
+                  <article key={user._id} className="rounded-2xl border border-slate-200 p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div>
+                        <Link href={`/u/${user.publicId}`} className="text-lg font-semibold text-ink transition hover:text-orange">
+                          {user.name}
+                        </Link>
+                        <p className="mt-1 text-sm text-slate-600">{user.bio || "OrangeType community member"}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleUnfollow(user.publicId)}
+                        disabled={processingFollowPublicId === user.publicId}
+                        className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60"
+                      >
+                        {processingFollowPublicId === user.publicId ? "Updating..." : "Unfollow"}
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+          <section className="section-card p-8">
+            <div className="mb-6">
+              <h2 className="font-display text-3xl font-semibold text-ink">Favorite Blogs</h2>
+              <p className="mt-2 text-sm leading-7 text-slate-600">
+                Blogs you saved as favorites. You can remove any blog from favorites here.
+              </p>
+            </div>
+            {data.favoritePosts.length === 0 ? (
+              <p className="rounded-2xl bg-slate-50 px-4 py-4 text-sm text-slate-600">
+                You have no favorite blogs yet.
+              </p>
+            ) : (
+              <div className="space-y-4">
+                {data.favoritePosts.map((post) => (
+                  <article key={post._id} className="rounded-2xl border border-slate-200 p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <p className="text-sm font-semibold text-orange">{post.category}</p>
+                      <span className="text-sm text-slate-500">{post.views.toLocaleString()} views</span>
+                    </div>
+                    <Link href={`/blog/${post.slug}`} className="mt-3 block text-xl font-semibold text-ink transition hover:text-orange">
+                      {post.title}
+                    </Link>
+                    <p className="mt-2 text-sm leading-7 text-slate-600">{post.excerpt}</p>
+                    <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-slate-500">
+                      <Link href={`/u/${post.author.publicId}`} className="transition hover:text-orange">
+                        {post.author.name}
+                      </Link>
+                      <span>{post.readTime}</span>
+                    </div>
+                    <div className="mt-5 flex flex-wrap gap-3">
+                      <Link
+                        href={`/blog/${post.slug}`}
+                        className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
+                      >
+                        View Blog
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveFavorite(post.slug)}
+                        disabled={processingFavoriteSlug === post.slug}
+                        className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60"
+                      >
+                        {processingFavoriteSlug === post.slug ? "Removing..." : "Remove Favorite"}
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
         </div>
       </div>
       <ProfilePageSrOnlySupplement />

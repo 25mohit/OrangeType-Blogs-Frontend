@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BlogComments } from "@/components/blog-comments";
+import { BlogActions } from "@/components/blog-actions";
 import { getPostBySlug } from "@/lib/api";
 import { getPostCoverImage } from "@/lib/post-cover";
 import { absoluteAssetUrl } from "@/lib/seo-metadata";
@@ -72,6 +73,8 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
 
   const coverImage = getPostCoverImage(post);
   const createdDate = formatPublishedDate(post.createdAt);
+  const updatedDate = formatPublishedDate(post.updatedAt);
+  const showLastUpdated = new Date(post.updatedAt).getTime() > new Date(post.createdAt).getTime();
 
   return (
     <>
@@ -88,9 +91,15 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
                 {post.author.name}
               </Link>
               <span>Published on {createdDate}</span>
+              {showLastUpdated && <span>Last updated on {updatedDate}</span>}
               <span>{post.readTime}</span>
               <span>{post.views.toLocaleString()} views</span>
             </div>
+            <BlogActions
+              slug={post.slug}
+              initialLikesCount={post.likesCount || 0}
+              initialFavoritesCount={post.favoritesCount || 0}
+            />
             <div
               className="blog-rich-content mt-8 max-w-none text-lg leading-8 ql-editor"
               dangerouslySetInnerHTML={{ __html: post.content }}

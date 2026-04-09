@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Menu, PenSquare, User, X } from "lucide-react";
+import { Bell, ChevronDown, Menu, User, X } from "lucide-react";
 import { Logo } from "./branding/logo";
+import { getNotifications, markNotificationRead } from "@/lib/api";
+import { NotificationItem } from "@/lib/types";
 
 const guestLinks = [
   { href: "/write", label: "Write" },
@@ -22,10 +25,16 @@ const menuLinks = [
 ];
 
 export function SiteHeader() {
+  const router = useRouter();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [processingNotificationId, setProcessingNotificationId] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
+  const notificationRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const syncAuthState = () => {
@@ -40,6 +49,9 @@ export function SiteHeader() {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
         setIsMenuOpen(false);
       }
+      if (notificationRef.current && !notificationRef.current.contains(event.target as Node)) {
+        setIsNotificationsOpen(false);
+      }
     };
 
     window.addEventListener("click", handleClickOutside);
@@ -50,6 +62,36 @@ export function SiteHeader() {
       window.removeEventListener("click", handleClickOutside);
     };
   }, []);
+
+  useEffect(() => {
+    if (!isLoggedIn) {
+      setNotifications([]);
+      setUnreadCount(0);
+      return;
+    }
+
+    const token = window.localStorage.getItem("orangetype_token");
+
+    if (!token) {
+      return;
+    }
+    const authToken = token;
+
+    async function loadNotifications() {
+      try {
+        const result = await getNotifications(authToken);
+        setNotifications(result.notifications || []);
+        setUnreadCount(result.unreadCount || 0);
+      } catch {
+        // Ignore transient fetch issues.
+      }
+    }
+
+    loadNotifications();
+    const intervalId = window.setInterval(loadNotifications, 20000);
+
+    return () => window.clearInterval(intervalId);
+  }, [isLoggedIn]);
 
   useEffect(() => {
     if (isSidebarOpen) {
@@ -97,6 +139,33 @@ export function SiteHeader() {
     })
   };
 
+  async function handleNotificationClick(notification: NotificationItem) {
+    const token = window.localStorage.getItem("orangetype_token");
+
+    if (token && !notification.isRead) {
+      setProcessingNotificationId(notification._id);
+      try {
+        await markNotificationRead(notification._id, token);
+        setNotifications((current) =>
+          current.map((item) => (item._id === notification._id ? { ...item, isRead: true } : item))
+        );
+        setUnreadCount((count) => Math.max(0, count - 1));
+      } catch {
+        // Continue navigation even if read state update fails.
+      } finally {
+        setProcessingNotificationId("");
+      }
+    }
+
+    setIsNotificationsOpen(false);
+    if ((notification.type === "comment" || notification.type === "like" || notification.type === "favorite") && notification.blog?.slug) {
+      router.push(`/blog/${notification.blog.slug}`);
+      return;
+    }
+
+    router.push(`/u/${notification.actor.publicId}`);
+  }
+
   return (
     <>
       <header className="sticky top-0 z-50 border-b border-white/60 bg-white/80 backdrop-blur-xl">
@@ -111,6 +180,54 @@ export function SiteHeader() {
                 {link.label}
               </Link>
             ))}
+            {isLoggedIn && (
+              <div className="relative" ref={notificationRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsNotificationsOpen((current) => !current)}
+                  className="relative flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:border-orange hover:text-orange"
+                >
+                  <Bell className="h-5 w-5" />
+                  {unreadCount > 0 && (
+                    <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-rose-500" />
+                  )}
+                </button>
+                {isNotificationsOpen && (
+                  <div className="absolute right-0 top-14 w-[min(24rem,88vw)] rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                    <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+                      Notifications
+                    </p>
+                    {notifications.length === 0 ? (
+                      <p className="rounded-xl px-3 py-3 text-sm text-slate-600">No notifications yet.</p>
+                    ) : (
+                      <div className="max-h-96 space-y-1 overflow-y-auto">
+                        {notifications.map((notification) => (
+                          <button
+                            key={notification._id}
+                            type="button"
+                            onClick={() => handleNotificationClick(notification)}
+                            disabled={processingNotificationId === notification._id}
+                            className="flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-orange/5 disabled:pointer-events-none disabled:opacity-60"
+                          >
+                            <span
+                              className={`mt-2 h-2.5 w-2.5 rounded-full ${
+                                notification.isRead ? "bg-transparent" : "bg-rose-500"
+                              }`}
+                            />
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-sm font-medium text-slate-800">{notification.message}</span>
+                              <span className="mt-1 block text-xs text-slate-500">
+                                {new Date(notification.createdAt).toLocaleString()}
+                              </span>
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
             {isLoggedIn && (
               <div className="relative" ref={menuRef}>
                 <button
