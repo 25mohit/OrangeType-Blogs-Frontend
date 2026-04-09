@@ -5,6 +5,7 @@ import { SectionHeading } from "@/components/section-heading";
 import { getPublicProfile } from "@/lib/api";
 import { PublicWriterProfileSrOnlySupplement } from "@/components/seo-sr-only-supplements";
 import { buildPublicWriterMetadata } from "@/lib/seo-metadata";
+import { PublicFollowButton } from "@/components/public-follow-button";
 
 export async function generateMetadata({
   params,
@@ -54,6 +55,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
             <p>Published blogs: {profile.stats.published}</p>
             <p>Total views: {profile.stats.totalViews.toLocaleString()}</p>
           </div>
+          <PublicFollowButton publicId={profile.user.publicId} initialFollowers={profile.stats.followers} />
         </div>
       </div>
 

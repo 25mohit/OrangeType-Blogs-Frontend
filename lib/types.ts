@@ -72,6 +72,32 @@ export type UserProfile = {
   interests?: string[];
 };
 
+export type PublicUser = {
+  _id: string;
+  publicId: string;
+  name: string;
+  bio?: string;
+  avatar?: string;
+};
+
+export type NotificationItem = {
+  _id: string;
+  type: "follow" | "comment";
+  message: string;
+  isRead: boolean;
+  createdAt: string;
+  actor: {
+    _id: string;
+    name: string;
+    publicId: string;
+  };
+  blog: {
+    _id: string;
+    slug: string;
+    title: string;
+  } | null;
+};
+
 export type ProfileResponse = {
   user: UserProfile;
   stats: {
@@ -79,8 +105,11 @@ export type ProfileResponse = {
     published: number;
     inactive: number;
     totalViews: number;
+    followers: number;
+    following: number;
   };
   posts: BlogPost[];
+  followingUsers: PublicUser[];
   favoritePosts: BlogPost[];
 };
 
@@ -89,6 +118,7 @@ export type PublicProfileResponse = {
   stats: {
     published: number;
     totalViews: number;
+    followers: number;
   };
   posts: BlogPost[];
 };

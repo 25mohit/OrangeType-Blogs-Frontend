@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProfilePageSrOnlySupplement } from "@/components/seo-sr-only-supplements";
-import { getProfile, toggleBlogFavorite, updateBlogStatus } from "@/lib/api";
+import { getProfile, toggleBlogFavorite, toggleFollow, updateBlogStatus } from "@/lib/api";
 import { BlogPost, ProfileResponse } from "@/lib/types";
 
 function BlogGroup({
@@ -101,9 +101,11 @@ export default function ProfilePage() {
   const [token, setToken] = useState("");
   const [processingSlug, setProcessingSlug] = useState("");
   const [processingFavoriteSlug, setProcessingFavoriteSlug] = useState("");
+  const [processingFollowPublicId, setProcessingFollowPublicId] = useState("");
   const [activeBlogTab, setActiveBlogTab] = useState<"draft" | "published" | "inactive">("published");
   const statusLockRef = useRef(false);
   const favoriteLockRef = useRef(false);
+  const followLockRef = useRef(false);
 
   useEffect(() => {
     const storedToken = window.localStorage.getItem("orangetype_token");
@@ -158,7 +160,9 @@ export default function ProfilePage() {
             drafts: nextPosts.filter((post) => post.status === "draft").length,
             published: nextPosts.filter((post) => post.status === "published").length,
             inactive: nextPosts.filter((post) => post.status === "inactive").length,
-            totalViews: nextPosts.reduce((sum, post) => sum + post.views, 0)
+            totalViews: nextPosts.reduce((sum, post) => sum + post.views, 0),
+            followers: current.stats.followers,
+            following: current.stats.following
           }
         };
       });
@@ -200,6 +204,42 @@ export default function ProfilePage() {
     }
   }
 
+  async function handleUnfollow(publicId: string) {
+    if (!token || followLockRef.current) {
+      return;
+    }
+
+    followLockRef.current = true;
+    setProcessingFollowPublicId(publicId);
+    setError("");
+
+    try {
+      const result = await toggleFollow(publicId, token);
+
+      if (!result.isFollowing) {
+        setData((current) => {
+          if (!current) {
+            return current;
+          }
+
+          return {
+            ...current,
+            stats: {
+              ...current.stats,
+              following: Math.max(0, current.stats.following - 1)
+            },
+            followingUsers: current.followingUsers.filter((user) => user.publicId !== publicId)
+          };
+        });
+      }
+    } catch (followError) {
+      setError(followError instanceof Error ? followError.message : "Unable to update follow status.");
+    } finally {
+      followLockRef.current = false;
+      setProcessingFollowPublicId("");
+    }
+  }
+
   const drafts = useMemo(() => data?.posts.filter((post) => post.status === "draft") || [], [data]);
   const published = useMemo(() => data?.posts.filter((post) => post.status === "published") || [], [data]);
   const inactive = useMemo(() => data?.posts.filter((post) => post.status === "inactive") || [], [data]);
@@ -236,6 +276,8 @@ export default function ProfilePage() {
             <p>Published blogs: {data.stats.published}</p>
             <p>Inactive blogs: {data.stats.inactive}</p>
             <p>Total views: {data.stats.totalViews.toLocaleString()}</p>
+            <p>Followers: {data.stats.followers.toLocaleString()}</p>
+            <p>Following: {data.stats.following.toLocaleString()}</p>
           </div>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
@@ -307,6 +349,38 @@ export default function ProfilePage() {
             onStatusChange={handleStatusChange}
             processingSlug={processingSlug}
           />
+          <section className="section-card p-8">
+            <div className="mb-6">
+              <h2 className="font-display text-3xl font-semibold text-ink">Following</h2>
+              <p className="mt-2 text-sm leading-7 text-slate-600">People you follow on OrangeType Blogs.</p>
+            </div>
+            {data.followingUsers.length === 0 ? (
+              <p className="rounded-2xl bg-slate-50 px-4 py-4 text-sm text-slate-600">You are not following anyone yet.</p>
+            ) : (
+              <div className="space-y-4">
+                {data.followingUsers.map((user) => (
+                  <article key={user._id} className="rounded-2xl border border-slate-200 p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div>
+                        <Link href={`/u/${user.publicId}`} className="text-lg font-semibold text-ink transition hover:text-orange">
+                          {user.name}
+                        </Link>
+                        <p className="mt-1 text-sm text-slate-600">{user.bio || "OrangeType community member"}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleUnfollow(user.publicId)}
+                        disabled={processingFollowPublicId === user.publicId}
+                        className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60"
+                      >
+                        {processingFollowPublicId === user.publicId ? "Updating..." : "Unfollow"}
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
           <section className="section-card p-8">
             <div className="mb-6">
               <h2 className="font-display text-3xl font-semibold text-ink">Favorite Blogs</h2>

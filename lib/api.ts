@@ -1,4 +1,12 @@
-import { BlogComment, BlogPost, Category, CommentsResponse, ProfileResponse, PublicProfileResponse } from "@/lib/types";
+import {
+  BlogComment,
+  BlogPost,
+  Category,
+  CommentsResponse,
+  NotificationItem,
+  ProfileResponse,
+  PublicProfileResponse
+} from "@/lib/types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
@@ -8,6 +16,12 @@ export type BlogReactionState = {
   isLiked: boolean;
   isFavorited: boolean;
   canReact?: boolean;
+};
+
+export type FollowState = {
+  isFollowing: boolean;
+  canFollow: boolean;
+  followersCount: number;
 };
 
 async function parseJsonResponse(response: Response) {
@@ -301,6 +315,50 @@ export async function getPublicProfile(publicId: string): Promise<PublicProfileR
   return safeGetJson<PublicProfileResponse | undefined>(`/users/public/${publicId}`, undefined, {
     next: { revalidate: 300, tags: [`public-profile:${publicId}`, "blogs"] }
   });
+}
+
+export async function getFollowStatus(publicId: string, token: string): Promise<FollowState> {
+  const response = await fetch(`${API_BASE}/users/public/${publicId}/follow-status`, {
+    headers: {
+      Authorization: `Bearer ${token}`
+    },
+    cache: "no-store"
+  });
+
+  return parseJsonResponse(response);
+}
+
+export async function toggleFollow(publicId: string, token: string): Promise<{ isFollowing: boolean; followersCount: number }> {
+  const response = await fetch(`${API_BASE}/users/public/${publicId}/follow`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });
+
+  return parseJsonResponse(response);
+}
+
+export async function getNotifications(token: string): Promise<{ unreadCount: number; notifications: NotificationItem[] }> {
+  const response = await fetch(`${API_BASE}/users/notifications`, {
+    headers: {
+      Authorization: `Bearer ${token}`
+    },
+    cache: "no-store"
+  });
+
+  return parseJsonResponse(response);
+}
+
+export async function markNotificationRead(notificationId: string, token: string) {
+  const response = await fetch(`${API_BASE}/users/notifications/${notificationId}/read`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  });
+
+  return parseJsonResponse(response);
 }
 
 async function revalidatePublishedContent(slug?: string, publicId?: string) {
