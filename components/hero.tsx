@@ -31,7 +31,7 @@ const HERO_SLIDES: HeroSlide[] = [
     badge: "Level up your typing journey",
     title: "Share your tips, progress  with the OrangeType community.",
     description:
-      "Write practical guides, explainers, and setup stories that help other learners improve speed, consistency, and confidence every day.",
+      "Write practical guides, explainers, and setup stories that help other learners improve speed, consistency, and confidence every day with OrangeType Blogs.",
     ctaHref: "/write",
     ctaLabel: "Write a Blog",
     lottieSide: "left",

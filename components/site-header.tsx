@@ -171,111 +171,115 @@ export function SiteHeader() {
   return (
     <>
       <header className="sticky top-0 z-50 border-b border-white/60 bg-white/80 backdrop-blur-xl">
-        <div className="page-shell flex items-center justify-between py-4">
+        <div className="page-shell grid grid-cols-[auto_1fr_auto] items-center gap-3 py-4">
           <Link href="/" className="flex font-display items-center gap-2 sm:gap-3 text-lg font-bold sm:text-xl">
             <Logo className="h-full w-[7.5rem] sm:w-40" />
             <span className="truncate text-lg leading-none sm:text-xl">Blogs</span>
           </Link>
-          <BlogSearch className="mx-4 hidden w-full max-w-md lg:block" />
-          <button
-            type="button"
-            onClick={() => setIsSearchModalOpen(true)}
-            className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:border-orange hover:text-orange lg:hidden"
-            aria-label="Open search"
-          >
-            <Search className="h-5 w-5" />
-          </button>
-          <nav className="hidden items-center gap-5 text-sm font-medium text-slate-700 md:flex">
-            {links.map((link) => (
-              <Link key={link.href} href={link.href} className="transition hover:text-orange">
-                {link.label}
-              </Link>
-            ))}
-            {isLoggedIn && (
-              <div className="relative" ref={notificationRef}>
-                <button
-                  type="button"
-                  onClick={() => setIsNotificationsOpen((current) => !current)}
-                  className="relative flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:border-orange hover:text-orange"
-                >
-                  <Bell className="h-5 w-5" />
-                  {unreadCount > 0 && (
-                    <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-rose-500" />
-                  )}
-                </button>
-                {isNotificationsOpen && (
-                  <div className="absolute right-0 top-14 w-[min(24rem,88vw)] rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
-                    <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
-                      Notifications
-                    </p>
-                    {notifications.length === 0 ? (
-                      <p className="rounded-xl px-3 py-3 text-sm text-slate-600">No notifications yet.</p>
-                    ) : (
-                      <div className="max-h-96 space-y-1 overflow-y-auto">
-                        {notifications.map((notification) => (
-                          <button
-                            key={notification._id}
-                            type="button"
-                            onClick={() => handleNotificationClick(notification)}
-                            disabled={processingNotificationId === notification._id}
-                            className="flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-orange/5 disabled:pointer-events-none disabled:opacity-60"
-                          >
-                            <span
-                              className={`mt-2 h-2.5 w-2.5 rounded-full ${
-                                notification.isRead ? "bg-transparent" : "bg-rose-500"
-                              }`}
-                            />
-                            <span className="min-w-0 flex-1">
-                              <span className="block text-sm font-medium text-slate-800">{notification.message}</span>
-                              <span className="mt-1 block text-xs text-slate-500">
-                                {new Date(notification.createdAt).toLocaleString()}
-                              </span>
-                            </span>
-                          </button>
-                        ))}
-                      </div>
+          <div className="hidden w-full justify-center px-4 lg:flex">
+            <BlogSearch className="w-full max-w-md xl:max-w-lg" />
+          </div>
+          <div className="flex items-center gap-3 justify-self-end">
+            <nav className="hidden items-center gap-5 text-sm font-medium text-slate-700 md:flex">
+              {links.map((link) => (
+                <Link key={link.href} href={link.href} className="transition hover:text-orange">
+                  {link.label}
+                </Link>
+              ))}
+              {isLoggedIn && (
+                <div className="relative" ref={notificationRef}>
+                  <button
+                    type="button"
+                    onClick={() => setIsNotificationsOpen((current) => !current)}
+                    className="relative flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:border-orange hover:text-orange"
+                  >
+                    <Bell className="h-5 w-5" />
+                    {unreadCount > 0 && (
+                      <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-rose-500" />
                     )}
-                  </div>
-                )}
-              </div>
-            )}
-            {isLoggedIn && (
-              <div className="relative" ref={menuRef}>
-                <button
-                  type="button"
-                  onClick={() => setIsMenuOpen((current) => !current)}
-                  className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-slate-700 transition hover:border-orange hover:text-orange"
-                >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-orange/10 text-orange">
-                    <User className="h-4 w-4" />
-                  </span>
-                  <ChevronDown className="h-4 w-4" />
-                </button>
-                {isMenuOpen && (
-                  <div className="absolute right-0 top-14 min-w-52 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
-                    {menuLinks.map((link) => (
-                      <Link
-                        key={link.href}
-                        href={link.href}
-                        onClick={() => setIsMenuOpen(false)}
-                        className="block rounded-xl px-4 py-3 text-sm text-slate-700 transition hover:bg-orange/5 hover:text-orange"
-                      >
-                        {link.label}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-          </nav>
-          <button
-            type="button"
-            onClick={() => setIsSidebarOpen(true)}
-            className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:border-orange hover:text-orange md:hidden"
-            aria-label="Open navigation menu"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
+                  </button>
+                  {isNotificationsOpen && (
+                    <div className="absolute right-0 top-14 w-[min(24rem,88vw)] rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                      <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+                        Notifications
+                      </p>
+                      {notifications.length === 0 ? (
+                        <p className="rounded-xl px-3 py-3 text-sm text-slate-600">No notifications yet.</p>
+                      ) : (
+                        <div className="max-h-96 space-y-1 overflow-y-auto">
+                          {notifications.map((notification) => (
+                            <button
+                              key={notification._id}
+                              type="button"
+                              onClick={() => handleNotificationClick(notification)}
+                              disabled={processingNotificationId === notification._id}
+                              className="flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-orange/5 disabled:pointer-events-none disabled:opacity-60"
+                            >
+                              <span
+                                className={`mt-2 h-2.5 w-2.5 rounded-full ${
+                                  notification.isRead ? "bg-transparent" : "bg-rose-500"
+                                }`}
+                              />
+                              <span className="min-w-0 flex-1">
+                                <span className="block text-sm font-medium text-slate-800">{notification.message}</span>
+                                <span className="mt-1 block text-xs text-slate-500">
+                                  {new Date(notification.createdAt).toLocaleString()}
+                                </span>
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+              {isLoggedIn && (
+                <div className="relative" ref={menuRef}>
+                  <button
+                    type="button"
+                    onClick={() => setIsMenuOpen((current) => !current)}
+                    className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-slate-700 transition hover:border-orange hover:text-orange"
+                  >
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-orange/10 text-orange">
+                      <User className="h-4 w-4" />
+                    </span>
+                    <ChevronDown className="h-4 w-4" />
+                  </button>
+                  {isMenuOpen && (
+                    <div className="absolute right-0 top-14 min-w-52 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                      {menuLinks.map((link) => (
+                        <Link
+                          key={link.href}
+                          href={link.href}
+                          onClick={() => setIsMenuOpen(false)}
+                          className="block rounded-xl px-4 py-3 text-sm text-slate-700 transition hover:bg-orange/5 hover:text-orange"
+                        >
+                          {link.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </nav>
+            <button
+              type="button"
+              onClick={() => setIsSearchModalOpen(true)}
+              className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:border-orange hover:text-orange lg:hidden"
+              aria-label="Open search"
+            >
+              <Search className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsSidebarOpen(true)}
+              className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:border-orange hover:text-orange md:hidden"
+              aria-label="Open navigation menu"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+          </div>
         </div>
       </header>
 
