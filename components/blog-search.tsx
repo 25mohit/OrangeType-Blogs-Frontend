@@ -41,6 +41,7 @@ export function BlogSearch({ className = "" }: { className?: string }) {
   const [results, setResults] = useState<BlogPost[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const shouldSearch = query.trim().length > 1;
@@ -80,11 +81,21 @@ export function BlogSearch({ className = "" }: { className?: string }) {
 
   return (
     <div ref={containerRef} className={`relative ${className}`}>
-      <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5">
+      <div
+        className={`relative flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 transition duration-200 ${
+          isFocused
+            ? "scale-[1.025] shadow-[0_18px_48px_rgba(15,23,42,0.16),0_0_0_1px_rgba(255,108,0,0.25),0_0_0_10px_rgba(255,136,57,0.2),0_0_40px_rgba(255,157,77,0.25),0_0_64px_rgba(70,176,218,0.28)]"
+            : ""
+        }`}
+      >
         <Search className="h-4 w-4 text-slate-500" />
         <input
           value={query}
-          onFocus={() => setIsOpen(shouldSearch)}
+          onFocus={() => {
+            setIsFocused(true);
+            setIsOpen(shouldSearch);
+          }}
+          onBlur={() => setIsFocused(false)}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search blogs..."
           className="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"

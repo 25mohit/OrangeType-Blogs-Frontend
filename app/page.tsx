@@ -94,7 +94,7 @@ export default async function HomePage() {
       </section>
 
       <section className="page-shell py-10">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <SectionHeading
             eyebrow="Latest posts"
             title="Fresh posts from the OrangeType community"
@@ -119,7 +119,7 @@ export default async function HomePage() {
       </section>
 
       <section className="page-shell py-10">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <SectionHeading
             eyebrow="Most viewed"
             title="The posts readers keep coming back to"
