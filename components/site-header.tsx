@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Bell, ChevronDown, Menu, User, X } from "lucide-react";
 import { Logo } from "./branding/logo";
+import { BlogSearch } from "./blog-search";
 import { getNotifications, markNotificationRead } from "@/lib/api";
 import { NotificationItem } from "@/lib/types";
 
@@ -174,6 +175,7 @@ export function SiteHeader() {
             <Logo className="h-full w-40" />
             <span className="truncate">Blogs</span>
           </Link>
+          <BlogSearch className="mx-4 hidden w-full max-w-md lg:block" />
           <nav className="hidden items-center gap-5 text-sm font-medium text-slate-700 md:flex">
             {links.map((link) => (
               <Link key={link.href} href={link.href} className="transition hover:text-orange">
