@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { AlertTriangle } from "lucide-react";
-import { getDraftPreview, publishPost } from "@/lib/api";
+import { getDraftPreview, publishPost, schedulePost } from "@/lib/api";
 import { getPostCoverImage } from "@/lib/post-cover";
 import { BlogPost } from "@/lib/types";
 
@@ -16,7 +16,26 @@ export default function PreviewBlogPage() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [isPublishing, setIsPublishing] = useState(false);
+  const [isScheduling, setIsScheduling] = useState(false);
+  const [scheduleAt, setScheduleAt] = useState("");
   const publishLockRef = useRef(false);
+  const scheduleLockRef = useRef(false);
+
+  function toDateTimeLocalValue(dateInput?: string | null) {
+    if (!dateInput) {
+      const date = new Date(Date.now() + 60 * 60 * 1000);
+      const localTime = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+      return localTime.toISOString().slice(0, 16);
+    }
+
+    const date = new Date(dateInput);
+    if (Number.isNaN(date.getTime())) {
+      return "";
+    }
+
+    const localTime = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+    return localTime.toISOString().slice(0, 16);
+  }
 
   useEffect(() => {
     const token = window.localStorage.getItem("orangetype_token");
@@ -32,6 +51,7 @@ export default function PreviewBlogPage() {
       try {
         const result = await getDraftPreview(params.slug, authToken);
         setPost(result);
+        setScheduleAt(toDateTimeLocalValue(result.scheduledFor));
       } catch (error) {
         setMessage(error instanceof Error ? error.message : "Unable to load draft preview.");
       } finally {
@@ -71,6 +91,41 @@ export default function PreviewBlogPage() {
     }
   }
 
+  async function handleSchedule() {
+    const token = window.localStorage.getItem("orangetype_token");
+
+    if (!token || !post || scheduleLockRef.current || isScheduling) {
+      return;
+    }
+
+    if (!scheduleAt) {
+      setMessage("Please select a schedule date and time.");
+      return;
+    }
+
+    const scheduleDate = new Date(scheduleAt);
+    if (Number.isNaN(scheduleDate.getTime()) || scheduleDate.getTime() <= Date.now()) {
+      setMessage("Please select a future schedule time.");
+      return;
+    }
+
+    scheduleLockRef.current = true;
+    setIsScheduling(true);
+    setMessage("");
+
+    try {
+      const result = await schedulePost(post.slug, token, scheduleDate.toISOString());
+      setPost(result.blog);
+      setScheduleAt(toDateTimeLocalValue(result.blog?.scheduledFor));
+      setMessage(result.message || "Blog scheduled successfully.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to schedule this blog.");
+    } finally {
+      scheduleLockRef.current = false;
+      setIsScheduling(false);
+    }
+  }
+
   if (loading) {
     return (
       <section className="page-shell py-14">
@@ -102,23 +157,39 @@ export default function PreviewBlogPage() {
               </div>
               <div>
                 <p className="text-sm font-semibold uppercase tracking-[0.18em] text-amber-700">
-                  {post.status === "inactive" ? "Inactive Preview" : "Draft Preview"}
+                  {post.status === "inactive" ? "Inactive Preview" : post.status === "scheduled" ? "Scheduled Preview" : "Draft Preview"}
                 </p>
                 <p className="mt-1 text-sm leading-7 text-amber-900">
                   {post.status === "inactive"
                     ? "This blog is currently inactive. Review it here, then publish it again whenever you want to make it visible publicly."
-                    : "This blog is currently in draft. Review it here, then click publish when you're ready to make it visible publicly."}
+                    : post.status === "scheduled"
+                      ? "This blog is scheduled. You can publish immediately or reschedule it from here."
+                      : "This blog is currently in draft. Review it here, then click publish when you're ready to make it visible publicly."}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-3">
+              <input
+                type="datetime-local"
+                value={scheduleAt}
+                onChange={(event) => setScheduleAt(event.target.value)}
+                className="rounded-2xl border border-slate-300 px-3 py-2 text-sm text-slate-700 outline-none focus:border-orange"
+              />
+              <button
+                type="button"
+                onClick={handleSchedule}
+                disabled={isScheduling}
+                className="rounded-full whitespace-nowrap border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange disabled:pointer-events-none disabled:opacity-60"
+              >
+                {isScheduling ? "Scheduling..." : "Schedule"}
+              </button>
               <button
                 type="button"
                 onClick={handlePublish}
                 disabled={isPublishing}
                 className="rounded-full whitespace-nowrap bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {isPublishing ? "Publishing..." : post.status === "inactive" ? "Publish Again" : "Publish Blog"}
+                {isPublishing ? "Publishing..." : post.status === "inactive" ? "Publish Again" : "Publish Now"}
               </button>
               <Link
                 href={`/edit/${post.slug}`}
