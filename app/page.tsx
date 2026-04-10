@@ -1,4 +1,5 @@
 import animationData from "@/public/lottie/posts-flow.json";
+import Link from "next/link";
 import { Hero } from "@/components/hero";
 import { LottiePlayer } from "@/components/lottie-player";
 import { PostCard } from "@/components/post-card";
@@ -36,8 +37,8 @@ export default async function HomePage() {
   const siteUrl = getSiteUrl();
   const posts = await getPosts();
   const recommended = posts.filter((post) => post.featured);
-  const latest = [...posts].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
-  const mostViewed = [...posts].sort((a, b) => b.views - a.views);
+  const latest = [...posts].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)).slice(0, 6);
+  const mostViewed = [...posts].sort((a, b) => b.views - a.views).slice(0, 6);
 
   return (
     <>
@@ -93,11 +94,19 @@ export default async function HomePage() {
       </section>
 
       <section className="page-shell py-10">
-        <SectionHeading
-          eyebrow="Latest posts"
-          title="Fresh posts from the OrangeType community"
-          description="Highlight the newest writing from contributors covering typing drills, productivity systems, hardware, and blogging workflows."
-        />
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <SectionHeading
+            eyebrow="Latest posts"
+            title="Fresh posts from the OrangeType community"
+            description="Highlight the newest writing from contributors covering typing drills, productivity systems, hardware, and blogging workflows."
+          />
+          <Link
+            href="/latest-posts"
+            className="rounded-full border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
+          >
+            View all
+          </Link>
+        </div>
         {latest.length > 0 ? (
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {latest.map((post) => (
@@ -110,11 +119,19 @@ export default async function HomePage() {
       </section>
 
       <section className="page-shell py-10">
-        <SectionHeading
-          eyebrow="Most viewed"
-          title="The posts readers keep coming back to"
-          description="Use view counts or engagement scoring to feature posts with proven audience interest."
-        />
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <SectionHeading
+            eyebrow="Most viewed"
+            title="The posts readers keep coming back to"
+            description="Use view counts or engagement scoring to feature posts with proven audience interest."
+          />
+          <Link
+            href="/most-viewed-posts"
+            className="rounded-full border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
+          >
+            View all
+          </Link>
+        </div>
         {mostViewed.length > 0 ? (
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {mostViewed.map((post) => (

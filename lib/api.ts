@@ -60,6 +60,19 @@ export async function getPosts(): Promise<BlogPost[]> {
   });
 }
 
+export async function searchPosts(query: string, limit = 7): Promise<BlogPost[]> {
+  const normalizedQuery = query.trim();
+  if (!normalizedQuery) {
+    return [];
+  }
+
+  const encodedQuery = encodeURIComponent(normalizedQuery);
+  const encodedLimit = encodeURIComponent(String(limit));
+  return safeGetJson<BlogPost[]>(`/blogs/search?q=${encodedQuery}&limit=${encodedLimit}`, [], {
+    cache: "no-store"
+  });
+}
+
 export async function getPostBySlug(slug: string): Promise<BlogPost | undefined> {
   return safeGetJson<BlogPost | undefined>(`/blogs/${slug}`, undefined, {
     next: { revalidate: 300, tags: [`blog:${slug}`, "blogs"] }

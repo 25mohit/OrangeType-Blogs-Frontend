@@ -104,7 +104,7 @@ export default function ProfilePage() {
   const [processingFollowPublicId, setProcessingFollowPublicId] = useState("");
   const [processingScheduleSlug, setProcessingScheduleSlug] = useState("");
   const [scheduleValues, setScheduleValues] = useState<Record<string, string>>({});
-  const [activeBlogTab, setActiveBlogTab] = useState<"draft" | "published" | "inactive">("published");
+  const [activeBlogTab, setActiveBlogTab] = useState<"draft" | "scheduled" | "published" | "inactive">("published");
   const statusLockRef = useRef(false);
   const favoriteLockRef = useRef(false);
   const followLockRef = useRef(false);
@@ -322,7 +322,14 @@ export default function ProfilePage() {
   const published = useMemo(() => data?.posts.filter((post) => post.status === "published") || [], [data]);
   const inactive = useMemo(() => data?.posts.filter((post) => post.status === "inactive") || [], [data]);
   const scheduled = useMemo(() => data?.posts.filter((post) => post.status === "scheduled") || [], [data]);
-  const activePosts = activeBlogTab === "draft" ? drafts : activeBlogTab === "published" ? published : inactive;
+  const activePosts =
+    activeBlogTab === "draft"
+      ? drafts
+      : activeBlogTab === "scheduled"
+        ? scheduled
+        : activeBlogTab === "published"
+          ? published
+          : inactive;
 
   if (loading) {
     return (
@@ -342,8 +349,8 @@ export default function ProfilePage() {
 
   return (
     <section className="page-shell py-14">
-      <div className="grid gap-8 lg:grid-cols-[320px_1fr]">
-        <aside className="section-card p-8">
+      <div className="grid gap-8 lg:h-[calc(100vh-8.5rem)] lg:grid-cols-[320px_1fr] lg:overflow-hidden">
+        <aside className="section-card p-8 lg:sticky lg:top-24 lg:max-h-[calc(100vh-8.5rem)] lg:self-start lg:overflow-y-auto">
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-orange/15 font-display text-2xl font-semibold text-orange">
             {data.user.name.slice(0, 2).toUpperCase()}
           </div>
@@ -374,7 +381,7 @@ export default function ProfilePage() {
             </Link>
           </div>
         </aside>
-        <div className="space-y-6">
+        <div className="space-y-6 lg:h-full lg:overflow-y-auto lg:pr-2">
           {error && <div className="section-card p-4 text-sm text-rose-700">{error}</div>}
           <section className="section-card p-5 sm:p-6">
             <div className="flex flex-wrap gap-3">
@@ -399,6 +406,16 @@ export default function ProfilePage() {
               </button>
               <button
                 type="button"
+                onClick={() => setActiveBlogTab("scheduled")}
+                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${activeBlogTab === "scheduled"
+                    ? "bg-ink text-white"
+                    : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
+                  }`}
+              >
+                Scheduled ({scheduled.length})
+              </button>
+              <button
+                type="button"
                 onClick={() => setActiveBlogTab("inactive")}
                 className={`rounded-full px-5 py-2 text-sm font-semibold transition ${activeBlogTab === "inactive"
                     ? "bg-ink text-white"
@@ -409,79 +426,82 @@ export default function ProfilePage() {
               </button>
             </div>
           </section>
-          <BlogGroup
-            title={activeBlogTab === "draft" ? "Draft Blogs" : activeBlogTab === "published" ? "Published Blogs" : "Inactive Blogs"}
-            description={
-              activeBlogTab === "draft"
-                ? "Continue editing or publish drafts from preview."
-                : activeBlogTab === "published"
-                  ? "These blogs are live and visible publicly on the platform."
-                  : "These blogs are stored but not currently active on the public site."
-            }
-            posts={activePosts}
-            emptyText={
-              activeBlogTab === "draft"
-                ? "You have no draft blogs yet."
-                : activeBlogTab === "published"
-                  ? "You have not published any blogs yet."
-                  : "You have no inactive blogs."
-            }
-            onStatusChange={handleStatusChange}
-            processingSlug={processingSlug}
-          />
-          <section className="section-card p-8">
-            <div className="mb-6">
-              <h2 className="font-display text-3xl font-semibold text-ink">Scheduled Blogs</h2>
-              <p className="mt-2 text-sm leading-7 text-slate-600">
-                Review all scheduled blogs and update publish timing from here.
-              </p>
-            </div>
-            {scheduled.length === 0 ? (
-              <p className="rounded-2xl bg-slate-50 px-4 py-4 text-sm text-slate-600">You have no scheduled blogs.</p>
-            ) : (
-              <div className="space-y-4">
-                {scheduled.map((post) => (
-                  <article key={post._id} className="rounded-2xl border border-slate-200 p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <p className="text-sm font-semibold text-orange">{post.category}</p>
-                      <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
-                        Scheduled
-                      </span>
-                    </div>
-                    <Link href={`/preview/${post.slug}`} className="mt-3 block text-xl font-semibold text-ink transition hover:text-orange">
-                      {post.title}
-                    </Link>
-                    <p className="mt-2 text-sm leading-7 text-slate-600">{post.excerpt}</p>
-                    <p className="mt-3 text-sm text-slate-500">
-                      Scheduled for:{" "}
-                      {post.scheduledFor ? new Date(post.scheduledFor).toLocaleString() : "Not set"}
-                    </p>
-                    <div className="mt-4 flex flex-wrap items-end gap-3">
-                      <label className="min-w-[260px] flex-1">
-                        <span className="mb-2 block text-sm font-medium text-slate-700">Reschedule Publish Time</span>
-                        <input
-                          type="datetime-local"
-                          value={scheduleValues[post.slug] ?? toDateTimeLocalValue(post.scheduledFor)}
-                          onChange={(event) =>
-                            setScheduleValues((current) => ({ ...current, [post.slug]: event.target.value }))
-                          }
-                          className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
-                        />
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => handleReschedule(post)}
-                        disabled={processingScheduleSlug === post.slug}
-                        className="rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60"
-                      >
-                        {processingScheduleSlug === post.slug ? "Updating..." : "Reschedule"}
-                      </button>
-                    </div>
-                  </article>
-                ))}
+          {activeBlogTab === "scheduled" ? (
+            <section className="section-card p-8">
+              <div className="mb-6">
+                <h2 className="font-display text-3xl font-semibold text-ink">Scheduled Blogs</h2>
+                <p className="mt-2 text-sm leading-7 text-slate-600">
+                  Review all scheduled blogs and update publish timing from here.
+                </p>
               </div>
-            )}
-          </section>
+              {scheduled.length === 0 ? (
+                <p className="rounded-2xl bg-slate-50 px-4 py-4 text-sm text-slate-600">You have no scheduled blogs.</p>
+              ) : (
+                <div className="space-y-4">
+                  {scheduled.map((post) => (
+                    <article key={post._id} className="rounded-2xl border border-slate-200 p-5">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <p className="text-sm font-semibold text-orange">{post.category}</p>
+                        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
+                          Scheduled
+                        </span>
+                      </div>
+                      <Link href={`/preview/${post.slug}`} className="mt-3 block text-xl font-semibold text-ink transition hover:text-orange">
+                        {post.title}
+                      </Link>
+                      <p className="mt-2 text-sm leading-7 text-slate-600">{post.excerpt}</p>
+                      <p className="mt-3 text-sm text-slate-500">
+                        Scheduled for:{" "}
+                        {post.scheduledFor ? new Date(post.scheduledFor).toLocaleString() : "Not set"}
+                      </p>
+                      <div className="mt-4 flex flex-wrap items-end gap-3">
+                        <label className="min-w-[260px] flex-1">
+                          <span className="mb-2 block text-sm font-medium text-slate-700">Reschedule Publish Time</span>
+                          <input
+                            type="datetime-local"
+                            value={scheduleValues[post.slug] ?? toDateTimeLocalValue(post.scheduledFor)}
+                            onChange={(event) =>
+                              setScheduleValues((current) => ({ ...current, [post.slug]: event.target.value }))
+                            }
+                            className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => handleReschedule(post)}
+                          disabled={processingScheduleSlug === post.slug}
+                          className="rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60"
+                        >
+                          {processingScheduleSlug === post.slug ? "Updating..." : "Reschedule"}
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+          ) : (
+            <BlogGroup
+              title={activeBlogTab === "draft" ? "Draft Blogs" : activeBlogTab === "published" ? "Published Blogs" : "Inactive Blogs"}
+              description={
+                activeBlogTab === "draft"
+                  ? "Continue editing or publish drafts from preview."
+                  : activeBlogTab === "published"
+                    ? "These blogs are live and visible publicly on the platform."
+                    : "These blogs are stored but not currently active on the public site."
+              }
+              posts={activePosts}
+              emptyText={
+                activeBlogTab === "draft"
+                  ? "You have no draft blogs yet."
+                  : activeBlogTab === "published"
+                    ? "You have not published any blogs yet."
+                    : "You have no inactive blogs."
+              }
+              onStatusChange={handleStatusChange}
+              processingSlug={processingSlug}
+            />
+          )}
           <section className="section-card p-8">
             <div className="mb-6">
               <h2 className="font-display text-3xl font-semibold text-ink">Following</h2>
