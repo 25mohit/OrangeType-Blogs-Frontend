@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, ChevronDown, Menu, User, X } from "lucide-react";
+import { Bell, ChevronDown, Menu, Search, User, X } from "lucide-react";
 import { Logo } from "./branding/logo";
 import { BlogSearch } from "./blog-search";
 import { getNotifications, markNotificationRead } from "@/lib/api";
@@ -31,6 +31,7 @@ export function SiteHeader() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [processingNotificationId, setProcessingNotificationId] = useState("");
@@ -95,7 +96,7 @@ export function SiteHeader() {
   }, [isLoggedIn]);
 
   useEffect(() => {
-    if (isSidebarOpen) {
+    if (isSidebarOpen || isSearchModalOpen) {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "";
@@ -104,7 +105,7 @@ export function SiteHeader() {
     return () => {
       document.body.style.overflow = "";
     };
-  }, [isSidebarOpen]);
+  }, [isSidebarOpen, isSearchModalOpen]);
 
   const links = isLoggedIn ? userLinks : guestLinks;
   const sidebarLinks = isLoggedIn ? [...userLinks, ...menuLinks] : guestLinks;
@@ -171,11 +172,19 @@ export function SiteHeader() {
     <>
       <header className="sticky top-0 z-50 border-b border-white/60 bg-white/80 backdrop-blur-xl">
         <div className="page-shell flex items-center justify-between py-4">
-          <Link href="/" className="flex font-display items-center gap-3 text-xl font-bold">
-            <Logo className="h-full w-40" />
-            <span className="truncate">Blogs</span>
+          <Link href="/" className="flex font-display items-center gap-2 sm:gap-3 text-lg font-bold sm:text-xl">
+            <Logo className="h-full w-[7.5rem] sm:w-40" />
+            <span className="truncate text-lg leading-none sm:text-xl">Blogs</span>
           </Link>
           <BlogSearch className="mx-4 hidden w-full max-w-md lg:block" />
+          <button
+            type="button"
+            onClick={() => setIsSearchModalOpen(true)}
+            className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:border-orange hover:text-orange lg:hidden"
+            aria-label="Open search"
+          >
+            <Search className="h-5 w-5" />
+          </button>
           <nav className="hidden items-center gap-5 text-sm font-medium text-slate-700 md:flex">
             {links.map((link) => (
               <Link key={link.href} href={link.href} className="transition hover:text-orange">
@@ -269,6 +278,44 @@ export function SiteHeader() {
           </button>
         </div>
       </header>
+
+      <AnimatePresence>
+        {isSearchModalOpen && (
+          <motion.div
+            className="fixed inset-0 z-[130] lg:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <button
+              type="button"
+              className="absolute inset-0 bg-slate-950/55 backdrop-blur-sm"
+              aria-label="Close search"
+              onClick={() => setIsSearchModalOpen(false)}
+            />
+            <motion.div
+              initial={{ y: -20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -20, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="relative mx-4 mt-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_24px_70px_rgba(15,23,42,0.24)]"
+            >
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-slate-600">Search Blogs</p>
+                <button
+                  type="button"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:border-orange hover:text-orange"
+                  onClick={() => setIsSearchModalOpen(false)}
+                  aria-label="Close search modal"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <BlogSearch className="w-full" />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {isSidebarOpen && (

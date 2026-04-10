@@ -84,10 +84,16 @@ export function BlogSearch({ className = "" }: { className?: string }) {
       <div
         className={`relative flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 transition duration-200 ${
           isFocused
-            ? "scale-[1.025] shadow-[0_18px_48px_rgba(15,23,42,0.16),0_0_0_1px_rgba(255,108,0,0.25),0_0_0_10px_rgba(255,136,57,0.2),0_0_40px_rgba(255,157,77,0.25),0_0_64px_rgba(70,176,218,0.28)]"
+            ? "scale-[1.02] shadow-[0_16px_52px_rgba(15,23,42,0.14),0_0_72px_rgba(255,181,154,0.34),0_0_98px_rgba(147,197,253,0.28),0_0_120px_rgba(134,239,172,0.24)]"
             : ""
         }`}
       >
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute -inset-4 -z-10 rounded-full bg-gradient-to-r from-rose-200/50 via-sky-200/45 to-emerald-200/45 blur-3xl transition-opacity duration-300 ${
+            isFocused ? "opacity-100" : "opacity-0"
+          }`}
+        />
         <Search className="h-4 w-4 text-slate-500" />
         <input
           value={query}
