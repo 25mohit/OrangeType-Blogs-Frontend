@@ -22,7 +22,8 @@ export type BlogPost = {
   isLiked?: boolean;
   isFavorited?: boolean;
   featured?: boolean;
-  status?: "draft" | "published" | "inactive";
+  status?: "draft" | "scheduled" | "published" | "inactive";
+  scheduledFor?: string | null;
   createdAt: string;
   updatedAt: string;
   author: Author;
@@ -102,6 +103,7 @@ export type ProfileResponse = {
   user: UserProfile;
   stats: {
     drafts: number;
+    scheduled: number;
     published: number;
     inactive: number;
     totalViews: number;

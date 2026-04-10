@@ -214,6 +214,19 @@ export async function publishPost(slug: string, token: string) {
   return data;
 }
 
+export async function schedulePost(slug: string, token: string, publishAt: string) {
+  const response = await fetch(`${API_BASE}/blogs/${slug}/schedule`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify({ publishAt })
+  });
+
+  return parseJsonResponse(response);
+}
+
 export async function getComments(slug: string, page = 1, limit = 30): Promise<CommentsResponse> {
   const response = await fetch(`${API_BASE}/blogs/${slug}/comments?page=${page}&limit=${limit}`, {
     cache: "no-store"

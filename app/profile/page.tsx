@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProfilePageSrOnlySupplement } from "@/components/seo-sr-only-supplements";
-import { getProfile, toggleBlogFavorite, toggleFollow, updateBlogStatus } from "@/lib/api";
+import { getProfile, schedulePost, toggleBlogFavorite, toggleFollow, updateBlogStatus } from "@/lib/api";
 import { BlogPost, ProfileResponse } from "@/lib/types";
 
 function BlogGroup({
@@ -102,10 +102,13 @@ export default function ProfilePage() {
   const [processingSlug, setProcessingSlug] = useState("");
   const [processingFavoriteSlug, setProcessingFavoriteSlug] = useState("");
   const [processingFollowPublicId, setProcessingFollowPublicId] = useState("");
+  const [processingScheduleSlug, setProcessingScheduleSlug] = useState("");
+  const [scheduleValues, setScheduleValues] = useState<Record<string, string>>({});
   const [activeBlogTab, setActiveBlogTab] = useState<"draft" | "published" | "inactive">("published");
   const statusLockRef = useRef(false);
   const favoriteLockRef = useRef(false);
   const followLockRef = useRef(false);
+  const scheduleLockRef = useRef(false);
 
   useEffect(() => {
     const storedToken = window.localStorage.getItem("orangetype_token");
@@ -158,6 +161,7 @@ export default function ProfilePage() {
           posts: nextPosts,
           stats: {
             drafts: nextPosts.filter((post) => post.status === "draft").length,
+            scheduled: nextPosts.filter((post) => post.status === "scheduled").length,
             published: nextPosts.filter((post) => post.status === "published").length,
             inactive: nextPosts.filter((post) => post.status === "inactive").length,
             totalViews: nextPosts.reduce((sum, post) => sum + post.views, 0),
@@ -240,9 +244,84 @@ export default function ProfilePage() {
     }
   }
 
+  function toDateTimeLocalValue(dateInput?: string | null) {
+    if (!dateInput) {
+      return "";
+    }
+
+    const date = new Date(dateInput);
+    if (Number.isNaN(date.getTime())) {
+      return "";
+    }
+
+    const localTime = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+    return localTime.toISOString().slice(0, 16);
+  }
+
+  async function handleReschedule(post: BlogPost) {
+    if (!token || scheduleLockRef.current) {
+      return;
+    }
+
+    const rawValue = scheduleValues[post.slug] ?? toDateTimeLocalValue(post.scheduledFor);
+
+    if (!rawValue) {
+      setError("Please choose a valid schedule date and time.");
+      return;
+    }
+
+    const scheduledDate = new Date(rawValue);
+    if (Number.isNaN(scheduledDate.getTime())) {
+      setError("Please choose a valid schedule date and time.");
+      return;
+    }
+
+    scheduleLockRef.current = true;
+    setProcessingScheduleSlug(post.slug);
+    setError("");
+
+    try {
+      const result = await schedulePost(post.slug, token, scheduledDate.toISOString());
+
+      setData((current) => {
+        if (!current) {
+          return current;
+        }
+
+        const nextPosts = current.posts.map((item) =>
+          item.slug === post.slug ? { ...item, ...result.blog } : item
+        );
+
+        return {
+          ...current,
+          posts: nextPosts,
+          stats: {
+            drafts: nextPosts.filter((item) => item.status === "draft").length,
+            scheduled: nextPosts.filter((item) => item.status === "scheduled").length,
+            published: nextPosts.filter((item) => item.status === "published").length,
+            inactive: nextPosts.filter((item) => item.status === "inactive").length,
+            totalViews: nextPosts.reduce((sum, item) => sum + item.views, 0),
+            followers: current.stats.followers,
+            following: current.stats.following
+          }
+        };
+      });
+      setScheduleValues((current) => ({
+        ...current,
+        [post.slug]: toDateTimeLocalValue(result.blog.scheduledFor)
+      }));
+    } catch (scheduleError) {
+      setError(scheduleError instanceof Error ? scheduleError.message : "Unable to reschedule this blog.");
+    } finally {
+      scheduleLockRef.current = false;
+      setProcessingScheduleSlug("");
+    }
+  }
+
   const drafts = useMemo(() => data?.posts.filter((post) => post.status === "draft") || [], [data]);
   const published = useMemo(() => data?.posts.filter((post) => post.status === "published") || [], [data]);
   const inactive = useMemo(() => data?.posts.filter((post) => post.status === "inactive") || [], [data]);
+  const scheduled = useMemo(() => data?.posts.filter((post) => post.status === "scheduled") || [], [data]);
   const activePosts = activeBlogTab === "draft" ? drafts : activeBlogTab === "published" ? published : inactive;
 
   if (loading) {
@@ -273,6 +352,7 @@ export default function ProfilePage() {
           <p className="mt-3 text-sm leading-7 text-slate-600">{data.user.bio || "Update your bio from account settings."}</p>
           <div className="mt-6 space-y-3 text-sm text-slate-600">
             <p>Draft blogs: {data.stats.drafts}</p>
+            <p>Scheduled blogs: {data.stats.scheduled}</p>
             <p>Published blogs: {data.stats.published}</p>
             <p>Inactive blogs: {data.stats.inactive}</p>
             <p>Total views: {data.stats.totalViews.toLocaleString()}</p>
@@ -349,6 +429,59 @@ export default function ProfilePage() {
             onStatusChange={handleStatusChange}
             processingSlug={processingSlug}
           />
+          <section className="section-card p-8">
+            <div className="mb-6">
+              <h2 className="font-display text-3xl font-semibold text-ink">Scheduled Blogs</h2>
+              <p className="mt-2 text-sm leading-7 text-slate-600">
+                Review all scheduled blogs and update publish timing from here.
+              </p>
+            </div>
+            {scheduled.length === 0 ? (
+              <p className="rounded-2xl bg-slate-50 px-4 py-4 text-sm text-slate-600">You have no scheduled blogs.</p>
+            ) : (
+              <div className="space-y-4">
+                {scheduled.map((post) => (
+                  <article key={post._id} className="rounded-2xl border border-slate-200 p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <p className="text-sm font-semibold text-orange">{post.category}</p>
+                      <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
+                        Scheduled
+                      </span>
+                    </div>
+                    <Link href={`/preview/${post.slug}`} className="mt-3 block text-xl font-semibold text-ink transition hover:text-orange">
+                      {post.title}
+                    </Link>
+                    <p className="mt-2 text-sm leading-7 text-slate-600">{post.excerpt}</p>
+                    <p className="mt-3 text-sm text-slate-500">
+                      Scheduled for:{" "}
+                      {post.scheduledFor ? new Date(post.scheduledFor).toLocaleString() : "Not set"}
+                    </p>
+                    <div className="mt-4 flex flex-wrap items-end gap-3">
+                      <label className="min-w-[260px] flex-1">
+                        <span className="mb-2 block text-sm font-medium text-slate-700">Reschedule Publish Time</span>
+                        <input
+                          type="datetime-local"
+                          value={scheduleValues[post.slug] ?? toDateTimeLocalValue(post.scheduledFor)}
+                          onChange={(event) =>
+                            setScheduleValues((current) => ({ ...current, [post.slug]: event.target.value }))
+                          }
+                          className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => handleReschedule(post)}
+                        disabled={processingScheduleSlug === post.slug}
+                        className="rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60"
+                      >
+                        {processingScheduleSlug === post.slug ? "Updating..." : "Reschedule"}
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
           <section className="section-card p-8">
             <div className="mb-6">
               <h2 className="font-display text-3xl font-semibold text-ink">Following</h2>
