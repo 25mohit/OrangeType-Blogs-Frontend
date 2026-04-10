@@ -216,7 +216,7 @@ export default function PreviewBlogPage() {
             <span className="capitalize">{post.status}</span>
           </div>
           <div
-            className="blog-rich-content prose prose-slate mt-8 max-w-none text-lg leading-8 text-slate-700"
+            className="blog-rich-content prose prose-slate mt-8 max-w-none text-lg leading-8 text-slate-700 ql-editor"
             dangerouslySetInnerHTML={{ __html: post.content }}
           />
           <div className="mt-8 flex flex-wrap gap-3">
