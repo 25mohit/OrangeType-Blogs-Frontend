@@ -349,8 +349,8 @@ export default function ProfilePage() {
 
   return (
     <section className="page-shell py-14">
-      <div className="grid gap-8 lg:h-[calc(100vh-8.5rem)] lg:grid-cols-[320px_1fr] lg:overflow-hidden">
-        <aside className="section-card p-8 lg:sticky lg:top-24 lg:max-h-[calc(100vh-8.5rem)] lg:self-start lg:overflow-y-auto">
+      <div className="grid gap-8 lg:grid-cols-[320px_1fr] lg:items-start">
+        <aside className="section-card p-8 lg:sticky lg:top-24 lg:self-start">
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-orange/15 font-display text-2xl font-semibold text-orange">
             {data.user.name.slice(0, 2).toUpperCase()}
           </div>
@@ -381,7 +381,7 @@ export default function ProfilePage() {
             </Link>
           </div>
         </aside>
-        <div className="space-y-6 lg:h-full lg:overflow-y-auto lg:pr-2">
+        <div className="space-y-6">
           {error && <div className="section-card p-4 text-sm text-rose-700">{error}</div>}
           <section className="section-card p-5 sm:p-6">
             <div className="flex flex-wrap gap-3">

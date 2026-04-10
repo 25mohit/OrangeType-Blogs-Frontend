@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import typingHeroAnimation from "@/public/lottie/typing-hero.json";
-import postsFlowAnimation from "@/public/lottie/posts-flow.json";
+import sharingHeroAnimation from "@/public/lottie/sharing-hero.json";
+import publishHeroAnimation from "@/public/lottie/publish-hero.json";
 import { LottiePlayer } from "@/components/lottie-player";
 
 type HeroSlide = {
@@ -25,7 +26,7 @@ const HERO_SLIDES: HeroSlide[] = [
     ctaHref: "/register",
     ctaLabel: "Start Writing",
     lottieSide: "right",
-    animationData: typingHeroAnimation,
+    animationData: publishHeroAnimation,
   },
   {
     badge: "Level up your typing journey",
@@ -35,7 +36,7 @@ const HERO_SLIDES: HeroSlide[] = [
     ctaHref: "/write",
     ctaLabel: "Write a Blog",
     lottieSide: "left",
-    animationData: postsFlowAnimation,
+    animationData: sharingHeroAnimation,
   },
   {
     badge: "From practice to publishing",
