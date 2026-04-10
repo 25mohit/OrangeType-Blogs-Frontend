@@ -63,13 +63,16 @@ export function Hero() {
 
   const activeSlide = HERO_SLIDES[activeSlideIndex];
   const isLottieOnLeft = activeSlide.lottieSide === "left";
-
+  const gridCols = isLottieOnLeft
+    ? "lg:grid-cols-[40%_60%]"
+    : "lg:grid-cols-[60%_40%]";
   return (
     <section className="page-shell py-10 sm:py-16">
       <div className="section-card overflow-hidden p-5 sm:p-8  lg:p-12">
-        <div className="grid h-auto items-start gap-6 sm:gap-8 lg:h-full lg:grid-cols-2 lg:items-center">
+        <div className={`grid h-auto items-start gap-6 sm:gap-8 lg:h-full lg:items-center ${gridCols}`}>
           <div
-            className={`${isLottieOnLeft ? "lg:order-2" : "lg:order-1"} relative z-10 flex h-full flex-col justify-start transition-all duration-500 lg:justify-center`}
+            className={`${isLottieOnLeft ? "lg:order-2" : "lg:order-1"
+              } relative z-10 flex h-full flex-col justify-start transition-all duration-500 lg:justify-center`}
           >
             <span className="inline-flex rounded-full w-fit bg-orange/10 px-4 py-2 text-sm font-semibold text-orange">
               {activeSlide.badge}
@@ -102,9 +105,8 @@ export function Hero() {
               key={slideIndex}
               type="button"
               onClick={() => setActiveSlideIndex(slideIndex)}
-              className={`h-2.5 rounded-full transition-all ${
-                slideIndex === activeSlideIndex ? "w-8 bg-orange" : "w-2.5 bg-slate-300 hover:bg-slate-400"
-              }`}
+              className={`h-2.5 rounded-full transition-all ${slideIndex === activeSlideIndex ? "w-8 bg-orange" : "w-2.5 bg-slate-300 hover:bg-slate-400"
+                }`}
               aria-label={`Go to hero slide ${slideIndex + 1}`}
             />
           ))}

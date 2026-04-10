@@ -83,11 +83,9 @@ export default async function HomePage() {
             )}
           </div>
           <aside className="section-card self-start p-6">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">Animated highlight</p>
-            <h3 className="mt-3 font-display text-3xl font-semibold text-ink">Publishing made lively</h3>
-            <p className="mt-3 text-sm leading-7 text-slate-600">
-              Lottie blocks add motion to onboarding, hero banners, and category explainers without making the site heavy.
-            </p>
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">Smart Experience</p>
+            <h3 className="mt-3 font-display text-3xl font-semibold text-ink">Make every post feel dynamic</h3>
+            <p className="mt-3 text-sm leading-7 text-slate-600">Enhance your blog with lightweight animations that guide users, highlight content, and improve engagement—without slowing down your platform.</p>
             <LottiePlayer animationData={animationData} className="mx-auto mt-6 h-52 max-h-64" />
           </aside>
         </div>
