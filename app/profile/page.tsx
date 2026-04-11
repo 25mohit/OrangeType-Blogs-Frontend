@@ -7,6 +7,8 @@ import { ProfilePageSrOnlySupplement } from "@/components/seo-sr-only-supplement
 import { getProfile, schedulePost, toggleBlogFavorite, toggleFollow, updateBlogStatus } from "@/lib/api";
 import { BlogPost, ProfileResponse } from "@/lib/types";
 
+const buttonClassForSmallScreen = 'max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit'
+
 function BlogGroup({
   title,
   description,
@@ -62,14 +64,12 @@ function BlogGroup({
               <div className="mt-5 flex flex-wrap gap-3">
                 <Link
                   href={post.status === "published" ? `/blog/${post.slug}` : `/preview/${post.slug}`}
-                  className="rounded-full border border-slate-300 px-4 py-2 text-sm max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
-                >
+                  className={`rounded-full border border-slate-300 px-4 py-2 text-sm ${buttonClassForSmallScreen} font-semibold text-slate-700 transition hover:border-orange hover:text-orange`}>
                   {post.status === "published" ? "View Blog" : post.status === "draft" ? "Open Draft" : "Open Preview"}
                 </Link>
                 <Link
                   href={`/edit/${post.slug}`}
-                  className="rounded-full border border-slate-300 px-4 py-2 text-sm max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
-                >
+                  className={`rounded-full border border-slate-300 px-4 py-2 text-sm ${buttonClassForSmallScreen} font-semibold text-slate-700 transition hover:border-orange hover:text-orange`}>
                   Edit Blog
                 </Link>
                 {post.status === "published" && (
@@ -77,8 +77,7 @@ function BlogGroup({
                     type="button"
                     onClick={() => onStatusChange(post.slug, "inactive")}
                     disabled={processingSlug === post.slug}
-                    className="rounded-full bg-ink px-4 py-2 text-sm max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60"
-                  >
+                    className={`rounded-full bg-ink px-4 py-2 text-sm ${buttonClassForSmallScreen} font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60`}>
                     {processingSlug === post.slug ? "Updating..." : "Move to Inactive"}
                   </button>
                 )}
@@ -376,15 +375,13 @@ export default function ProfilePage() {
           </div>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
-              href={`/u/${data.user.publicId}`}
-              className="rounded-full bg-ink px-5 py-3 text-sm max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit font-semibold text-white transition hover:opacity-90"
-            >
+              href={`/ u / ${data.user.publicId}`}
+              className={`rounded-full bg-ink px-5 py-3 text-sm ${buttonClassForSmallScreen} font-semibold text-white transition hover:opacity-90`}>
               View as Public
             </Link>
             <Link
               href="/account-settings"
-              className="rounded-full border border-slate-300 px-5 py-3 text-sm max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
-            >
+              className={`rounded-full border border-slate-300 px-5 py-3 text-sm ${buttonClassForSmallScreen} font-semibold text-slate-700 transition hover:border-orange hover:text-orange`}>
               Account Settings
             </Link>
           </div>
@@ -397,7 +394,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => setActiveBlogTab("published")}
-                className={`rounded-full px-5 py-2 text-sm max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit font-semibold transition ${activeBlogTab === "published"
+                className={`rounded-full px-5 py-2 text-sm ${buttonClassForSmallScreen} font-semibold transition ${activeBlogTab === "published"
                   ? "bg-ink text-white"
                   : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
                   }`}
@@ -407,7 +404,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => setActiveBlogTab("draft")}
-                className={`rounded-full px-5 py-2 text-sm max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit font-semibold transition ${activeBlogTab === "draft" ? "bg-ink text-white" : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
+                className={`rounded-full px-5 py-2 text-sm ${buttonClassForSmallScreen} font-semibold transition ${activeBlogTab === "draft" ? "bg-ink text-white" : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
                   }`}
               >
                 Draft ({drafts.length})
@@ -415,7 +412,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => setActiveBlogTab("scheduled")}
-                className={`rounded-full px-5 py-2 text-sm max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit font-semibold transition ${activeBlogTab === "scheduled"
+                className={`rounded-full px-5 py-2 text-sm ${buttonClassForSmallScreen} font-semibold transition ${activeBlogTab === "scheduled"
                   ? "bg-ink text-white"
                   : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
                   }`}
@@ -425,7 +422,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => setActiveBlogTab("inactive")}
-                className={`rounded-full px-5 py-2 text-sm max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit font-semibold transition ${activeBlogTab === "inactive"
+                className={`rounded-full px-5 py-2 text-sm ${buttonClassForSmallScreen} font-semibold transition ${activeBlogTab === "inactive"
                   ? "bg-ink text-white"
                   : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
                   }`}
@@ -609,8 +606,8 @@ export default function ProfilePage() {
             )}
           </section>
         </div>
-      </div>
+      </div >
       <ProfilePageSrOnlySupplement />
-    </section>
+    </section >
   );
 }
