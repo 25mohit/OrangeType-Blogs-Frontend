@@ -340,7 +340,7 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <section className="page-shell py-14">
+      <section className="page-shell py-14 max-sm:py-7">
         <div className="section-card p-8 text-sm text-slate-600">Loading your profile...</div>
       </section>
     );
@@ -348,14 +348,14 @@ export default function ProfilePage() {
 
   if (!data) {
     return (
-      <section className="page-shell py-14">
+      <section className="page-shell py-14 max-sm:py-7">
         <div className="section-card p-8 text-sm text-slate-600">{error || "Profile unavailable."}</div>
       </section>
     );
   }
 
   return (
-    <section className="page-shell py-14">
+    <section className="page-shell py-14 max-sm:py-7">
       <div className="grid gap-8 lg:grid-cols-[320px_1fr] lg:items-start">
         <aside className="section-card p-8 max-sm:p-4 lg:sticky lg:top-24 lg:self-start">
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-orange/15 font-display text-2xl font-semibold text-orange">

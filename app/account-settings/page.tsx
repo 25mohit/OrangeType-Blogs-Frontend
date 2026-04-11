@@ -171,7 +171,7 @@ export default function AccountSettingsPage() {
 
   if (loading) {
     return (
-      <section className="page-shell py-14">
+      <section className="page-shell py-14 max-sm:py-7">
         <div className="section-card mx-auto max-w-4xl p-8 text-sm text-slate-600">Loading account settings...</div>
       </section>
     );
@@ -179,7 +179,7 @@ export default function AccountSettingsPage() {
   const buttonClassForSmallScreen = 'max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit'
 
   return (
-    <section className="page-shell py-14">
+    <section className="page-shell py-14 max-sm:py-7">
       <div className="mx-auto grid max-w-5xl gap-8">
         <div className="section-card p-8 max-sm:p-4">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">Account settings</p>

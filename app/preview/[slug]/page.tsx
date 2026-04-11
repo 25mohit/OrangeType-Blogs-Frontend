@@ -128,7 +128,7 @@ export default function PreviewBlogPage() {
 
   if (loading) {
     return (
-      <section className="page-shell py-14">
+      <section className="page-shell py-14 max-sm:py-7">
         <div className="section-card mx-auto max-w-4xl p-8 text-sm text-slate-600">Loading draft preview...</div>
       </section>
     );
@@ -136,7 +136,7 @@ export default function PreviewBlogPage() {
 
   if (!post) {
     return (
-      <section className="page-shell py-14">
+      <section className="page-shell py-14 max-sm:py-7">
         <div className="section-card mx-auto max-w-4xl p-8 text-sm text-slate-600">
           {message || "Draft preview not available."}
         </div>
@@ -147,7 +147,7 @@ export default function PreviewBlogPage() {
   const coverImage = getPostCoverImage(post);
 
   return (
-    <section className="page-shell py-14">
+    <section className="page-shell py-14 max-sm:py-7">
       <article className="section-card overflow-hidden">
         <div className="border-b border-amber-200 bg-amber-50 px-6 py-5 sm:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

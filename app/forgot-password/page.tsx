@@ -35,7 +35,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <>
-    <section className="page-shell py-14">
+    <section className="page-shell py-14 max-sm:py-7">
       <form onSubmit={handleSubmit} className="section-card mx-auto max-w-xl space-y-5 p-8">
         <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">Forgot password</p>
         <h1 className="font-display text-4xl font-semibold text-ink">Send a password reset link</h1>

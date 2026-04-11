@@ -216,9 +216,8 @@ export function SiteHeader() {
                               className="flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-orange/5 disabled:pointer-events-none disabled:opacity-60"
                             >
                               <span
-                                className={`mt-2 h-2.5 w-2.5 rounded-full ${
-                                  notification.isRead ? "bg-transparent" : "bg-rose-500"
-                                }`}
+                                className={`mt-2 h-2.5 w-2.5 rounded-full ${notification.isRead ? "bg-transparent" : "bg-rose-500"
+                                  }`}
                               />
                               <span className="min-w-0 flex-1">
                                 <span className="block text-sm font-medium text-slate-800">{notification.message}</span>
@@ -344,21 +343,15 @@ export function SiteHeader() {
               variants={sidebarVariants}
               style={{ willChange: "transform" }}
             >
-              <div className="border-b border-slate-200 bg-white px-5 py-5">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <p className="font-display text-[2rem] font-semibold leading-none text-ink">OrangeType Blogs</p>
-                    <p className="mt-2 text-sm text-slate-500">Explore and publish smarter writing</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setIsSidebarOpen(false)}
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:border-orange hover:text-orange"
-                    aria-label="Close navigation menu"
-                  >
-                    <X className="h-5 w-5" />
-                  </button>
-                </div>
+              <div className="px-5 pt-5 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setIsSidebarOpen(false)}
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:border-orange hover:text-orange"
+                  aria-label="Close navigation menu"
+                >
+                  <X className="h-5 w-5" />
+                </button>
               </div>
               <div className="flex-1 overflow-y-auto bg-white px-5 py-6">
                 <div className="space-y-3">
@@ -387,6 +380,9 @@ export function SiteHeader() {
                   </motion.div>
                 )}
               </div>
+              <Link href="https://whiteunicorn.in" target="_blank" className="px-5 pb-5 text-center text-xs text-slate-600">
+                Developed by WhiteUnicorn
+              </Link>
             </motion.aside>
           </motion.div>
         )}

@@ -22,7 +22,7 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function PrivacyPolicyPage() {
   return (
-    <section className="page-shell py-14">
+    <section className="page-shell py-14 max-sm:py-7">
       <div className="section-card mx-auto max-w-4xl p-8">
         <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">Privacy Policy</p>
         <h1 className="mt-3 font-display text-4xl font-semibold text-ink">How OrangeType Blogs collects and uses data</h1>
