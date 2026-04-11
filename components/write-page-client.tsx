@@ -160,7 +160,7 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
 
   if (mode === "edit" && isLoadingPost) {
     return (
-      <section className="page-shell py-14">
+      <section className="page-shell py-14 max-sm:py-7">
         <div className="section-card mx-auto max-w-4xl p-8 text-sm text-slate-600">Loading blog editor...</div>
       </section>
     );
@@ -168,8 +168,8 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
 
   return (
     <>
-      <section className="page-shell py-14">
-        <form onSubmit={handleSubmit} className="section-card mx-auto max-w-4xl space-y-5 p-8">
+      <section className="page-shell py-14 max-sm:py-7">
+        <form onSubmit={handleSubmit} className="section-card mx-auto max-w-4xl space-y-5 p-8 max-sm:p-4">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">
               {mode === "edit" ? "Edit your blog" : "Publish a blog"}
@@ -258,7 +258,7 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-full bg-ink px-6 py-3 text-sm max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSubmitting ? (mode === "edit" ? "Updating..." : "Saving Draft...") : (mode === "edit" ? "Update Blog" : "Save Draft")}
             </button>

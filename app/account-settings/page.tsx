@@ -171,16 +171,17 @@ export default function AccountSettingsPage() {
 
   if (loading) {
     return (
-      <section className="page-shell py-14">
+      <section className="page-shell py-14 max-sm:py-7">
         <div className="section-card mx-auto max-w-4xl p-8 text-sm text-slate-600">Loading account settings...</div>
       </section>
     );
   }
+  const buttonClassForSmallScreen = 'max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit'
 
   return (
-    <section className="page-shell py-14">
+    <section className="page-shell py-14 max-sm:py-7">
       <div className="mx-auto grid max-w-5xl gap-8">
-        <div className="section-card p-8">
+        <div className="section-card p-8 max-sm:p-4">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">Account settings</p>
           <h1 className="mt-3 font-display text-4xl font-semibold text-ink">Manage your profile and preferences</h1>
           <div className="mt-8 grid gap-5">
@@ -231,22 +232,20 @@ export default function AccountSettingsPage() {
               type="button"
               onClick={handleSaveSettings}
               disabled={isSaving}
-              className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
-            >
+              className={`rounded-full bg-ink px-6 py-3 ${buttonClassForSmallScreen} text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60`}>
               {isSaving ? "Saving..." : "Save Changes"}
             </button>
             <button
               type="button"
               onClick={handleLogout}
-              className="rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
-            >
+              className={`rounded-full border border-slate-300 px-6 py-3 ${buttonClassForSmallScreen} text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange`}>
               Logout
             </button>
           </div>
           {message && <p className="mt-5 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{message}</p>}
         </div>
 
-        <div className={`section-card p-8 ${isSocialAccount ? "opacity-80" : ""}`}>
+        <div className={`section-card p-8 max-sm:p-4 ${isSocialAccount ? "opacity-80" : ""}`}>
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">Password security</p>
           <h2 className="mt-3 font-display text-3xl font-semibold text-ink">Change your password</h2>
           {isSocialAccount && (
@@ -280,8 +279,7 @@ export default function AccountSettingsPage() {
                 type="button"
                 onClick={handlePasswordStepOne}
                 disabled={isPasswordSubmitting || isSocialAccount}
-                className="w-fit rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
-              >
+                className={`w-fit rounded-full bg-ink px-6 ${buttonClassForSmallScreen} py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60`}>
                 {isPasswordSubmitting ? "Sending OTP..." : "Request Password Change"}
               </button>
             ) : (

@@ -59,7 +59,7 @@ function ResetPasswordContent() {
   }
 
   return (
-    <section className="page-shell py-14">
+    <section className="page-shell py-14 max-sm:py-7">
       <form onSubmit={handleSubmit} className="section-card mx-auto max-w-xl space-y-5 p-8">
         <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">Reset password</p>
         <h1 className="font-display text-4xl font-semibold text-ink">Create a new password</h1>
@@ -109,7 +109,7 @@ export default function ResetPasswordPage() {
   return (
     <Suspense
       fallback={
-        <section className="page-shell py-14">
+        <section className="page-shell py-14 max-sm:py-7">
           <div className="section-card mx-auto max-w-xl p-8 text-sm text-slate-600">Loading reset password form...</div>
         </section>
       }

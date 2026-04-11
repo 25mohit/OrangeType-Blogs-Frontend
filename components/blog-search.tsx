@@ -82,17 +82,15 @@ export function BlogSearch({ className = "" }: { className?: string }) {
   return (
     <div ref={containerRef} className={`relative ${className}`}>
       <div
-        className={`relative flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 transition duration-200 ${
-          isFocused
+        className={`relative flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 transition duration-200 ${isFocused
             ? "scale-[1.02] shadow-[0_16px_52px_rgba(15,23,42,0.14),0_0_72px_rgba(255,181,154,0.34),0_0_98px_rgba(147,197,253,0.28),0_0_120px_rgba(134,239,172,0.24)]"
             : ""
-        }`}
+          }`}
       >
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute -inset-4 -z-10 rounded-full bg-gradient-to-r from-rose-200/50 via-sky-200/45 to-emerald-200/45 blur-3xl transition-opacity duration-300 ${
-            isFocused ? "opacity-100" : "opacity-0"
-          }`}
+          className={`pointer-events-none absolute -inset-4 -z-10 rounded-full bg-gradient-to-r from-rose-200/50 via-sky-200/45 to-emerald-200/45 blur-3xl transition-opacity duration-300 ${isFocused ? "opacity-100" : "opacity-0"
+            }`}
         />
         <Search className="h-4 w-4 text-slate-500" />
         <input
@@ -109,7 +107,12 @@ export function BlogSearch({ className = "" }: { className?: string }) {
       </div>
 
       {isOpen && shouldSearch && (
-        <div className="absolute left-0 right-0 top-12 z-[80] rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+        <div className={`absolute top-12 z-[80] rounded-2xl border border-slate-200 bg-white p-2 shadow-xl transition-all duration-200
+          ${isLoading || results.length === 0
+            ? "left-0 right-0 w-full"
+            : "left-1/2 w-[110%] -translate-x-1/2"
+          }
+        `}>
           {isLoading ? (
             <p className="px-3 py-3 text-sm text-slate-600">Searching...</p>
           ) : results.length > 0 ? (

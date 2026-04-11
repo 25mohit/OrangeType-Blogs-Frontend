@@ -41,7 +41,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   }
 
   return (
-    <section className="page-shell py-14">
+    <section className="page-shell py-14 max-sm:py-7">
       <div className="section-card p-8 sm:p-10">
         <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">Public Profile</p>
         <div className="mt-4 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">

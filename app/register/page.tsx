@@ -23,7 +23,7 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function RegisterPage() {
   return (
-    <section className="page-shell py-14">
+    <section className="page-shell py-14 max-sm:py-7">
       <AuthForm mode="register" />
       <RegisterPageSrOnlySupplement />
     </section>
