@@ -154,32 +154,37 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
   return (
     <div className="mt-6">
       <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={handleLike}
-          disabled={isLiking || reactionState.canReact === false}
-          className={`${baseButtonClass} ${
-            reactionState.isLiked
-              ? "border-orange bg-orange/10 text-orange"
-              : "border-slate-300 bg-white text-slate-700 hover:border-orange hover:text-orange"
-          }`}
-        >
-          <Heart className={`h-4 w-4 ${reactionState.isLiked ? "fill-orange" : ""}`} />
-          {isLiking ? "Updating..." : `Like (${reactionState.likesCount})`}
-        </button>
-        <button
-          type="button"
-          onClick={handleFavorite}
-          disabled={isFavoriting || reactionState.canReact === false}
-          className={`${baseButtonClass} ${
-            reactionState.isFavorited
-              ? "border-orange bg-orange/10 text-orange"
-              : "border-slate-300 bg-white text-slate-700 hover:border-orange hover:text-orange"
-          }`}
-        >
-          <Star className={`h-4 w-4 ${reactionState.isFavorited ? "fill-orange" : ""}`} />
-          {isFavoriting ? "Updating..." : `Favorite (${reactionState.favoritesCount})`}
-        </button>
+        {
+          reactionState.canReact && (
+            <>
+              <button
+                type="button"
+                onClick={handleLike}
+                disabled={isLiking}
+                className={`${baseButtonClass} ${reactionState.isLiked
+                  ? "border-orange bg-orange/10 text-orange"
+                  : "border-slate-300 bg-white text-slate-700 hover:border-orange hover:text-orange"
+                  }`}
+              >
+                <Heart className={`h-4 w-4 ${reactionState.isLiked ? "fill-orange" : ""}`} />
+                {isLiking ? "Updating..." : `Like (${reactionState.likesCount})`}
+              </button>
+              <button
+                type="button"
+                onClick={handleFavorite}
+                disabled={isFavoriting}
+                className={`${baseButtonClass} ${reactionState.isFavorited
+                  ? "border-orange bg-orange/10 text-orange"
+                  : "border-slate-300 bg-white text-slate-700 hover:border-orange hover:text-orange"
+                  }`}
+              >
+                <Star className={`h-4 w-4 ${reactionState.isFavorited ? "fill-orange" : ""}`} />
+                {isFavoriting ? "Updating..." : `Favorite (${reactionState.favoritesCount})`}
+              </button>
+            </>
+          )
+        }
+
         <button
           type="button"
           onClick={handleShare}
@@ -198,9 +203,6 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
         </button>
       </div>
       {message && <p className="mt-3 text-sm text-slate-600">{message}</p>}
-      {reactionState.canReact === false && (
-        <p className="mt-2 text-sm text-slate-500">You cannot like or favorite your own blog.</p>
-      )}
     </div>
   );
 }
