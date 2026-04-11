@@ -176,7 +176,7 @@ export function BlogComments({ slug }: BlogCommentsProps) {
           <button
             type="submit"
             disabled={isSubmitting || !commentText.trim()}
-            className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60"
+            className="rounded-full bg-ink px-6 py-3 text-sm max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60"
           >
             {isSubmitting && !replyingTo ? "Posting..." : "Post Comment"}
           </button>

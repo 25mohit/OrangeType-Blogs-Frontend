@@ -83,9 +83,9 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
           <div className="relative h-[360px]">
             <img src={coverImage} alt={post.title} className="object-cover w-full h-full" />
           </div>
-          <div className="mx-auto max-w-4xl px-0 py-2 sm:p-10">
+          <div className="mx-auto max-w-4xl px-0 py-4 sm:p-10">
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">{post.category}</p>
-            <h1 className="mt-4 font-display text-4xl font-semibold text-ink sm:text-5xl">{post.title}</h1>
+            <h1 className="mt-4 font-display text-3xl max-sm:leading-normal font-semibold text-ink sm:text-5xl">{post.title}</h1>
             <div className="mt-5 flex flex-wrap gap-4 text-sm text-slate-500">
               <Link href={`/u/${post.author.publicId}`} className="transition hover:text-orange">
                 {post.author.name}
