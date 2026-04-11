@@ -23,7 +23,7 @@ function BlogGroup({
   processingSlug: string;
 }) {
   return (
-    <section className="section-card p-8">
+    <section className="section-card p-8 max-sm:p-4">
       <div className="mb-6">
         <h2 className="font-display text-3xl font-semibold text-ink">{title}</h2>
         <p className="mt-2 text-sm leading-7 text-slate-600">{description}</p>
@@ -33,7 +33,15 @@ function BlogGroup({
       ) : (
         <div className="space-y-4">
           {posts.map((post) => (
-            <article key={post._id} className="rounded-2xl border border-slate-200 p-5">
+            <article key={post._id} className="rounded-2xl 
+              border border-slate-200 
+              p-5
+
+              max-sm:border-0 
+              max-sm:border-y 
+              max-sm:border-slate-200 
+              max-sm:rounded-none 
+              max-sm:px-0">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-sm font-semibold text-orange">{post.category}</p>
                 <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
@@ -54,13 +62,13 @@ function BlogGroup({
               <div className="mt-5 flex flex-wrap gap-3">
                 <Link
                   href={post.status === "published" ? `/blog/${post.slug}` : `/preview/${post.slug}`}
-                  className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
+                  className="rounded-full border border-slate-300 px-4 py-2 text-sm max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
                 >
                   {post.status === "published" ? "View Blog" : post.status === "draft" ? "Open Draft" : "Open Preview"}
                 </Link>
                 <Link
                   href={`/edit/${post.slug}`}
-                  className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
+                  className="rounded-full border border-slate-300 px-4 py-2 text-sm max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
                 >
                   Edit Blog
                 </Link>
@@ -69,7 +77,7 @@ function BlogGroup({
                     type="button"
                     onClick={() => onStatusChange(post.slug, "inactive")}
                     disabled={processingSlug === post.slug}
-                    className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60"
+                    className="rounded-full bg-ink px-4 py-2 text-sm max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60"
                   >
                     {processingSlug === post.slug ? "Updating..." : "Move to Inactive"}
                   </button>
@@ -350,14 +358,14 @@ export default function ProfilePage() {
   return (
     <section className="page-shell py-14">
       <div className="grid gap-8 lg:grid-cols-[320px_1fr] lg:items-start">
-        <aside className="section-card p-8 lg:sticky lg:top-24 lg:self-start">
+        <aside className="section-card p-8 max-sm:p-4 lg:sticky lg:top-24 lg:self-start">
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-orange/15 font-display text-2xl font-semibold text-orange">
             {data.user.name.slice(0, 2).toUpperCase()}
           </div>
           <h1 className="mt-5 font-display text-4xl font-semibold text-ink">{data.user.name}</h1>
           <p className="mt-2 text-sm font-medium text-slate-500">Public ID: {data.user.publicId}</p>
           <p className="mt-3 text-sm leading-7 text-slate-600">{data.user.bio || "Update your bio from account settings."}</p>
-          <div className="mt-6 space-y-3 text-sm text-slate-600">
+          <div className="mt-6 grid grid-cols-2 gap-y-3 gap-x-4 text-sm text-slate-600 sm:grid-cols-1">
             <p>Draft blogs: {data.stats.drafts}</p>
             <p>Scheduled blogs: {data.stats.scheduled}</p>
             <p>Published blogs: {data.stats.published}</p>
@@ -369,13 +377,13 @@ export default function ProfilePage() {
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
               href={`/u/${data.user.publicId}`}
-              className="rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+              className="rounded-full bg-ink px-5 py-3 text-sm max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit font-semibold text-white transition hover:opacity-90"
             >
               View as Public
             </Link>
             <Link
               href="/account-settings"
-              className="rounded-full border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
+              className="rounded-full border border-slate-300 px-5 py-3 text-sm max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
             >
               Account Settings
             </Link>
@@ -389,9 +397,9 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => setActiveBlogTab("published")}
-                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${activeBlogTab === "published"
-                    ? "bg-ink text-white"
-                    : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
+                className={`rounded-full px-5 py-2 text-sm max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit font-semibold transition ${activeBlogTab === "published"
+                  ? "bg-ink text-white"
+                  : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
                   }`}
               >
                 Published ({published.length})
@@ -399,7 +407,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => setActiveBlogTab("draft")}
-                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${activeBlogTab === "draft" ? "bg-ink text-white" : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
+                className={`rounded-full px-5 py-2 text-sm max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit font-semibold transition ${activeBlogTab === "draft" ? "bg-ink text-white" : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
                   }`}
               >
                 Draft ({drafts.length})
@@ -407,9 +415,9 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => setActiveBlogTab("scheduled")}
-                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${activeBlogTab === "scheduled"
-                    ? "bg-ink text-white"
-                    : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
+                className={`rounded-full px-5 py-2 text-sm max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit font-semibold transition ${activeBlogTab === "scheduled"
+                  ? "bg-ink text-white"
+                  : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
                   }`}
               >
                 Scheduled ({scheduled.length})
@@ -417,9 +425,9 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => setActiveBlogTab("inactive")}
-                className={`rounded-full px-5 py-2 text-sm font-semibold transition ${activeBlogTab === "inactive"
-                    ? "bg-ink text-white"
-                    : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
+                className={`rounded-full px-5 py-2 text-sm max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit font-semibold transition ${activeBlogTab === "inactive"
+                  ? "bg-ink text-white"
+                  : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
                   }`}
               >
                 Inactive ({inactive.length})
@@ -502,7 +510,7 @@ export default function ProfilePage() {
               processingSlug={processingSlug}
             />
           )}
-          <section className="section-card p-8">
+          <section className="section-card p-8 max-sm:p-4">
             <div className="mb-6">
               <h2 className="font-display text-3xl font-semibold text-ink">Following</h2>
               <p className="mt-2 text-sm leading-7 text-slate-600">People you follow on OrangeType Blogs.</p>
@@ -512,7 +520,15 @@ export default function ProfilePage() {
             ) : (
               <div className="space-y-4">
                 {data.followingUsers.map((user) => (
-                  <article key={user._id} className="rounded-2xl border border-slate-200 p-5">
+                  <article key={user._id} className="rounded-2xl 
+              border border-slate-200 
+              p-5
+
+              max-sm:border-0 
+              max-sm:border-y 
+              max-sm:border-slate-200 
+              max-sm:rounded-none 
+              max-sm:px-0">
                     <div className="flex flex-wrap items-center justify-between gap-4">
                       <div>
                         <Link href={`/u/${user.publicId}`} className="text-lg font-semibold text-ink transition hover:text-orange">
@@ -534,7 +550,7 @@ export default function ProfilePage() {
               </div>
             )}
           </section>
-          <section className="section-card p-8">
+          <section className="section-card p-8 max-sm:p-4">
             <div className="mb-6">
               <h2 className="font-display text-3xl font-semibold text-ink">Favorite Blogs</h2>
               <p className="mt-2 text-sm leading-7 text-slate-600">
@@ -548,7 +564,15 @@ export default function ProfilePage() {
             ) : (
               <div className="space-y-4">
                 {data.favoritePosts.map((post) => (
-                  <article key={post._id} className="rounded-2xl border border-slate-200 p-5">
+                  <article key={post._id} className="rounded-2xl 
+              border border-slate-200 
+              p-5
+
+              max-sm:border-0 
+              max-sm:border-y 
+              max-sm:border-slate-200 
+              max-sm:rounded-none 
+              max-sm:px-0">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <p className="text-sm font-semibold text-orange">{post.category}</p>
                       <span className="text-sm text-slate-500">{post.views.toLocaleString()} views</span>
