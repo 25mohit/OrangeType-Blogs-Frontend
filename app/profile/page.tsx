@@ -375,7 +375,7 @@ export default function ProfilePage() {
           </div>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
-              href={`/ u / ${data.user.publicId}`}
+              href={`/u/${data.user.publicId}`}
               className={`rounded-full bg-ink px-5 py-3 text-sm ${buttonClassForSmallScreen} font-semibold text-white transition hover:opacity-90`}>
               View as Public
             </Link>
