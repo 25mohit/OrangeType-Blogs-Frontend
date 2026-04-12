@@ -15,7 +15,7 @@ export function PostCard({ post }: PostCardProps) {
   return (
     <article className="section-card max-sm:rounded-lg  overflow-hidden">
       <div className="relative h-56">
-        <img src={coverImage} alt={post.title} className="object-cover w-full h-full" />
+        <img src={coverImage} alt={post.title} loading="lazy" className="object-cover w-full h-full" />
       </div>
       <div className="space-y-4 p-6 max-sm:px-2 max-sm:py-3">
         <div className="flex items-center justify-between text-sm text-slate-500">
