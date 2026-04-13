@@ -205,7 +205,7 @@ export function RegisterPageSrOnlySupplement() {
       <p>
         You can pair registration with a simple content plan: one pillar article that showcases expertise, one personal
         lesson learned, and one resource list pointing to tools or books you actually use. That trio gives new visitors a
-        rounded picture of your voice and reliability before you expand into deeper series.
+        rounded picture of your voice and reliability before you expand into deeper series. Also you can practice typing on https://orangetype.in and create your free profile to save your results.
       </p>
     </div>
   );
@@ -324,7 +324,7 @@ export function ProfilePageSrOnlySupplement() {
       <p>
         When you share dashboard screenshots in tutorials, redact private IDs or tokens so readers learn the workflow
         without exposing secrets. Consistent hygiene here prevents accidental leaks during live streams or conference
-        talks about your OrangeType process.
+        talks about your OrangeType process. Also you can practice typing on https://orangetype.in and create your free profile to save your results.
       </p>
     </div>
   );

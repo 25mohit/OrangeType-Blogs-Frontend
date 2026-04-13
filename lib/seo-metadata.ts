@@ -83,7 +83,7 @@ export function buildPublicWriterMetadata(input: {
   keywords?: string[];
 }): Metadata {
   return buildPageMetadata({
-    title: `${input.name} — writer profile and published articles`,
+    title: `${input.name} — writer profile`,
     description: input.description,
     path: `/u/${input.publicId}`,
     keywords:

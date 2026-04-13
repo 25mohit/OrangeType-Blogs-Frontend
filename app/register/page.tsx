@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Create your OrangeType Blogs writer account",
+  title: "Create your writer account",
   description:
     "Register for OrangeType Blogs to publish long-form articles about typing, software, computers, and productivity. Build a public profile, collect views, and share drafts before publishing.",
   socialDescription:
