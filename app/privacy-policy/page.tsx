@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Privacy Policy — how OrangeType Blogs uses your data",
+  title: "Privacy Policy",
   description:
     "OrangeType Blogs Privacy Policy: what personal data we collect (accounts, profiles, published content, comments), how we use cookies and analytics, data retention, your rights, and how to contact us regarding privacy at blogs.orangetype.in.",
   socialDescription:

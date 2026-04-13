@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Terms of Service for OrangeType Blogs",
+  title: "Terms of Service",
   description:
     "Official Terms of Service for OrangeType Blogs: account rules, eligibility, publishing and moderation, user content license, prohibited conduct, disclaimers, liability limits, termination, governing law, and contact for legal notices on blogs.orangetype.in.",
   socialDescription:

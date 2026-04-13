@@ -11,6 +11,20 @@ import { getSiteUrl } from "@/lib/site-url";
 import { formatPublishedDate } from "@/lib/format-date";
 import type { Metadata } from "next";
 
+function buildSeoTitle(title: string, brand = "OrangeType Blogs") {
+  const maxLength = 60;
+
+  const fullTitle = `${title} | ${brand}`;
+
+  if (fullTitle.length <= maxLength) return title;
+
+  // Smart trim without cutting words
+  const allowed = maxLength - brand.length - 3; // for " | "
+  const trimmed = title.slice(0, allowed);
+
+  return trimmed.slice(0, trimmed.lastIndexOf(" "));
+}
+
 export async function generateMetadata(
   { params }: { params: Promise<{ slug: string }> }
 ): Promise<Metadata> {
@@ -21,7 +35,7 @@ export async function generateMetadata(
 
   if (!isProductionSeo()) {
     return {
-      title: post.title,
+      title: buildSeoTitle(post.title),
       description: post.excerpt,
       robots: { index: false, follow: false },
     };
@@ -33,7 +47,7 @@ export async function generateMetadata(
   const keywords = [...post.tags, post.category, "OrangeType Blogs", "typing blog", post.author.name];
 
   return {
-    title: post.title,
+    title: buildSeoTitle(post.title),
     description: post.excerpt,
     keywords,
     alternates: {
