@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import DatePicker from "react-datepicker";
 import { ProfilePageSrOnlySupplement } from "@/components/seo-sr-only-supplements";
 import { getProfile, schedulePost, toggleBlogFavorite, toggleFollow, updateBlogStatus } from "@/lib/api";
@@ -113,7 +113,6 @@ function BlogGroup({
 export default function ProfilePage() {
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const [data, setData] = useState<ProfileResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -155,22 +154,23 @@ export default function ProfilePage() {
   }, [router]);
 
   useEffect(() => {
-    const tabFromUrl = getTabFromParam(searchParams.get("tab"));
-
-    if (tabFromUrl && tabFromUrl !== activeBlogTab) {
-      setActiveBlogTab(tabFromUrl);
+    if (typeof window === "undefined") {
       return;
     }
 
-    if (!tabFromUrl && activeBlogTab !== "published") {
-      setActiveBlogTab("published");
+    const tabFromUrl = getTabFromParam(new URLSearchParams(window.location.search).get("tab"));
+
+    if (tabFromUrl) {
+      setActiveBlogTab(tabFromUrl);
     }
-  }, [searchParams, activeBlogTab]);
+  }, []);
 
   function handleTabChange(nextTab: BlogTab) {
     setActiveBlogTab(nextTab);
 
-    const params = new URLSearchParams(searchParams.toString());
+    const params = typeof window === "undefined"
+      ? new URLSearchParams()
+      : new URLSearchParams(window.location.search);
     if (nextTab === "published") {
       params.delete("tab");
     } else {
