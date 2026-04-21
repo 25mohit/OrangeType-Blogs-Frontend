@@ -2,12 +2,22 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import DatePicker from "react-datepicker";
 import { ProfilePageSrOnlySupplement } from "@/components/seo-sr-only-supplements";
 import { getProfile, schedulePost, toggleBlogFavorite, toggleFollow, updateBlogStatus } from "@/lib/api";
 import { BlogPost, ProfileResponse } from "@/lib/types";
 
 const buttonClassForSmallScreen = 'max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit'
+type BlogTab = "draft" | "scheduled" | "published" | "inactive";
+
+function getTabFromParam(value: string | null): BlogTab | null {
+  if (value === "draft" || value === "scheduled" || value === "published" || value === "inactive") {
+    return value;
+  }
+
+  return null;
+}
 
 function BlogGroup({
   title,
@@ -102,6 +112,8 @@ function BlogGroup({
 
 export default function ProfilePage() {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [data, setData] = useState<ProfileResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -110,8 +122,8 @@ export default function ProfilePage() {
   const [processingFavoriteSlug, setProcessingFavoriteSlug] = useState("");
   const [processingFollowPublicId, setProcessingFollowPublicId] = useState("");
   const [processingScheduleSlug, setProcessingScheduleSlug] = useState("");
-  const [scheduleValues, setScheduleValues] = useState<Record<string, string>>({});
-  const [activeBlogTab, setActiveBlogTab] = useState<"draft" | "scheduled" | "published" | "inactive">("published");
+  const [scheduleValues, setScheduleValues] = useState<Record<string, Date | null>>({});
+  const [activeBlogTab, setActiveBlogTab] = useState<BlogTab>("published");
   const statusLockRef = useRef(false);
   const favoriteLockRef = useRef(false);
   const followLockRef = useRef(false);
@@ -141,6 +153,33 @@ export default function ProfilePage() {
 
     loadProfile();
   }, [router]);
+
+  useEffect(() => {
+    const tabFromUrl = getTabFromParam(searchParams.get("tab"));
+
+    if (tabFromUrl && tabFromUrl !== activeBlogTab) {
+      setActiveBlogTab(tabFromUrl);
+      return;
+    }
+
+    if (!tabFromUrl && activeBlogTab !== "published") {
+      setActiveBlogTab("published");
+    }
+  }, [searchParams, activeBlogTab]);
+
+  function handleTabChange(nextTab: BlogTab) {
+    setActiveBlogTab(nextTab);
+
+    const params = new URLSearchParams(searchParams.toString());
+    if (nextTab === "published") {
+      params.delete("tab");
+    } else {
+      params.set("tab", nextTab);
+    }
+
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
 
   async function handleStatusChange(slug: string, status: "inactive" | "published") {
     if (!token || statusLockRef.current) {
@@ -251,18 +290,38 @@ export default function ProfilePage() {
     }
   }
 
-  function toDateTimeLocalValue(dateInput?: string | null) {
+  function toDatePickerValue(dateInput?: string | null) {
     if (!dateInput) {
-      return "";
+      return null;
     }
 
     const date = new Date(dateInput);
     if (Number.isNaN(date.getTime())) {
-      return "";
+      return null;
     }
 
-    const localTime = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
-    return localTime.toISOString().slice(0, 16);
+    return date;
+  }
+
+  function formatDateTimeMMDDYY(dateInput?: string | null) {
+    if (!dateInput) {
+      return "Not set";
+    }
+
+    const date = new Date(dateInput);
+    if (Number.isNaN(date.getTime())) {
+      return "Not set";
+    }
+
+    const mm = String(date.getMonth() + 1).padStart(2, "0");
+    const dd = String(date.getDate()).padStart(2, "0");
+    const yyyy = String(date.getFullYear());
+    let hours = date.getHours();
+    const minutes = String(date.getMinutes()).padStart(2, "0");
+    const period = hours >= 12 ? "PM" : "AM";
+    hours = hours % 12 || 12;
+    const hourText = String(hours).padStart(2, "0");
+    return `${mm}-${dd}-${yyyy} ${hourText}:${minutes} ${period}`;
   }
 
   async function handleReschedule(post: BlogPost) {
@@ -270,15 +329,14 @@ export default function ProfilePage() {
       return;
     }
 
-    const rawValue = scheduleValues[post.slug] ?? toDateTimeLocalValue(post.scheduledFor);
+    const selectedDate = scheduleValues[post.slug] ?? toDatePickerValue(post.scheduledFor);
 
-    if (!rawValue) {
+    if (!selectedDate) {
       setError("Please choose a valid schedule date and time.");
       return;
     }
 
-    const scheduledDate = new Date(rawValue);
-    if (Number.isNaN(scheduledDate.getTime())) {
+    if (Number.isNaN(selectedDate.getTime())) {
       setError("Please choose a valid schedule date and time.");
       return;
     }
@@ -288,7 +346,7 @@ export default function ProfilePage() {
     setError("");
 
     try {
-      const result = await schedulePost(post.slug, token, scheduledDate.toISOString());
+      const result = await schedulePost(post.slug, token, selectedDate.toISOString());
 
       setData((current) => {
         if (!current) {
@@ -315,7 +373,7 @@ export default function ProfilePage() {
       });
       setScheduleValues((current) => ({
         ...current,
-        [post.slug]: toDateTimeLocalValue(result.blog.scheduledFor)
+        [post.slug]: toDatePickerValue(result.blog.scheduledFor)
       }));
     } catch (scheduleError) {
       setError(scheduleError instanceof Error ? scheduleError.message : "Unable to reschedule this blog.");
@@ -393,7 +451,7 @@ export default function ProfilePage() {
 
               <button
                 type="button"
-                onClick={() => setActiveBlogTab("published")}
+                onClick={() => handleTabChange("published")}
                 className={`rounded-full px-5 py-2 text-sm ${buttonClassForSmallScreen} font-semibold transition ${activeBlogTab === "published"
                   ? "bg-ink text-white"
                   : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
@@ -403,7 +461,7 @@ export default function ProfilePage() {
               </button>
               <button
                 type="button"
-                onClick={() => setActiveBlogTab("draft")}
+                onClick={() => handleTabChange("draft")}
                 className={`rounded-full px-5 py-2 text-sm ${buttonClassForSmallScreen} font-semibold transition ${activeBlogTab === "draft" ? "bg-ink text-white" : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
                   }`}
               >
@@ -411,7 +469,7 @@ export default function ProfilePage() {
               </button>
               <button
                 type="button"
-                onClick={() => setActiveBlogTab("scheduled")}
+                onClick={() => handleTabChange("scheduled")}
                 className={`rounded-full px-5 py-2 text-sm ${buttonClassForSmallScreen} font-semibold transition ${activeBlogTab === "scheduled"
                   ? "bg-ink text-white"
                   : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
@@ -421,7 +479,7 @@ export default function ProfilePage() {
               </button>
               <button
                 type="button"
-                onClick={() => setActiveBlogTab("inactive")}
+                onClick={() => handleTabChange("inactive")}
                 className={`rounded-full px-5 py-2 text-sm ${buttonClassForSmallScreen} font-semibold transition ${activeBlogTab === "inactive"
                   ? "bg-ink text-white"
                   : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
@@ -457,18 +515,28 @@ export default function ProfilePage() {
                       <p className="mt-2 text-sm leading-7 text-slate-600">{post.excerpt}</p>
                       <p className="mt-3 text-sm text-slate-500">
                         Scheduled for:{" "}
-                        {post.scheduledFor ? new Date(post.scheduledFor).toLocaleString() : "Not set"}
+                        {formatDateTimeMMDDYY(post.scheduledFor)}
                       </p>
                       <div className="mt-4 flex flex-wrap items-end gap-3">
-                        <label className="min-w-[260px] flex-1">
-                          <span className="mb-2 block text-sm font-medium text-slate-700">Reschedule Publish Time</span>
-                          <input
-                            type="datetime-local"
-                            value={scheduleValues[post.slug] ?? toDateTimeLocalValue(post.scheduledFor)}
-                            onChange={(event) =>
-                              setScheduleValues((current) => ({ ...current, [post.slug]: event.target.value }))
+                        <label className="w-full max-w-[240px]">
+                          <span className="mb-2 block text-sm font-medium text-slate-700">Reschedule Date</span>
+                          <DatePicker
+                            selected={scheduleValues[post.slug] ?? toDatePickerValue(post.scheduledFor)}
+                            onChange={(value: Date | null) =>
+                              setScheduleValues((current) => ({
+                                ...current,
+                                [post.slug]: value instanceof Date && !Number.isNaN(value.getTime()) ? value : null
+                              }))
                             }
-                            className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
+                            showTimeSelect
+                            timeIntervals={15}
+                            minDate={new Date()}
+                            dateFormat="MM-dd-yyyy hh:mm aa"
+                            placeholderText="MM-DD-YYYY hh:mm AM/PM"
+                            className="profile-date-input"
+                            wrapperClassName="w-full"
+                            calendarClassName="profile-date-picker"
+                            popperClassName="profile-date-popover"
                           />
                         </label>
                         <button
