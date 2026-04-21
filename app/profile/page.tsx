@@ -2,13 +2,22 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import DatePicker from "react-datepicker";
 import { ProfilePageSrOnlySupplement } from "@/components/seo-sr-only-supplements";
 import { getProfile, schedulePost, toggleBlogFavorite, toggleFollow, updateBlogStatus } from "@/lib/api";
 import { BlogPost, ProfileResponse } from "@/lib/types";
 
 const buttonClassForSmallScreen = 'max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit'
+type BlogTab = "draft" | "scheduled" | "published" | "inactive";
+
+function getTabFromParam(value: string | null): BlogTab | null {
+  if (value === "draft" || value === "scheduled" || value === "published" || value === "inactive") {
+    return value;
+  }
+
+  return null;
+}
 
 function BlogGroup({
   title,
@@ -103,6 +112,8 @@ function BlogGroup({
 
 export default function ProfilePage() {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [data, setData] = useState<ProfileResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -112,7 +123,7 @@ export default function ProfilePage() {
   const [processingFollowPublicId, setProcessingFollowPublicId] = useState("");
   const [processingScheduleSlug, setProcessingScheduleSlug] = useState("");
   const [scheduleValues, setScheduleValues] = useState<Record<string, Date | null>>({});
-  const [activeBlogTab, setActiveBlogTab] = useState<"draft" | "scheduled" | "published" | "inactive">("published");
+  const [activeBlogTab, setActiveBlogTab] = useState<BlogTab>("published");
   const statusLockRef = useRef(false);
   const favoriteLockRef = useRef(false);
   const followLockRef = useRef(false);
@@ -142,6 +153,33 @@ export default function ProfilePage() {
 
     loadProfile();
   }, [router]);
+
+  useEffect(() => {
+    const tabFromUrl = getTabFromParam(searchParams.get("tab"));
+
+    if (tabFromUrl && tabFromUrl !== activeBlogTab) {
+      setActiveBlogTab(tabFromUrl);
+      return;
+    }
+
+    if (!tabFromUrl && activeBlogTab !== "published") {
+      setActiveBlogTab("published");
+    }
+  }, [searchParams, activeBlogTab]);
+
+  function handleTabChange(nextTab: BlogTab) {
+    setActiveBlogTab(nextTab);
+
+    const params = new URLSearchParams(searchParams.toString());
+    if (nextTab === "published") {
+      params.delete("tab");
+    } else {
+      params.set("tab", nextTab);
+    }
+
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
 
   async function handleStatusChange(slug: string, status: "inactive" | "published") {
     if (!token || statusLockRef.current) {
@@ -413,7 +451,7 @@ export default function ProfilePage() {
 
               <button
                 type="button"
-                onClick={() => setActiveBlogTab("published")}
+                onClick={() => handleTabChange("published")}
                 className={`rounded-full px-5 py-2 text-sm ${buttonClassForSmallScreen} font-semibold transition ${activeBlogTab === "published"
                   ? "bg-ink text-white"
                   : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
@@ -423,7 +461,7 @@ export default function ProfilePage() {
               </button>
               <button
                 type="button"
-                onClick={() => setActiveBlogTab("draft")}
+                onClick={() => handleTabChange("draft")}
                 className={`rounded-full px-5 py-2 text-sm ${buttonClassForSmallScreen} font-semibold transition ${activeBlogTab === "draft" ? "bg-ink text-white" : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
                   }`}
               >
@@ -431,7 +469,7 @@ export default function ProfilePage() {
               </button>
               <button
                 type="button"
-                onClick={() => setActiveBlogTab("scheduled")}
+                onClick={() => handleTabChange("scheduled")}
                 className={`rounded-full px-5 py-2 text-sm ${buttonClassForSmallScreen} font-semibold transition ${activeBlogTab === "scheduled"
                   ? "bg-ink text-white"
                   : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
@@ -441,7 +479,7 @@ export default function ProfilePage() {
               </button>
               <button
                 type="button"
-                onClick={() => setActiveBlogTab("inactive")}
+                onClick={() => handleTabChange("inactive")}
                 className={`rounded-full px-5 py-2 text-sm ${buttonClassForSmallScreen} font-semibold transition ${activeBlogTab === "inactive"
                   ? "bg-ink text-white"
                   : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
