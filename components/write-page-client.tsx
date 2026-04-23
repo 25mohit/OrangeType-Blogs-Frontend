@@ -209,10 +209,10 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
               Recommended max: {BLOG_EXCERPT_MAX_LENGTH} characters. {excerpt.length}/{BLOG_EXCERPT_MAX_LENGTH}
             </p>
           </label>
-          <label className="block">
+          <div className="block">
             <span className="mb-2 block text-sm font-medium text-slate-700">Content</span>
             <HtmlEditor value={content} onChange={setContent} />
-          </label>
+          </div>
           <div className="grid gap-5 md:grid-cols-2">
             <label className="block">
               <span className="mb-2 block text-sm font-medium text-slate-700">Category</span>
