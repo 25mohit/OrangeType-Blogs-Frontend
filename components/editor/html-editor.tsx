@@ -11,7 +11,6 @@ type HtmlEditorProps = {
 
 const modules = {
   toolbar: [
-    [{ header: [1, 2, 3, false] }],
     [{ size: ["small", false, "large", "huge"] }],
     ["bold", "italic", "underline", "strike"],
     [{ color: [] }, { background: [] }],
@@ -24,7 +23,6 @@ const modules = {
 };
 
 const toolbarTooltips: Array<{ selector: string; label: string }> = [
-  { selector: ".ql-header .ql-picker-label", label: "Choose a heading style" },
   { selector: ".ql-size .ql-picker-label", label: "Change font size" },
   { selector: "button.ql-bold", label: "Bold text" },
   { selector: "button.ql-italic", label: "Italic text" },
@@ -114,26 +112,6 @@ export function HtmlEditor({ value, onChange }: HtmlEditorProps) {
             tooltipRef.current.dataset.visible = "false";
           }
         };
-
-        const pickerTargets = toolbar.querySelectorAll(".ql-picker, .ql-picker-label, .ql-picker-options");
-
-        pickerTargets.forEach((target) => {
-          target.addEventListener("mousedown", (event) => {
-            event.stopPropagation();
-          });
-
-          target.addEventListener(
-            "touchstart",
-            (event) => {
-              event.stopPropagation();
-            },
-            { passive: true }
-          );
-
-          target.addEventListener("click", (event) => {
-            event.stopPropagation();
-          });
-        });
 
         toolbarTooltips.forEach(({ selector, label }) => {
           const target = toolbar.querySelector(selector);
