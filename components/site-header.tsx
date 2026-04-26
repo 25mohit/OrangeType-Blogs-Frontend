@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, ChevronDown, Menu, Search, User, X } from "lucide-react";
+import { Bell, ChevronDown, Menu, PlusCircle, Search, User, X } from "lucide-react";
 import { Logo } from "./branding/logo";
 import { BlogSearch } from "./blog-search";
 import { ThemeToggle } from "./theme-toggle";
@@ -12,14 +12,11 @@ import { getNotifications, markNotificationRead } from "@/lib/api";
 import { NotificationItem } from "@/lib/types";
 
 const guestLinks = [
-  { href: "/write", label: "Write" },
-  { href: "/register", label: "Register" },
-  { href: "/login", label: "Login" }
+  { href: "/login", label: "Login" },
+  { href: "/register", label: "Sign Up" }
 ];
 
-const userLinks = [
-  { href: "/write", label: "Write" }
-];
+const userLinks: { href: string; label: string }[] = [];
 
 const menuLinks = [
   { href: "/profile", label: "Profile" },
@@ -109,7 +106,9 @@ export function SiteHeader() {
   }, [isSidebarOpen, isSearchModalOpen]);
 
   const links = isLoggedIn ? userLinks : guestLinks;
-  const sidebarLinks = isLoggedIn ? [...userLinks, ...menuLinks] : guestLinks;
+  const sidebarLinks = isLoggedIn 
+    ? [{ href: "/write", label: "Write a Story" }, ...userLinks, ...menuLinks] 
+    : guestLinks;
   const sidebarCloseEase = [0.4, 0, 1, 1] as const;
   const sidebarOpenEase = [0.22, 1, 0.36, 1] as const;
   const sidebarVariants = {
@@ -180,20 +179,20 @@ export function SiteHeader() {
             </span>
           </Link>
 
-          <nav className="hidden flex-1 items-center justify-center gap-8 text-sm font-medium text-slate-600 dark:text-slate-400 lg:flex">
-            {links.map((link) => (
-              <Link key={link.href} href={link.href} className="relative group py-2">
-                {link.label}
-                <span className="absolute bottom-0 left-0 h-0.5 w-0 bg-orange-600 transition-all group-hover:w-full" />
-              </Link>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <ThemeToggle />
             <div className="hidden lg:block">
               <BlogSearch className="w-64" />
             </div>
+            
+            <Link
+              href="/write"
+              className="hidden lg:flex items-center gap-2 rounded-full border border-slate-200 bg-white/50 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-orange-50 hover:text-orange-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+            >
+              <PlusCircle className="h-4 w-4" />
+              <span>Write</span>
+            </Link>
+
             {isLoggedIn && (
               <div className="relative" ref={notificationRef}>
                 <button
@@ -278,6 +277,23 @@ export function SiteHeader() {
             >
               <Search className="h-5 w-5" />
             </button>
+
+            {!isLoggedIn && (
+              <div className="hidden items-center gap-3 md:flex">
+                <Link
+                  href="/login"
+                  className="rounded-xl px-4 py-2 text-sm font-semibold text-slate-600 transition hover:text-brand"
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/register"
+                  className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-slate-900/10 transition hover:bg-slate-800 hover:shadow-slate-900/20 dark:bg-orange-600 dark:shadow-orange-600/20 dark:hover:bg-orange-500"
+                >
+                  Sign Up
+                </Link>
+              </div>
+            )}
             <button
               type="button"
               onClick={() => setIsSidebarOpen(true)}
