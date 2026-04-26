@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Github, Globe, Instagram, Linkedin, Twitter } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -435,6 +436,36 @@ export default function ProfilePage() {
           <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
             {data.user.bio || "Update your bio from account settings."}
           </p>
+
+          {data.user.socialLinks && (
+            <div className="mt-6 flex flex-wrap gap-3">
+              {data.user.socialLinks.linkedin && (
+                <Link href={data.user.socialLinks.linkedin} target="_blank" className="text-slate-400 hover:text-brand transition-colors">
+                  <Linkedin className="h-5 w-5" />
+                </Link>
+              )}
+              {data.user.socialLinks.twitter && (
+                <Link href={data.user.socialLinks.twitter} target="_blank" className="text-slate-400 hover:text-brand transition-colors">
+                  <Twitter className="h-5 w-5" />
+                </Link>
+              )}
+              {data.user.socialLinks.instagram && (
+                <Link href={data.user.socialLinks.instagram} target="_blank" className="text-slate-400 hover:text-brand transition-colors">
+                  <Instagram className="h-5 w-5" />
+                </Link>
+              )}
+              {data.user.socialLinks.github && (
+                <Link href={data.user.socialLinks.github} target="_blank" className="text-slate-400 hover:text-brand transition-colors">
+                  <Github className="h-5 w-5" />
+                </Link>
+              )}
+              {data.user.socialLinks.website && (
+                <Link href={data.user.socialLinks.website} target="_blank" className="text-slate-400 hover:text-brand transition-colors">
+                  <Globe className="h-5 w-5" />
+                </Link>
+              )}
+            </div>
+          )}
 
           <div className="mt-8 grid grid-cols-2 gap-3">
             {[

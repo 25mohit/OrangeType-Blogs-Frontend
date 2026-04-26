@@ -418,7 +418,19 @@ export async function updateBlogStatus(token: string, slug: string, status: "ina
 
 export async function updateAccountSettings(
   token: string,
-  payload: { name: string; bio: string; avatar?: string; interests: string[] }
+  payload: {
+    name: string;
+    bio: string;
+    avatar?: string;
+    interests: string[];
+    socialLinks?: {
+      twitter?: string;
+      linkedin?: string;
+      instagram?: string;
+      github?: string;
+      website?: string;
+    };
+  }
 ) {
   const response = await fetch(`${API_BASE}/users/settings`, {
     method: "PUT",

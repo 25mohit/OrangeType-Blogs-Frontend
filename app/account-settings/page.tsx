@@ -23,7 +23,14 @@ export default function AccountSettingsPage() {
     email: "",
     bio: "",
     avatar: "",
-    interests: ""
+    interests: "",
+    socialLinks: {
+      twitter: "",
+      linkedin: "",
+      instagram: "",
+      github: "",
+      website: ""
+    }
   });
   const [passwordData, setPasswordData] = useState({
     oldPassword: "",
@@ -59,7 +66,14 @@ export default function AccountSettingsPage() {
           email: profile.user.email || "",
           bio: profile.user.bio || "",
           avatar: profile.user.avatar || "",
-          interests: (profile.user.interests || []).join(", ")
+          interests: (profile.user.interests || []).join(", "),
+          socialLinks: {
+            twitter: profile.user.socialLinks?.twitter || "",
+            linkedin: profile.user.socialLinks?.linkedin || "",
+            instagram: profile.user.socialLinks?.instagram || "",
+            github: profile.user.socialLinks?.github || "",
+            website: profile.user.socialLinks?.website || ""
+          }
         });
         setAuthProvider(profile.user.authProvider || "local");
       } catch {
@@ -91,7 +105,8 @@ export default function AccountSettingsPage() {
         interests: formData.interests
           .split(",")
           .map((item) => item.trim())
-          .filter(Boolean)
+          .filter(Boolean),
+        socialLinks: formData.socialLinks
       });
 
       setMessage(result?.name ? "Account settings updated successfully." : result.message || "Update completed.");
@@ -226,6 +241,57 @@ export default function AccountSettingsPage() {
                 className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
               />
             </label>
+
+            <div className="mt-4 pt-6 border-t border-slate-100">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400 mb-6">Social Profiles</p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-slate-500">Twitter URL</span>
+                  <input
+                    value={formData.socialLinks.twitter}
+                    onChange={(e) => setFormData(c => ({ ...c, socialLinks: { ...c.socialLinks, twitter: e.target.value } }))}
+                    placeholder="https://twitter.com/username"
+                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand"
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-slate-500">LinkedIn URL</span>
+                  <input
+                    value={formData.socialLinks.linkedin}
+                    onChange={(e) => setFormData(c => ({ ...c, socialLinks: { ...c.socialLinks, linkedin: e.target.value } }))}
+                    placeholder="https://linkedin.com/in/username"
+                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand"
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-slate-500">Instagram URL</span>
+                  <input
+                    value={formData.socialLinks.instagram}
+                    onChange={(e) => setFormData(c => ({ ...c, socialLinks: { ...c.socialLinks, instagram: e.target.value } }))}
+                    placeholder="https://instagram.com/username"
+                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand"
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-slate-500">GitHub URL</span>
+                  <input
+                    value={formData.socialLinks.github}
+                    onChange={(e) => setFormData(c => ({ ...c, socialLinks: { ...c.socialLinks, github: e.target.value } }))}
+                    placeholder="https://github.com/username"
+                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand"
+                  />
+                </label>
+                <label className="block sm:col-span-2">
+                  <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-slate-500">Personal Website</span>
+                  <input
+                    value={formData.socialLinks.website}
+                    onChange={(e) => setFormData(c => ({ ...c, socialLinks: { ...c.socialLinks, website: e.target.value } }))}
+                    placeholder="https://yourwebsite.com"
+                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand"
+                  />
+                </label>
+              </div>
+            </div>
           </div>
           <div className="mt-8 flex flex-wrap gap-4">
             <button

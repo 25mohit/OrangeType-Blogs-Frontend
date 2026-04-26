@@ -4,6 +4,19 @@ export type Author = {
   username: string;
   avatar: string;
   bio: string;
+  socialLinks?: SocialLinks;
+};
+
+export type SocialLinks = {
+  twitter: string;
+  linkedin: string;
+  instagram: string;
+  github: string;
+  gitlab: string;
+  medium: string;
+  behance: string;
+  dribbble: string;
+  website: string;
 };
 
 export type BlogPost = {
@@ -71,6 +84,7 @@ export type UserProfile = {
   bio: string;
   avatar?: string;
   interests?: string[];
+  socialLinks?: SocialLinks;
 };
 
 export type PublicUser = {
@@ -79,6 +93,7 @@ export type PublicUser = {
   name: string;
   bio?: string;
   avatar?: string;
+  socialLinks?: SocialLinks;
 };
 
 export type NotificationItem = {
