@@ -25,7 +25,7 @@ export default async function HomePage() {
   const latest = [...posts].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)).slice(0, 9);
 
   return (
-    <div className="bg-slate-50/50 dark:bg-slate-950">
+    <div className="bg-slate-50/50">
       <Hero />
       
       <TrendingPosts posts={trending} />
@@ -49,7 +49,7 @@ export default async function HomePage() {
       )}
 
       {/* Main Feed */}
-      <section className="page-shell py-12 sm:py-24 border-t border-slate-100 dark:border-slate-800">
+      <section className="page-shell py-12 sm:py-24 border-t border-slate-100">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-16">
           <SectionHeading
             eyebrow="Latest from the community"

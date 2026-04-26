@@ -9,7 +9,6 @@ import { Analytics } from "@vercel/analytics/next";
 import { isProductionSeo } from "@/lib/seo-environment";
 import { getSiteUrl } from "@/lib/site-url";
 import SessionProvider from "@/providers/SessionProvider";
-import { ThemeProvider } from "@/providers/ThemeProvider";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -37,19 +36,17 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
-      <body className={`${inter.className} min-h-screen selection:bg-orange-100 selection:text-orange-900 dark:selection:bg-orange-900 dark:selection:text-orange-100`} suppressHydrationWarning>
-        <ThemeProvider>
-          <SessionProvider>
-            <Analytics />
-            <Suspense fallback={null}>
-              <TopLoader />
-            </Suspense>
-            <SiteHeader />
-            <main className="min-h-[calc(100vh-80px-400px)]">{children}</main>
-            <SiteFooter />
-          </SessionProvider>
-        </ThemeProvider>
+    <html lang="en" className="scroll-smooth">
+      <body className={`${inter.className} min-h-screen selection:bg-orange-100 selection:text-orange-900`}>
+        <SessionProvider>
+          <Analytics />
+          <Suspense fallback={null}>
+            <TopLoader />
+          </Suspense>
+          <SiteHeader />
+          <main className="min-h-[calc(100vh-80px-400px)]">{children}</main>
+          <SiteFooter />
+        </SessionProvider>
       </body>
     </html>
   );

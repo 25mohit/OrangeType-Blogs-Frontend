@@ -62,7 +62,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       ) : (
         <div className="mt-8 sm:mt-12 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
           {results.map((post) => (
-            <article key={post._id} className="group premium-card flex flex-col overflow-hidden">
+            <article key={post._id} className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:shadow-xl">
               <div className="relative aspect-[16/10] overflow-hidden">
                 <img 
                   src={getPostCoverImage(post)} 
@@ -80,11 +80,11 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                   <span>{post.readTime}</span>
                 </div>
                 <Link href={`/blog/${post.slug}`} className="mt-4 block">
-                  <h3 className="font-display text-2xl font-bold leading-tight text-slate-900 transition-colors group-hover:text-orange-600 dark:text-white">
+                  <h3 className="font-display text-2xl font-bold leading-tight text-slate-900 transition-colors group-hover:text-orange-600">
                     <HighlightText text={post.title} query={query} />
                   </h3>
                 </Link>
-                <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-slate-600">
                   <HighlightText text={post.excerpt} query={query} />
                 </p>
               </div>

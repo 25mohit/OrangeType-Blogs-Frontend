@@ -13,11 +13,11 @@ export function SectionHeading({ eyebrow, title, description, className = "" }: 
           {eyebrow}
         </span>
       )}
-      <h2 className="font-display text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-4xl">
+      <h2 className="font-display text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
         {title}
       </h2>
       {description && (
-        <p className="max-w-2xl text-lg text-slate-500 dark:text-slate-400">
+        <p className="max-w-2xl text-lg text-slate-500">
           {description}
         </p>
       )}

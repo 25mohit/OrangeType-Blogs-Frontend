@@ -7,7 +7,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Bell, ChevronDown, Menu, PlusCircle, Search, User, X } from "lucide-react";
 import { Logo } from "./branding/logo";
 import { BlogSearch } from "./blog-search";
-import { ThemeToggle } from "./theme-toggle";
 import { getNotifications, markNotificationRead } from "@/lib/api";
 import moment from "moment";
 import { NotificationItem } from "@/lib/types";
@@ -211,7 +210,7 @@ export function SiteHeader() {
           className={`
             pointer-events-auto flex h-20 w-full items-center justify-between gap-8 glass-panel
             ${isScrolled
-              ? "!shadow-lg border !border-slate-100 dark:border-slate-800/50 dark:shadow-black/20"
+              ? "!shadow-lg border !border-slate-100"
               : "border-none shadow-none !border-0 !shadow-none"
             }
           `}
@@ -232,20 +231,20 @@ export function SiteHeader() {
               <div className="hidden items-center gap-2 md:flex">
                 <Link
                   href="/write"
-                  className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:text-brand dark:text-slate-400 dark:hover:text-brand"
+                  className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:text-brand"
                 >
                   <PlusCircle className="h-4 w-4" />
                   <span>Write</span>
                 </Link>
                 <Link
                   href="/login"
-                  className="px-4 py-2 text-sm font-semibold text-slate-600 transition hover:text-brand dark:text-slate-400 dark:hover:text-brand"
+                  className="px-4 py-2 text-sm font-semibold text-slate-600 transition hover:text-brand"
                 >
                   Login
                 </Link>
                 <Link
                   href="/register"
-                  className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-slate-900/10 transition hover:bg-slate-800 hover:shadow-slate-900/20 dark:bg-orange-600 dark:shadow-orange-600/20 dark:hover:bg-orange-500"
+                  className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-slate-900/10 transition hover:bg-slate-800 hover:shadow-slate-900/20"
                 >
                   Sign Up
                 </Link>
@@ -256,7 +255,7 @@ export function SiteHeader() {
               <div className="flex items-center gap-3">
                 <Link
                   href="/write"
-                  className="hidden lg:flex items-center gap-2 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-brand dark:text-slate-400 dark:hover:text-brand"
+                  className="hidden lg:flex items-center gap-2 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-brand"
                 >
                   <PlusCircle className="h-4 w-4" />
                   <span>Write</span>
@@ -266,11 +265,11 @@ export function SiteHeader() {
                   <button
                     type="button"
                     onClick={() => setIsNotificationsOpen((current) => !current)}
-                    className="relative px-3 py-2 text-slate-600 transition hover:text-brand dark:text-slate-400 dark:hover:text-brand"
+                    className="relative px-3 py-2 text-slate-600 transition hover:text-brand"
                   >
                     <Bell className="h-5 w-5" />
                     {unreadCount > 0 && (
-                      <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-orange-600 ring-2 ring-white dark:ring-slate-900" />
+                      <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-orange-600 ring-2 ring-white" />
                     )}
                   </button>
                   <AnimatePresence>
@@ -280,7 +279,7 @@ export function SiteHeader() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 10, scale: 0.95 }}
                         transition={{ duration: 0.15, ease: "easeOut" }}
-                        className="absolute right-0 top-12 w-[min(24rem,88vw)] origin-top-right rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-2xl backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/95"
+                        className="absolute right-0 top-12 w-[min(24rem,88vw)] origin-top-right rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-2xl backdrop-blur-xl"
                       >
                         <p className="px-3 pb-2 pt-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
                           Notifications
@@ -320,7 +319,7 @@ export function SiteHeader() {
                   <button
                     type="button"
                     onClick={() => setIsMenuOpen((current) => !current)}
-                    className="flex items-center gap-2 px-3 py-2 text-slate-600 transition hover:text-brand dark:text-slate-400 dark:hover:text-brand"
+                    className="flex items-center gap-2 px-3 py-2 text-slate-600 transition hover:text-brand"
                   >
                     <span className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-600 text-white shadow-lg shadow-orange-500/20">
                       <User className="h-[18px] w-[18px]" />
@@ -333,7 +332,7 @@ export function SiteHeader() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 10, scale: 0.95 }}
                         transition={{ duration: 0.15, ease: "easeOut" }}
-                        className="absolute right-0 top-12 min-w-52 origin-top-right rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-2xl backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/95"
+                        className="absolute right-0 top-12 min-w-52 origin-top-right rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-2xl backdrop-blur-xl"
                       >
                         {menuLinks.map((link) => (
                           <Link

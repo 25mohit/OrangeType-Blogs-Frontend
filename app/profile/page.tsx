@@ -51,7 +51,7 @@ function BlogGroup({
           transition={{ duration: 0.2 }}
         >
           {posts.length === 0 ? (
-            <p className="rounded-2xl bg-slate-50 px-4 py-4 text-sm text-slate-600 dark:bg-slate-900/50">{emptyText}</p>
+            <p className="rounded-2xl bg-slate-50 px-4 py-4 text-sm text-slate-600">{emptyText}</p>
           ) : (
             <div className="space-y-4">
           {posts.map((post) => (
@@ -431,9 +431,9 @@ export default function ProfilePage() {
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-brand/15 font-display text-2xl font-semibold text-brand">
             {data.user.name.slice(0, 2).toUpperCase()}
           </div>
-          <h1 className="mt-5 font-display text-4xl font-semibold text-ink dark:text-white">{data.user.name}</h1>
+          <h1 className="mt-5 font-display text-4xl font-semibold text-ink">{data.user.name}</h1>
           <p className="mt-2 text-sm font-medium text-slate-500">Public ID: {data.user.publicId}</p>
-          <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+          <p className="mt-4 text-sm leading-relaxed text-slate-600">
             {data.user.bio || "Update your bio from account settings."}
           </p>
 
@@ -497,9 +497,9 @@ export default function ProfilePage() {
               { label: "Followers", value: data.stats.followers.toLocaleString() },
               { label: "Following", value: data.stats.following.toLocaleString() },
             ].map((stat) => (
-              <div key={stat.label} className="rounded-2xl border border-slate-100 bg-slate-50/50 p-3 dark:border-slate-800/50 dark:bg-slate-900/30">
+              <div key={stat.label} className="rounded-2xl border border-slate-100 bg-slate-50/50 p-3">
                 <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">{stat.label}</p>
-                <p className="mt-1 font-display text-base font-bold text-slate-900 dark:text-white leading-none">
+                <p className="mt-1 font-display text-base font-bold text-slate-900 leading-none">
                   {stat.value}
                 </p>
               </div>
@@ -509,13 +509,13 @@ export default function ProfilePage() {
           <div className="mt-8 flex flex-col gap-3">
             <Link
               href={`/u/${data.user.publicId}`}
-              className="flex items-center justify-center rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90 dark:bg-orange-600 dark:hover:bg-orange-500"
+              className="flex items-center justify-center rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90"
             >
               View as Public
             </Link>
             <Link
               href="/account-settings"
-              className="flex items-center justify-center rounded-full border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand dark:border-slate-800 dark:text-slate-400"
+              className="flex items-center justify-center rounded-full border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand"
             >
               Account Settings
             </Link>
@@ -548,12 +548,12 @@ export default function ProfilePage() {
                     {isActive && (
                       <motion.div
                         layoutId="activeTab"
-                        className="absolute inset-0 rounded-full bg-ink dark:bg-orange-600"
+                        className="absolute inset-0 rounded-full bg-ink"
                         transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                       />
                     )}
                     {!isActive && (
-                      <div className="absolute inset-0 rounded-full border border-slate-200 dark:border-slate-800" />
+                      <div className="absolute inset-0 rounded-full border border-slate-200" />
                     )}
                   </button>
                 );

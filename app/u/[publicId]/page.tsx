@@ -48,8 +48,8 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
         <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-orange-600">Public Profile</p>
         <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h1 className="font-display text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-5xl">{profile.user.name}</h1>
-            <p className={`mt-4 max-w-2xl text-lg leading-relaxed text-slate-600 dark:text-slate-400 ${profile.user.bio ? '' : 'italic'}`}>
+            <h1 className="font-display text-4xl font-extrabold tracking-tight text-slate-950 sm:text-5xl">{profile.user.name}</h1>
+            <p className={`mt-4 max-w-2xl text-lg leading-relaxed text-slate-600 ${profile.user.bio ? '' : 'italic'}`}>
               {profile.user.bio || "This writer hasn't added a public bio yet."}
             </p>
             {profile.user.socialLinks && (
@@ -103,8 +103,8 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
             )}
           </div>
           <div className="grid min-w-[220px] gap-2 text-sm font-medium text-slate-500 sm:text-right">
-            <p>Published blogs: <span className="text-slate-900 dark:text-white">{profile.stats.published}</span></p>
-            <p>Total views: <span className="text-slate-900 dark:text-white">{profile.stats.totalViews.toLocaleString()}</span></p>
+            <p>Published blogs: <span className="text-slate-900">{profile.stats.published}</span></p>
+            <p>Total views: <span className="text-slate-900">{profile.stats.totalViews.toLocaleString()}</span></p>
           </div>
           <div className="sm:ml-4">
             <PublicFollowButton publicId={profile.user.publicId} initialFollowers={profile.stats.followers} />

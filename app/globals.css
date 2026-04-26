@@ -28,28 +28,6 @@
   --radius: 0.75rem;
 }
 
-.dark {
-  --background: 224 71.4% 4.1%;
-  --foreground: 210 20% 98%;
-  --card: 224 71.4% 4.1%;
-  --card-foreground: 210 20% 98%;
-  --popover: 224 71.4% 4.1%;
-  --popover-foreground: 210 20% 98%;
-  --primary: 20.5 90.2% 48.2%;
-  --primary-foreground: 60 9.1% 97.8%;
-  --secondary: 215 27.9% 16.9%;
-  --secondary-foreground: 210 20% 98%;
-  --muted: 215 27.9% 16.9%;
-  --muted-foreground: 217.9 10.6% 64.9%;
-  --accent: 215 27.9% 16.9%;
-  --accent-foreground: 210 20% 98%;
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 210 20% 98%;
-  --border: 215 27.9% 16.9%;
-  --input: 215 27.9% 16.9%;
-  --ring: 20.5 90.2% 48.2%;
-}
-
 * {
   box-sizing: border-box;
   border-color: hsl(var(--border));
@@ -74,15 +52,20 @@ body {
 }
 
 .glass-panel {
-  @apply bg-white/70 backdrop-blur-md border border-white/20 shadow-sm dark:bg-black/40 dark:border-white/10;
+  @apply bg-white/70 backdrop-blur-md border border-white/20 shadow-sm;
 }
 
 .premium-card {
-  @apply rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:shadow-xl hover:-translate-y-1 dark:border-slate-800 dark:bg-slate-900/50;
+  @apply rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 
+         hover:shadow-xl hover:-translate-y-1;
 }
 
 .static-card {
-  @apply rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900/50;
+  @apply rounded-2xl border border-slate-200 bg-white shadow-sm;
+}
+
+.section-card {
+  @apply rounded-2xl border border-slate-200 bg-white shadow-sm;
 }
 
 .gradient-text {
@@ -95,11 +78,11 @@ body {
 
 /* Custom Editor Styles */
 .editor-shell .ql-toolbar.ql-snow {
-  @apply border-b border-slate-200 bg-slate-50/50 backdrop-blur px-6 py-4 rounded-t-2xl dark:border-slate-800 dark:bg-slate-900/50;
+  @apply border-b border-slate-200 bg-slate-50/50 backdrop-blur px-6 py-4 rounded-t-2xl;
 }
 
 .editor-shell .ql-container.ql-snow {
-  @apply border-none bg-white min-h-[400px] rounded-b-2xl dark:bg-slate-900;
+  @apply border-none bg-white min-h-[400px] rounded-b-2xl;
 }
 
 .editor-shell .ql-editor {
@@ -108,15 +91,15 @@ body {
 
 /* Rich Content Styling */
 .blog-rich-content {
-  @apply prose prose-slate max-w-none dark:prose-invert;
+  @apply prose prose-slate max-w-none;
 }
 
 .blog-rich-content h1, .blog-rich-content h2, .blog-rich-content h3 {
-  @apply font-bold tracking-tight text-slate-900 dark:text-white;
+  @apply font-bold tracking-tight text-slate-900;
 }
 
 .blog-rich-content p {
-  @apply text-lg leading-relaxed text-slate-700 dark:text-slate-300;
+  @apply text-lg leading-relaxed text-slate-700;
 }
 
 .blog-rich-content a {
@@ -124,7 +107,7 @@ body {
 }
 
 .blog-rich-content blockquote {
-  @apply border-l-4 border-orange-500 bg-orange-50/50 py-2 px-6 italic rounded-r-lg dark:bg-orange-900/10;
+  @apply border-l-4 border-orange-500 bg-orange-50/50 py-2 px-6 italic rounded-r-lg;
 }
 
 .blog-rich-content pre {
@@ -137,10 +120,11 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  @apply bg-slate-50 dark:bg-slate-900;
+  @apply bg-slate-50;
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-slate-300 rounded-full border-2 border-transparent bg-clip-padding hover:bg-slate-400 dark:bg-slate-700 dark:hover:bg-slate-600;
+  @apply bg-slate-300 rounded-full border-2 border-transparent bg-clip-padding 
+         hover:bg-slate-400;
 }
 

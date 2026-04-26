@@ -13,7 +13,7 @@ export function PostCard({ post }: PostCardProps) {
   const createdDate = formatPublishedDate(post.createdAt);
 
   return (
-    <article className="group premium-card h-full flex flex-col overflow-hidden">
+    <article className="group h-full flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
       {/* Image Container */}
       <div className="relative aspect-[16/10] overflow-hidden">
         <Image
@@ -40,12 +40,12 @@ export function PostCard({ post }: PostCardProps) {
         </div>
 
         <Link href={`/blog/${post.slug}`} className="mt-4 block">
-          <h3 className="font-display text-2xl font-bold leading-tight text-slate-900 transition-colors group-hover:text-orange-600 dark:text-white">
+          <h3 className="font-display text-2xl font-bold leading-tight text-slate-900 transition-colors group-hover:text-orange-600">
             {post.title}
           </h3>
         </Link>
 
-        <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-slate-600">
           {post.excerpt}
         </p>
 
@@ -57,7 +57,7 @@ export function PostCard({ post }: PostCardProps) {
             <div className="h-7 w-7 rounded-full bg-orange-100 flex items-center justify-center text-[10px] font-bold text-orange-600 border border-orange-200">
               {post.author.name.charAt(0)}
             </div>
-            <span className="text-sm font-semibold text-slate-700 transition-colors group-hover/author:text-orange-600 dark:text-slate-300">
+            <span className="text-sm font-semibold text-slate-700 transition-colors group-hover/author:text-orange-600">
               {post.author.name}
             </span>
           </Link>
