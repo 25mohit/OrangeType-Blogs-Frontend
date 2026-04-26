@@ -426,31 +426,46 @@ export default function ProfilePage() {
   return (
     <section className="page-shell py-14 max-sm:py-7">
       <div className="grid gap-8 lg:grid-cols-[320px_1fr] lg:items-start">
-        <aside className="section-card p-8 max-sm:p-4 lg:sticky lg:top-24 lg:self-start">
+        <aside className="static-card p-8 lg:sticky lg:top-24 lg:self-start">
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-brand/15 font-display text-2xl font-semibold text-brand">
             {data.user.name.slice(0, 2).toUpperCase()}
           </div>
-          <h1 className="mt-5 font-display text-4xl font-semibold text-ink">{data.user.name}</h1>
+          <h1 className="mt-5 font-display text-4xl font-semibold text-ink dark:text-white">{data.user.name}</h1>
           <p className="mt-2 text-sm font-medium text-slate-500">Public ID: {data.user.publicId}</p>
-          <p className="mt-3 text-sm leading-7 text-slate-600">{data.user.bio || "Update your bio from account settings."}</p>
-          <div className="mt-6 grid grid-cols-2 gap-y-3 gap-x-4 text-sm text-slate-600 sm:grid-cols-1">
-            <p>Draft blogs: {data.stats.drafts}</p>
-            <p>Scheduled blogs: {data.stats.scheduled}</p>
-            <p>Published blogs: {data.stats.published}</p>
-            <p>Inactive blogs: {data.stats.inactive}</p>
-            <p>Total views: {data.stats.totalViews.toLocaleString()}</p>
-            <p>Followers: {data.stats.followers.toLocaleString()}</p>
-            <p>Following: {data.stats.following.toLocaleString()}</p>
+          <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+            {data.user.bio || "Update your bio from account settings."}
+          </p>
+
+          <div className="mt-8 grid grid-cols-2 gap-3">
+            {[
+              { label: "Drafts", value: data.stats.drafts },
+              { label: "Scheduled", value: data.stats.scheduled },
+              { label: "Published", value: data.stats.published },
+              { label: "Inactive", value: data.stats.inactive },
+              { label: "Views", value: data.stats.totalViews.toLocaleString() },
+              { label: "Followers", value: data.stats.followers.toLocaleString() },
+              { label: "Following", value: data.stats.following.toLocaleString() },
+            ].map((stat) => (
+              <div key={stat.label} className="rounded-2xl border border-slate-100 bg-slate-50/50 p-3 dark:border-slate-800/50 dark:bg-slate-900/30">
+                <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">{stat.label}</p>
+                <p className="mt-1 font-display text-base font-bold text-slate-900 dark:text-white leading-none">
+                  {stat.value}
+                </p>
+              </div>
+            ))}
           </div>
-          <div className="mt-6 flex flex-wrap gap-3">
+
+          <div className="mt-8 flex flex-col gap-3">
             <Link
               href={`/u/${data.user.publicId}`}
-              className={`rounded-full bg-ink px-5 py-3 text-sm ${buttonClassForSmallScreen} font-semibold text-white transition hover:opacity-90`}>
+              className="flex items-center justify-center rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90 dark:bg-orange-600 dark:hover:bg-orange-500"
+            >
               View as Public
             </Link>
             <Link
               href="/account-settings"
-              className={`rounded-full border border-slate-300 px-5 py-3 text-sm ${buttonClassForSmallScreen} font-semibold text-slate-700 transition hover:border-brand hover:text-orange`}>
+              className="flex items-center justify-center rounded-full border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand dark:border-slate-800 dark:text-slate-400"
+            >
               Account Settings
             </Link>
           </div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { siteConfig } from "@/lib/site-config";
 import { Instagram, Linkedin, Twitter } from "lucide-react";
 import { Logo } from "./branding/logo";
 import { ThemeToggle } from "./theme-toggle";
@@ -16,16 +17,31 @@ export function SiteFooter() {
               </span>
             </Link>
             <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-              The premier publishing platform for typing enthusiasts and technical storytellers.
+              {siteConfig.description}
             </p>
             <div className="flex gap-4">
-              <a href="#" className="h-8 w-8 rounded-full bg-slate-100 dark:bg-slate-900 flex items-center justify-center hover:bg-orange-600 hover:text-white transition-colors text-slate-400">
+              <a 
+                href={siteConfig.links.linkedin} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="h-8 w-8 rounded-full bg-slate-100 dark:bg-slate-900 flex items-center justify-center hover:bg-orange-600 hover:text-white transition-colors text-slate-400"
+              >
                 <Linkedin className="h-4 w-4" />
               </a>
-              <a href="#" className="h-8 w-8 rounded-full bg-slate-100 dark:bg-slate-900 flex items-center justify-center hover:bg-orange-600 hover:text-white transition-colors text-slate-400">
+              <a 
+                href={siteConfig.links.twitter} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="h-8 w-8 rounded-full bg-slate-100 dark:bg-slate-900 flex items-center justify-center hover:bg-orange-600 hover:text-white transition-colors text-slate-400"
+              >
                 <Twitter className="h-4 w-4" />
               </a>
-              <a href="#" className="h-8 w-8 rounded-full bg-slate-100 dark:bg-slate-900 flex items-center justify-center hover:bg-orange-600 hover:text-white transition-colors text-slate-400">
+              <a 
+                href={siteConfig.links.instagram} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="h-8 w-8 rounded-full bg-slate-100 dark:bg-slate-900 flex items-center justify-center hover:bg-orange-600 hover:text-white transition-colors text-slate-400"
+              >
                 <Instagram className="h-4 w-4" />
               </a>
             </div>
@@ -51,10 +67,10 @@ export function SiteFooter() {
 
           <div>
             <h4 className="text-sm font-bold uppercase tracking-widest text-slate-900 dark:text-white mb-6">Built by</h4>
-            <Link href="https://whiteunicorn.in" target="_blank" className="group">
+            <Link href={siteConfig.author.website} target="_blank" className="group">
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800 transition-colors group-hover:border-orange-500/20">
                 <p className="text-xs font-medium text-slate-400 group-hover:text-orange-600 transition-colors">Developed with precision by</p>
-                <p className="mt-1 font-bold text-slate-900 dark:text-white">WhiteUnicorn</p>
+                <p className="mt-1 font-bold text-slate-900 dark:text-white">{siteConfig.author.name}</p>
               </div>
             </Link>
           </div>
