@@ -9,7 +9,7 @@ const WRITERS = [
 
 export function TopWriters() {
   return (
-    <section className="page-shell py-24">
+    <section className="page-shell py-12 sm:py-24">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
         <div>
           <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-orange-600">Community</span>

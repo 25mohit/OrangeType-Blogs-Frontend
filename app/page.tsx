@@ -34,7 +34,7 @@ export default async function HomePage() {
 
       {/* Featured Section */}
       {featured.length > 0 && (
-        <section className="page-shell py-24">
+        <section className="page-shell py-12 sm:py-24">
           <SectionHeading
             eyebrow="Featured Stories"
             title="Handpicked for you"
@@ -49,7 +49,7 @@ export default async function HomePage() {
       )}
 
       {/* Main Feed */}
-      <section className="page-shell py-24 border-t border-slate-100 dark:border-slate-800">
+      <section className="page-shell py-12 sm:py-24 border-t border-slate-100 dark:border-slate-800">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
           <SectionHeading
             eyebrow="Latest from the community"

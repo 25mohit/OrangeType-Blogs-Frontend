@@ -1,6 +1,6 @@
 export function Newsletter() {
   return (
-    <section className="page-shell my-20">
+    <section className="page-shell my-12 sm:my-24">
       <div className="relative overflow-hidden rounded-[3rem] orange-gradient p-12 text-white sm:p-20">
         <div className="absolute top-0 right-0 -mr-20 -mt-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
         <div className="absolute bottom-0 left-0 -ml-20 -mb-20 h-64 w-64 rounded-full bg-black/10 blur-3xl" />

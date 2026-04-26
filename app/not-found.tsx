@@ -3,7 +3,7 @@ import { SearchX } from "lucide-react";
 
 export default function NotFoundPage() {
   return (
-    <section className="page-shell py-16 sm:py-24">
+    <section className="page-shell py-12 sm:py-24">
       <div className="section-card mx-auto max-w-3xl overflow-hidden p-8 text-center sm:p-12">
         <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-brand/10 text-brand">
           <SearchX className="h-10 w-10" />

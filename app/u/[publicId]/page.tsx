@@ -61,7 +61,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
         </div>
       </div>
 
-      <div className="py-14">
+      <div className="py-8 sm:py-14">
         <SectionHeading
           eyebrow="Published writing"
           title={`Stories from ${profile.user.name}`}
