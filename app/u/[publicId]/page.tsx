@@ -49,7 +49,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
         <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h1 className="font-display text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-5xl">{profile.user.name}</h1>
-            <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate-600 dark:text-slate-400">
+            <p className={`mt-4 max-w-2xl text-lg leading-relaxed text-slate-600 dark:text-slate-400 ${profile.user.bio ? '' : 'italic'}`}>
               {profile.user.bio || "This writer hasn't added a public bio yet."}
             </p>
             {profile.user.socialLinks && (
