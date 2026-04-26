@@ -5,7 +5,9 @@ import {
   CommentsResponse,
   NotificationItem,
   ProfileResponse,
-  PublicProfileResponse
+  PublicProfileResponse,
+  TopWriter,
+  PublicUser
 } from "@/lib/types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
@@ -57,6 +59,18 @@ async function safeGetJson<T>(
 export async function getPosts(): Promise<BlogPost[]> {
   return safeGetJson<BlogPost[]>("/blogs", [], {
     next: { revalidate: 300, tags: ["blogs"] }
+  });
+}
+
+export async function getTopWriters(): Promise<TopWriter[]> {
+  return safeGetJson<TopWriter[]>("/users/top-writers", [], {
+    next: { revalidate: 600, tags: ["top-writers"] }
+  });
+}
+
+export async function getAllAuthors(): Promise<PublicUser[]> {
+  return safeGetJson<PublicUser[]>("/users/authors", [], {
+    next: { revalidate: 600, tags: ["authors"] }
   });
 }
 
@@ -418,7 +432,19 @@ export async function updateBlogStatus(token: string, slug: string, status: "ina
 
 export async function updateAccountSettings(
   token: string,
-  payload: { name: string; bio: string; avatar?: string; interests: string[] }
+  payload: {
+    name: string;
+    bio: string;
+    avatar?: string;
+    interests: string[];
+    socialLinks?: {
+      twitter?: string;
+      linkedin?: string;
+      instagram?: string;
+      github?: string;
+      website?: string;
+    };
+  }
 ) {
   const response = await fetch(`${API_BASE}/users/settings`, {
     method: "PUT",

@@ -167,7 +167,7 @@ export function AuthForm({ mode }: AuthFormProps) {
   return (
     <form onSubmit={handleSubmit} className="section-card mx-auto max-w-xl space-y-5 p-8">
       <div>
-        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">
+        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">
           {mode === "login" ? "Welcome back" : "Join the community"}
         </p>
         <h1 className="mt-3 font-display text-4xl font-semibold text-ink">
@@ -179,7 +179,7 @@ export function AuthForm({ mode }: AuthFormProps) {
           type="button"
           disabled={isSubmitting}
           onClick={() => handleSocialLogin("google")}
-          className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange disabled:pointer-events-none disabled:opacity-60"
+          className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand disabled:pointer-events-none disabled:opacity-60"
         >
           <Chrome className="h-4 w-4" />
           {socialLoading === "google" ? "Opening..." : "Google"}
@@ -188,7 +188,7 @@ export function AuthForm({ mode }: AuthFormProps) {
           type="button"
           disabled={isSubmitting}
           onClick={() => handleSocialLogin("github")}
-          className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange disabled:pointer-events-none disabled:opacity-60"
+          className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand disabled:pointer-events-none disabled:opacity-60"
         >
           <Github className="h-4 w-4" />
           {socialLoading === "github" ? "Opening..." : "GitHub"}
@@ -197,7 +197,7 @@ export function AuthForm({ mode }: AuthFormProps) {
           type="button"
           disabled={isSubmitting}
           onClick={() => handleSocialLogin("gitlab")}
-          className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange disabled:pointer-events-none disabled:opacity-60"
+          className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand disabled:pointer-events-none disabled:opacity-60"
         >
           <Gitlab className="h-4 w-4" />
           {socialLoading === "gitlab" ? "Opening..." : "GitLab"}
@@ -215,7 +215,7 @@ export function AuthForm({ mode }: AuthFormProps) {
             required
             value={formData.name}
             onChange={(event) => setFormData((current) => ({ ...current, name: event.target.value }))}
-            className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
+            className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
           />
         </label>
       )}
@@ -226,7 +226,7 @@ export function AuthForm({ mode }: AuthFormProps) {
           required
           value={formData.email}
           onChange={(event) => setFormData((current) => ({ ...current, email: event.target.value }))}
-          className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
+          className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
         />
       </label>
       <label className="block">
@@ -236,13 +236,13 @@ export function AuthForm({ mode }: AuthFormProps) {
           required
           value={formData.password}
           onChange={(event) => setFormData((current) => ({ ...current, password: event.target.value }))}
-          className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
+          className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
         />
       </label>
       {mode === "login" && (
         <p className="text-right text-sm text-slate-600">
           Forgot your password?{" "}
-          <Link href="/forgot-password" className="font-semibold text-orange transition hover:text-ink">
+          <Link href="/forgot-password" className="font-semibold text-brand transition hover:text-ink">
             Reset it
           </Link>
         </p>
@@ -263,7 +263,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         {mode === "login" ? "Don't have an account?" : "Already have an account?"}{" "}
         <Link
           href={mode === "login" ? "/register" : "/login"}
-          className="font-semibold text-orange transition hover:text-ink"
+          className="font-semibold text-brand transition hover:text-ink"
         >
           {mode === "login" ? "Register" : "Login"}
         </Link>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -8,6 +9,8 @@ import { Analytics } from "@vercel/analytics/next";
 import { isProductionSeo } from "@/lib/seo-environment";
 import { getSiteUrl } from "@/lib/site-url";
 import SessionProvider from "@/providers/SessionProvider";
+
+const inter = Inter({ subsets: ["latin"] });
 
 export async function generateMetadata(): Promise<Metadata> {
   const base: Metadata = {
@@ -33,19 +36,19 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body>
+    <html lang="en" className="scroll-smooth">
+      <body className={`${inter.className} min-h-screen selection:bg-orange-100 selection:text-orange-900`}>
         <SessionProvider>
           <Analytics />
           <Suspense fallback={null}>
             <TopLoader />
           </Suspense>
           <SiteHeader />
-          <main>{children}</main>
-          <Analytics />
+          <main className="min-h-[calc(100vh-80px-400px)]">{children}</main>
           <SiteFooter />
         </SessionProvider>
       </body>
     </html>
   );
 }
+

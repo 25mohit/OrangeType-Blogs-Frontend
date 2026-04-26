@@ -25,7 +25,7 @@ function HighlightText({ text, query }: { text: string; query: string }) {
     <>
       {parts.map((part, index) =>
         part.toLowerCase() === normalizedQuery.toLowerCase() ? (
-          <mark key={`${part}-${index}`} className="rounded bg-orange/20 px-1 text-current">
+          <mark key={`${part}-${index}`} className="rounded bg-brand/20 px-1 text-current">
             {part}
           </mark>
         ) : (
@@ -123,7 +123,7 @@ export function BlogSearch({ className = "" }: { className?: string }) {
                     key={post._id}
                     href={`/blog/${post.slug}`}
                     onClick={() => setIsOpen(false)}
-                    className="flex gap-3 rounded-xl p-3 transition hover:bg-orange/5"
+                    className="flex gap-3 rounded-xl p-3 transition hover:bg-brand/5"
                   >
                     <img
                       src={getPostCoverImage(post)}
@@ -144,7 +144,7 @@ export function BlogSearch({ className = "" }: { className?: string }) {
               <Link
                 href={searchHref}
                 onClick={() => setIsOpen(false)}
-                className="mt-2 block rounded-xl border border-slate-200 px-3 py-2 text-center text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
+                className="mt-2 block rounded-xl border border-slate-200 px-3 py-2 text-center text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand"
               >
                 View all results
               </Link>

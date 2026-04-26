@@ -24,7 +24,7 @@ export default function PrivacyPolicyPage() {
   return (
     <section className="page-shell py-14 max-sm:py-7">
       <div className="section-card mx-auto max-w-4xl p-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">Privacy Policy</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">Privacy Policy</p>
         <h1 className="mt-3 font-display text-4xl font-semibold text-ink">How OrangeType Blogs collects and uses data</h1>
         <p className="mt-4 text-sm leading-7 text-slate-600">
           This Privacy Policy explains how OrangeType Blogs collects, uses, stores, and protects information when users

@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import colors from "tailwindcss/colors";
 
 const config: Config = {
   content: [
@@ -11,9 +12,10 @@ const config: Config = {
       colors: {
         ink: "#111827",
         mist: "#eff6ff",
-        orange: "#f97316",
+        brand: "#f97316",
+        orange: colors.orange,
         sand: "#fff7ed",
-        sky: "#0f766e"
+        sky: "#0f766e",
       },
       fontFamily: {
         display: ["Georgia", "serif"],
@@ -24,7 +26,9 @@ const config: Config = {
       }
     }
   },
-  plugins: []
+  plugins: [
+    require("@tailwindcss/typography"),
+  ]
 };
 
 export default config;

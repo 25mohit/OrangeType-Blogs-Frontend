@@ -20,7 +20,7 @@ export default async function LatestPostsPage() {
         description="Newest writing from contributors across typing, software, productivity, and computer workflows."
       />
       {latestPosts.length > 0 ? (
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-8 sm:mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {latestPosts.map((post) => (
             <PostCard key={post._id} post={post} />
           ))}

@@ -26,7 +26,7 @@ function HighlightText({ text, query }: { text: string; query: string }) {
     <>
       {parts.map((part, index) =>
         part.toLowerCase() === normalizedQuery.toLowerCase() ? (
-          <mark key={`${part}-${index}`} className="rounded bg-orange/20 px-1 text-current">
+          <mark key={`${part}-${index}`} className="rounded bg-brand/20 px-1 text-current">
             {part}
           </mark>
         ) : (
@@ -56,25 +56,35 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       />
 
       {!query ? (
-        <div className="section-card p-6 text-sm text-slate-600">Enter a search keyword in the top search bar.</div>
+        <div className="mt-12 section-card p-6 text-sm text-slate-600">Enter a search keyword in the top search bar.</div>
       ) : results.length === 0 ? (
-        <div className="section-card p-6 text-sm text-slate-600">No blogs matched your search.</div>
+        <div className="mt-12 section-card p-6 text-sm text-slate-600">No blogs matched your search.</div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-8 sm:mt-12 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
           {results.map((post) => (
-            <article key={post._id} className="section-card overflow-hidden">
-              <div className="relative h-56">
-                <img src={getPostCoverImage(post)} alt={post.title} className="h-full w-full object-cover" />
+            <article key={post._id} className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:shadow-xl">
+              <div className="relative aspect-[16/10] overflow-hidden">
+                <img 
+                  src={getPostCoverImage(post)} 
+                  alt={post.title} 
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" 
+                />
+                <div className="absolute top-4 left-4">
+                  <span className="inline-flex items-center rounded-full bg-white/90 backdrop-blur-md px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-900 shadow-sm">
+                    {post.category}
+                  </span>
+                </div>
               </div>
-              <div className="space-y-3 p-5">
-                <div className="flex items-center justify-between text-xs text-slate-500">
-                  <span>{post.category}</span>
+              <div className="flex flex-1 flex-col p-6">
+                <div className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-widest text-slate-400">
                   <span>{post.readTime}</span>
                 </div>
-                <Link href={`/blog/${post.slug}`} className="block text-xl font-semibold text-ink transition hover:text-orange">
-                  <HighlightText text={post.title} query={query} />
+                <Link href={`/blog/${post.slug}`} className="mt-4 block">
+                  <h3 className="font-display text-2xl font-bold leading-tight text-slate-900 transition-colors group-hover:text-orange-600">
+                    <HighlightText text={post.title} query={query} />
+                  </h3>
                 </Link>
-                <p className="text-sm leading-7 text-slate-600">
+                <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-slate-600">
                   <HighlightText text={post.excerpt} query={query} />
                 </p>
               </div>
