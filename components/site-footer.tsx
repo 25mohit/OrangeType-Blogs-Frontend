@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Instagram, Linkedin, Twitter } from "lucide-react";
 import { Logo } from "./branding/logo";
+import { ThemeToggle } from "./theme-toggle";
 
 export function SiteFooter() {
   return (
@@ -59,10 +60,13 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-20 pt-8 border-t border-slate-100 dark:border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-xs font-medium text-slate-400">
-            © {new Date().getFullYear()} OrangeType Blogs. All rights reserved.
-          </p>
+        <div className="mt-20 pt-8 border-t border-slate-100 dark:border-slate-800 flex flex-col md:flex-row justify-between items-center gap-6">
+          <div className="flex flex-col md:flex-row items-center gap-4 md:gap-8">
+            <p className="text-xs font-medium text-slate-400">
+              © {new Date().getFullYear()} OrangeType Blogs. All rights reserved.
+            </p>
+            <ThemeToggle />
+          </div>
           <div className="flex gap-6 text-[10px] font-bold uppercase tracking-widest text-slate-400">
             <span className="cursor-pointer hover:text-slate-600">Status</span>
             <span className="cursor-pointer hover:text-slate-600">RSS Feed</span>

@@ -106,6 +106,19 @@ export function SiteHeader() {
     };
   }, [isSidebarOpen, isSearchModalOpen]);
 
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsNotificationsOpen(false);
+        setIsMenuOpen(false);
+        setIsSearchModalOpen(false);
+        setIsSidebarOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, []);
+
   const links = isLoggedIn ? userLinks : guestLinks;
   const sidebarLinks = isLoggedIn
     ? [{ href: "/write", label: "Write a Story" }, ...userLinks, ...menuLinks]
@@ -173,7 +186,7 @@ export function SiteHeader() {
     <>
       <header className="sticky top-0 z-50 w-full glass-panel border-b">
         <div className="page-shell flex h-20 items-center justify-between gap-8">
-          <Link href="/" className="flex items-center gap-3 transition-transform hover:scale-105">
+          <Link href="/" className="flex items-center gap-3">
             <Logo className="h-10 w-auto" />
             <span className="hidden text-2xl text-orange-600 tracking-tighter sm:block">
               Blogs
@@ -181,7 +194,6 @@ export function SiteHeader() {
           </Link>
 
           <div className="flex items-center gap-3">
-            <ThemeToggle />
             <div className="hidden lg:block">
               <BlogSearch className="w-64" />
             </div>
@@ -214,7 +226,7 @@ export function SiteHeader() {
               <div className="flex items-center gap-3">
                 <Link
                   href="/write"
-                  className="hidden lg:flex items-center gap-2 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:text-brand dark:text-slate-400 dark:hover:text-brand"
+                  className="hidden lg:flex items-center gap-2 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-brand dark:text-slate-400 dark:hover:text-brand"
                 >
                   <PlusCircle className="h-4 w-4" />
                   <span>Write</span>
@@ -224,73 +236,89 @@ export function SiteHeader() {
                   <button
                     type="button"
                     onClick={() => setIsNotificationsOpen((current) => !current)}
-                    className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white/50 text-slate-700 transition hover:bg-orange-50 hover:text-orange-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                    className="relative px-3 py-2 text-slate-600 transition hover:text-brand dark:text-slate-400 dark:hover:text-brand"
                   >
-                    <Bell className="h-4 w-4" />
+                    <Bell className="h-5 w-5" />
                     {unreadCount > 0 && (
-                      <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-orange-600 ring-2 ring-white" />
+                      <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-orange-600 ring-2 ring-white dark:ring-slate-900" />
                     )}
                   </button>
-                  {isNotificationsOpen && (
-                    <div className="absolute right-0 top-12 w-[min(24rem,88vw)] rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-2xl backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/95">
-                      <p className="px-3 pb-2 pt-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                        Notifications
-                      </p>
-                      {notifications.length === 0 ? (
-                        <p className="rounded-xl px-3 py-3 text-sm text-slate-600">No notifications yet.</p>
-                      ) : (
-                        <div className="max-h-96 space-y-1 overflow-y-auto">
-                          {notifications.map((notification) => (
-                            <button
-                              key={notification._id}
-                              type="button"
-                              onClick={() => handleNotificationClick(notification)}
-                              disabled={processingNotificationId === notification._id}
-                              className="flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-brand/5 disabled:pointer-events-none disabled:opacity-60"
-                            >
-                              <span
-                                className={`mt-2 h-2.5 w-2.5 rounded-full ${notification.isRead ? "bg-transparent" : "bg-rose-500"
-                                  }`}
-                              />
-                              <span className="min-w-0 flex-1">
-                                <span className="block text-sm font-medium text-slate-800">{notification.message}</span>
-                                <span className="mt-1 block text-xs text-slate-500">
-                                  {moment(notification.createdAt).fromNow()}
+                  <AnimatePresence>
+                    {isNotificationsOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                        transition={{ duration: 0.15, ease: "easeOut" }}
+                        className="absolute right-0 top-12 w-[min(24rem,88vw)] origin-top-right rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-2xl backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/95"
+                      >
+                        <p className="px-3 pb-2 pt-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                          Notifications
+                        </p>
+                        {notifications.length === 0 ? (
+                          <p className="rounded-xl px-3 py-3 text-sm text-slate-600">No notifications yet.</p>
+                        ) : (
+                          <div className="max-h-96 space-y-1 overflow-y-auto">
+                            {notifications.map((notification) => (
+                              <button
+                                key={notification._id}
+                                type="button"
+                                onClick={() => handleNotificationClick(notification)}
+                                disabled={processingNotificationId === notification._id}
+                                className="flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-brand/5 disabled:pointer-events-none disabled:opacity-60"
+                              >
+                                <span
+                                  className={`mt-2 h-2.5 w-2.5 rounded-full ${notification.isRead ? "bg-transparent" : "bg-rose-500"
+                                    }`}
+                                />
+                                <span className="min-w-0 flex-1">
+                                  <span className="block text-sm font-medium text-slate-800">{notification.message}</span>
+                                  <span className="mt-1 block text-xs text-slate-500">
+                                    {moment(notification.createdAt).fromNow()}
+                                  </span>
                                 </span>
-                              </span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
 
                 <div className="relative" ref={menuRef}>
                   <button
                     type="button"
                     onClick={() => setIsMenuOpen((current) => !current)}
-                    className="flex items-center gap-2 rounded-full border border-slate-200 bg-white/50 px-2 py-2 text-slate-700 transition hover:bg-orange-50 dark:border-slate-800 dark:bg-slate-900"
+                    className="flex items-center gap-2 px-3 py-2 text-slate-600 transition hover:text-brand dark:text-slate-400 dark:hover:text-brand"
                   >
                     <span className="flex h-7 w-7 items-center justify-center rounded-full bg-orange-600 text-white shadow-lg shadow-orange-500/20">
                       <User className="h-3.5 w-3.5" />
                     </span>
                     <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
                   </button>
-                  {isMenuOpen && (
-                    <div className="absolute right-0 top-12 min-w-52 rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-2xl backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/95">
-                      {menuLinks.map((link) => (
-                        <Link
-                          key={link.href}
-                          href={link.href}
-                          onClick={() => setIsMenuOpen(false)}
-                          className="block rounded-xl px-4 py-3 text-sm text-slate-700 transition hover:bg-brand/5 hover:text-brand"
-                        >
-                          {link.label}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
+                  <AnimatePresence>
+                    {isMenuOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                        transition={{ duration: 0.15, ease: "easeOut" }}
+                        className="absolute right-0 top-12 min-w-52 origin-top-right rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-2xl backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/95"
+                      >
+                        {menuLinks.map((link) => (
+                          <Link
+                            key={link.href}
+                            href={link.href}
+                            onClick={() => setIsMenuOpen(false)}
+                            className="block rounded-xl px-4 py-3 text-sm text-slate-700 transition hover:bg-brand/5 hover:text-brand"
+                          >
+                            {link.label}
+                          </Link>
+                        ))}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               </div>
             )}
@@ -324,7 +352,7 @@ export function SiteHeader() {
               initial={{ y: -20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -20, opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: 0.15 }}
               className="relative mx-4 mt-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_24px_70px_rgba(15,23,42,0.24)]"
             >
               <div className="mb-3 flex items-center justify-between gap-3">
@@ -358,7 +386,7 @@ export function SiteHeader() {
               className="absolute inset-0 bg-slate-950/55 backdrop-blur-sm"
               variants={{
                 closed: { opacity: 0 },
-                open: { opacity: 1, transition: { duration: 0.22, ease: "easeOut" } }
+                open: { opacity: 1, transition: { duration: 0.15, ease: "easeOut" } }
               }}
               onClick={() => setIsSidebarOpen(false)}
             />
