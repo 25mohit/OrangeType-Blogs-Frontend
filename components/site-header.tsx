@@ -292,10 +292,9 @@ export function SiteHeader() {
                     onClick={() => setIsMenuOpen((current) => !current)}
                     className="flex items-center gap-2 px-3 py-2 text-slate-600 transition hover:text-brand dark:text-slate-400 dark:hover:text-brand"
                   >
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-orange-600 text-white shadow-lg shadow-orange-500/20">
-                      <User className="h-3.5 w-3.5" />
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-600 text-white shadow-lg shadow-orange-500/20">
+                      <User className="h-[18px] w-[18px]" />
                     </span>
-                    <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
                   </button>
                   <AnimatePresence>
                     {isMenuOpen && (
