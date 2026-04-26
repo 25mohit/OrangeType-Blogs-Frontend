@@ -130,7 +130,12 @@ export function SiteHeader() {
 
   const links = isLoggedIn ? userLinks : guestLinks;
   const sidebarLinks = isLoggedIn
-    ? [{ href: "/write", label: "Write a Story" }, ...userLinks, ...menuLinks]
+    ? [
+      { href: "/write", label: "Write a Story" },
+      { href: "/notifications", label: `Notifications ${unreadCount > 0 ? `(${unreadCount})` : ""}` },
+      ...userLinks,
+      ...menuLinks
+    ]
     : guestLinks;
   const sidebarCloseEase = [0.4, 0, 1, 1] as const;
   const sidebarOpenEase = [0.22, 1, 0.36, 1] as const;
@@ -227,6 +232,15 @@ export function SiteHeader() {
               <BlogSearch className="w-64" />
             </div>
 
+            <button
+              type="button"
+              onClick={() => setIsSearchModalOpen(true)}
+              className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:border-brand hover:text-brand lg:hidden"
+              aria-label="Open search"
+            >
+              <Search className="h-5 w-5" />
+            </button>
+
             {!isLoggedIn && (
               <div className="hidden items-center gap-2 md:flex">
                 <Link
@@ -265,7 +279,8 @@ export function SiteHeader() {
                   <button
                     type="button"
                     onClick={() => setIsNotificationsOpen((current) => !current)}
-                    className="relative px-3 py-2 text-slate-600 transition hover:text-brand"
+                    className="relative px-3 py-2 text-slate-600 transition hover:text-brand md:block hidden"
+                    aria-label="Toggle notifications"
                   >
                     <Bell className="h-5 w-5" />
                     {unreadCount > 0 && (
@@ -315,7 +330,7 @@ export function SiteHeader() {
                   </AnimatePresence>
                 </div>
 
-                <div className="relative" ref={menuRef}>
+                <div className="relative hidden md:block" ref={menuRef}>
                   <button
                     type="button"
                     onClick={() => setIsMenuOpen((current) => !current)}
@@ -365,7 +380,7 @@ export function SiteHeader() {
       <AnimatePresence>
         {isSearchModalOpen && (
           <motion.div
-            className="fixed inset-0 z-[130] lg:hidden"
+            className="fixed inset-0 z-[130]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
