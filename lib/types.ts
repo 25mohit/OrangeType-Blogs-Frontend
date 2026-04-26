@@ -94,6 +94,17 @@ export type PublicUser = {
   bio?: string;
   avatar?: string;
   socialLinks?: SocialLinks;
+  followersCount?: number;
+  blogCount?: number;
+};
+
+export type TopWriter = {
+  _id: string;
+  publicId: string;
+  name: string;
+  bio: string;
+  avatar: string;
+  blogCount: number;
 };
 
 export type NotificationItem = {

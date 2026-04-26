@@ -4,7 +4,7 @@ import { SectionHeading } from "@/components/section-heading";
 import { TopWriters } from "@/components/top-writers";
 import { TrendingPosts } from "@/components/trending-posts";
 import { Newsletter } from "@/components/newsletter";
-import { getPosts } from "@/lib/api";
+import { getPosts, getTopWriters } from "@/lib/api";
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 import { HomePageSrOnlySupplement } from "@/components/seo-sr-only-supplements";
@@ -19,7 +19,7 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default async function HomePage() {
-  const posts = await getPosts();
+  const [posts, topWriters] = await Promise.all([getPosts(), getTopWriters()]);
   const featured = posts.filter((post) => post.featured).slice(0, 3);
   const trending = [...posts].sort((a, b) => b.views - a.views).slice(0, 6);
   const latest = [...posts].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)).slice(0, 9);
@@ -30,7 +30,7 @@ export default async function HomePage() {
       
       <TrendingPosts posts={trending} />
 
-      <TopWriters />
+      <TopWriters writers={topWriters} />
 
       {/* Featured Section */}
       {featured.length > 0 && (
