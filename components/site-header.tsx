@@ -107,8 +107,8 @@ export function SiteHeader() {
   }, [isSidebarOpen, isSearchModalOpen]);
 
   const links = isLoggedIn ? userLinks : guestLinks;
-  const sidebarLinks = isLoggedIn 
-    ? [{ href: "/write", label: "Write a Story" }, ...userLinks, ...menuLinks] 
+  const sidebarLinks = isLoggedIn
+    ? [{ href: "/write", label: "Write a Story" }, ...userLinks, ...menuLinks]
     : guestLinks;
   const sidebarCloseEase = [0.4, 0, 1, 1] as const;
   const sidebarOpenEase = [0.22, 1, 0.36, 1] as const;
@@ -175,8 +175,8 @@ export function SiteHeader() {
         <div className="page-shell flex h-20 items-center justify-between gap-8">
           <Link href="/" className="flex items-center gap-3 transition-transform hover:scale-105">
             <Logo className="h-10 w-auto" />
-            <span className="hidden font-display text-2xl font-extrabold tracking-tighter sm:block">
-              ORANGE<span className="text-orange-600">TYPE</span>
+            <span className="hidden text-2xl text-orange-600 tracking-tighter sm:block">
+              Blogs
             </span>
           </Link>
 
@@ -185,7 +185,7 @@ export function SiteHeader() {
             <div className="hidden lg:block">
               <BlogSearch className="w-64" />
             </div>
-            
+
             <Link
               href="/write"
               className="hidden lg:flex items-center gap-2 rounded-full border border-slate-200 bg-white/50 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-orange-50 hover:text-orange-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"

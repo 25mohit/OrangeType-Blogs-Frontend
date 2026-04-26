@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
 import DatePicker from "react-datepicker";
 import { ProfilePageSrOnlySupplement } from "@/components/seo-sr-only-supplements";
 import { getProfile, schedulePost, toggleBlogFavorite, toggleFollow, updateBlogStatus } from "@/lib/api";
@@ -40,10 +41,18 @@ function BlogGroup({
         <h2 className="font-display text-3xl font-semibold text-ink">{title}</h2>
         <p className="mt-2 text-sm leading-7 text-slate-600">{description}</p>
       </div>
-      {posts.length === 0 ? (
-        <p className="rounded-2xl bg-slate-50 px-4 py-4 text-sm text-slate-600">{emptyText}</p>
-      ) : (
-        <div className="space-y-4">
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={title}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.2 }}
+        >
+          {posts.length === 0 ? (
+            <p className="rounded-2xl bg-slate-50 px-4 py-4 text-sm text-slate-600 dark:bg-slate-900/50">{emptyText}</p>
+          ) : (
+            <div className="space-y-4">
           {posts.map((post) => (
             <article key={post._id} className="rounded-2xl 
               border border-slate-200 
@@ -104,8 +113,10 @@ function BlogGroup({
               </div>
             </article>
           ))}
-        </div>
-      )}
+            </div>
+          )}
+        </motion.div>
+      </AnimatePresence>
     </section>
   );
 }
@@ -448,45 +459,39 @@ export default function ProfilePage() {
           {error && <div className="section-card p-4 text-sm text-rose-700">{error}</div>}
           <section className="section-card p-5 sm:p-6">
             <div className="flex flex-wrap gap-3">
+              {(["published", "draft", "scheduled", "inactive"] as BlogTab[]).map((tab) => {
+                const count = tab === "published" ? published.length :
+                             tab === "draft" ? drafts.length :
+                             tab === "scheduled" ? scheduled.length :
+                             inactive.length;
+                const label = tab.charAt(0).toUpperCase() + tab.slice(1);
+                const isActive = activeBlogTab === tab;
 
-              <button
-                type="button"
-                onClick={() => handleTabChange("published")}
-                className={`rounded-full px-5 py-2 text-sm ${buttonClassForSmallScreen} font-semibold transition ${activeBlogTab === "published"
-                  ? "bg-ink text-white"
-                  : "border border-slate-300 text-slate-700 hover:border-brand hover:text-brand"
-                  }`}
-              >
-                Published ({published.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => handleTabChange("draft")}
-                className={`rounded-full px-5 py-2 text-sm ${buttonClassForSmallScreen} font-semibold transition ${activeBlogTab === "draft" ? "bg-ink text-white" : "border border-slate-300 text-slate-700 hover:border-brand hover:text-brand"
-                  }`}
-              >
-                Draft ({drafts.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => handleTabChange("scheduled")}
-                className={`rounded-full px-5 py-2 text-sm ${buttonClassForSmallScreen} font-semibold transition ${activeBlogTab === "scheduled"
-                  ? "bg-ink text-white"
-                  : "border border-slate-300 text-slate-700 hover:border-brand hover:text-brand"
-                  }`}
-              >
-                Scheduled ({scheduled.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => handleTabChange("inactive")}
-                className={`rounded-full px-5 py-2 text-sm ${buttonClassForSmallScreen} font-semibold transition ${activeBlogTab === "inactive"
-                  ? "bg-ink text-white"
-                  : "border border-slate-300 text-slate-700 hover:border-brand hover:text-brand"
-                  }`}
-              >
-                Inactive ({inactive.length})
-              </button>
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => handleTabChange(tab)}
+                    className={`relative rounded-full px-6 py-2.5 text-sm ${buttonClassForSmallScreen} font-semibold transition-colors duration-200 ${
+                      isActive ? "text-white" : "text-slate-600 hover:text-brand"
+                    }`}
+                  >
+                    <span className="relative z-10">
+                      {label} ({count})
+                    </span>
+                    {isActive && (
+                      <motion.div
+                        layoutId="activeTab"
+                        className="absolute inset-0 rounded-full bg-ink dark:bg-orange-600"
+                        transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                      />
+                    )}
+                    {!isActive && (
+                      <div className="absolute inset-0 rounded-full border border-slate-200 dark:border-slate-800" />
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </section>
           {activeBlogTab === "scheduled" ? (

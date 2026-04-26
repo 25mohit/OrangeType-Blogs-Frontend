@@ -10,8 +10,8 @@ export function SiteFooter() {
           <div className="space-y-6">
             <Link href="/" className="flex items-center gap-2">
               <Logo className="h-8 w-auto" />
-              <span className="font-display text-xl font-extrabold tracking-tighter">
-                ORANGE<span className="text-orange-600">TYPE</span>
+              <span className="text-xl text-orange-600 tracking-tighter">
+                Blogs
               </span>
             </Link>
             <p className="text-sm leading-relaxed text-slate-500 dark:text-slate-400">
