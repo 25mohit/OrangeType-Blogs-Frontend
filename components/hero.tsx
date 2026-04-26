@@ -79,7 +79,7 @@ export function Hero() {
                     {slide.badge}
                   </div>
 
-                  <h1 className="mt-8 font-display !text-[60px] font-extrabold !leading-[1.2] tracking-tight text-slate-950 dark:text-white sm:text-7xl">
+                  <h1 className="mt-8 font-display !text-[60px] max-sm:!text-5xl max-sm:!leading-[1.3] font-extrabold !leading-[1.2] tracking-tight text-slate-950 dark:text-white sm:text-7xl">
                     {slide.title.split(" ").map((word, i) => (
                       <span key={i} className={word.toLowerCase().includes("typing") || word.toLowerCase().includes("orangetype") ? "gradient-text" : ""}>
                         {word}{" "}

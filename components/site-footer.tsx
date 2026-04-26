@@ -11,7 +11,7 @@ export function SiteFooter() {
           <div className="space-y-6">
             <Link href="/" className="flex items-center gap-2">
               <Logo className="h-8 w-auto" />
-              <span className="text-xl text-orange-600 tracking-tighter">
+              <span className="text-xl text-orange-600 font-display tracking-tighter">
                 Blogs
               </span>
             </Link>

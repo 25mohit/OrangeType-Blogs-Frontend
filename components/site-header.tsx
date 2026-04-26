@@ -106,6 +106,16 @@ export function SiteHeader() {
     };
   }, [isSidebarOpen, isSearchModalOpen]);
 
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -184,22 +194,42 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full glass-panel border-b">
-        <div className="page-shell flex h-20 items-center justify-between gap-8">
-          <Link href="/" className="flex items-center gap-3">
-            <Logo className="h-10 w-auto" />
-            <span className="hidden text-2xl text-orange-600 tracking-tighter sm:block">
+      {/* Invisible spacer to maintain layout height since header is now fixed */}
+      <div className="h-20 w-full" />
+
+      <header className="fixed top-0 left-0 right-0 z-[100] flex justify-center px-10 max-lg:px-2 pointer-events-none">
+        <motion.div
+          initial={false}
+          animate={{
+            y: isScrolled ? 12 : 0,
+            width: isScrolled ? "min(100%, 1280px)" : "100%",
+            borderRadius: isScrolled ? "999px" : "0px",
+            paddingLeft: isScrolled ? "2rem" : "1.5rem",
+            paddingRight: isScrolled ? "2rem" : "1.5rem",
+          }}
+          transition={{ type: "spring", stiffness: 260, damping: 20 }}
+          className={`
+            pointer-events-auto flex h-20 w-full items-center justify-between gap-8 glass-panel
+            ${isScrolled
+              ? "!shadow-lg border !border-slate-100 dark:border-slate-800/50 dark:shadow-black/20"
+              : "border-none shadow-none !border-0 !shadow-none"
+            }
+          `}
+        >
+          <Link href="/" className="flex items-center gap-3 shrink-0">
+            <Logo className="h-9 w-auto" />
+            <span className="hidden text-2xl text-orange-600 tracking-tighter font-display sm:block">
               Blogs
             </span>
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <div className="hidden lg:block">
               <BlogSearch className="w-64" />
             </div>
 
             {!isLoggedIn && (
-              <div className="hidden items-center gap-3 md:flex">
+              <div className="hidden items-center gap-2 md:flex">
                 <Link
                   href="/write"
                   className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:text-brand dark:text-slate-400 dark:hover:text-brand"
@@ -221,7 +251,7 @@ export function SiteHeader() {
                 </Link>
               </div>
             )}
-            
+
             {isLoggedIn && (
               <div className="flex items-center gap-3">
                 <Link
@@ -231,7 +261,7 @@ export function SiteHeader() {
                   <PlusCircle className="h-4 w-4" />
                   <span>Write</span>
                 </Link>
-                
+
                 <div className="relative" ref={notificationRef}>
                   <button
                     type="button"
@@ -330,7 +360,7 @@ export function SiteHeader() {
               <Menu className="h-5 w-5" />
             </button>
           </div>
-        </div>
+        </motion.div>
       </header>
 
       <AnimatePresence>
