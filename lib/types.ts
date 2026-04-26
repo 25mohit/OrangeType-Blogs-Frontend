@@ -131,7 +131,7 @@ export type ProfileResponse = {
 };
 
 export type PublicProfileResponse = {
-  user: Pick<UserProfile, "_id" | "publicId" | "name" | "bio" | "avatar">;
+  user: Pick<UserProfile, "_id" | "publicId" | "name" | "bio" | "avatar" | "socialLinks">;
   stats: {
     published: number;
     totalViews: number;

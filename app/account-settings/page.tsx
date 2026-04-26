@@ -29,6 +29,10 @@ export default function AccountSettingsPage() {
       linkedin: "",
       instagram: "",
       github: "",
+      gitlab: "",
+      medium: "",
+      behance: "",
+      dribbble: "",
       website: ""
     }
   });
@@ -72,6 +76,10 @@ export default function AccountSettingsPage() {
             linkedin: profile.user.socialLinks?.linkedin || "",
             instagram: profile.user.socialLinks?.instagram || "",
             github: profile.user.socialLinks?.github || "",
+            gitlab: profile.user.socialLinks?.gitlab || "",
+            medium: profile.user.socialLinks?.medium || "",
+            behance: profile.user.socialLinks?.behance || "",
+            dribbble: profile.user.socialLinks?.dribbble || "",
             website: profile.user.socialLinks?.website || ""
           }
         });
@@ -278,6 +286,42 @@ export default function AccountSettingsPage() {
                     value={formData.socialLinks.github}
                     onChange={(e) => setFormData(c => ({ ...c, socialLinks: { ...c.socialLinks, github: e.target.value } }))}
                     placeholder="https://github.com/username"
+                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand"
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-slate-500">GitLab URL</span>
+                  <input
+                    value={formData.socialLinks.gitlab}
+                    onChange={(e) => setFormData(c => ({ ...c, socialLinks: { ...c.socialLinks, gitlab: e.target.value } }))}
+                    placeholder="https://gitlab.com/username"
+                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand"
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-slate-500">Medium URL</span>
+                  <input
+                    value={formData.socialLinks.medium}
+                    onChange={(e) => setFormData(c => ({ ...c, socialLinks: { ...c.socialLinks, medium: e.target.value } }))}
+                    placeholder="https://medium.com/@username"
+                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand"
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-slate-500">Behance URL</span>
+                  <input
+                    value={formData.socialLinks.behance}
+                    onChange={(e) => setFormData(c => ({ ...c, socialLinks: { ...c.socialLinks, behance: e.target.value } }))}
+                    placeholder="https://behance.net/username"
+                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand"
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-slate-500">Dribbble URL</span>
+                  <input
+                    value={formData.socialLinks.dribbble}
+                    onChange={(e) => setFormData(c => ({ ...c, socialLinks: { ...c.socialLinks, dribbble: e.target.value } }))}
+                    placeholder="https://dribbble.com/username"
                     className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand"
                   />
                 </label>

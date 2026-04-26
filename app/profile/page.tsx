@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Github, Globe, Instagram, Linkedin, Twitter } from "lucide-react";
+import { Dribbble, Github, Gitlab, Globe, Instagram, Linkedin, Twitter } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -457,6 +457,26 @@ export default function ProfilePage() {
               {data.user.socialLinks.github && (
                 <Link href={data.user.socialLinks.github} target="_blank" className="text-slate-400 hover:text-brand transition-colors">
                   <Github className="h-5 w-5" />
+                </Link>
+              )}
+              {data.user.socialLinks.gitlab && (
+                <Link href={data.user.socialLinks.gitlab} target="_blank" className="text-slate-400 hover:text-brand transition-colors">
+                  <Gitlab className="h-5 w-5" />
+                </Link>
+              )}
+              {data.user.socialLinks.medium && (
+                <Link href={data.user.socialLinks.medium} target="_blank" className="text-slate-400 hover:text-brand transition-colors">
+                  <div className="h-5 w-5 flex items-center justify-center font-bold text-[10px] border border-slate-400 rounded-sm">M</div>
+                </Link>
+              )}
+              {data.user.socialLinks.behance && (
+                <Link href={data.user.socialLinks.behance} target="_blank" className="text-slate-400 hover:text-brand transition-colors">
+                  <div className="h-5 w-5 flex items-center justify-center font-bold text-[10px] border border-slate-400 rounded-sm">Bē</div>
+                </Link>
+              )}
+              {data.user.socialLinks.dribbble && (
+                <Link href={data.user.socialLinks.dribbble} target="_blank" className="text-slate-400 hover:text-brand transition-colors">
+                  <Dribbble className="h-5 w-5" />
                 </Link>
               )}
               {data.user.socialLinks.website && (
