@@ -9,6 +9,7 @@ import { Logo } from "./branding/logo";
 import { BlogSearch } from "./blog-search";
 import { ThemeToggle } from "./theme-toggle";
 import { getNotifications, markNotificationRead } from "@/lib/api";
+import moment from "moment";
 import { NotificationItem } from "@/lib/types";
 
 const guestLinks = [
@@ -229,7 +230,7 @@ export function SiteHeader() {
                             <span className="min-w-0 flex-1">
                               <span className="block text-sm font-medium text-slate-800">{notification.message}</span>
                               <span className="mt-1 block text-xs text-slate-500">
-                                {new Date(notification.createdAt).toLocaleString()}
+                                {moment(notification.createdAt).fromNow()}
                               </span>
                             </span>
                           </button>
