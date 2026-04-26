@@ -203,7 +203,13 @@ export default function PreviewBlogPage() {
         </div>
 
         <div className="relative h-[360px]">
-          <img src={coverImage} alt={post.title} className="object-cover w-full h-full" />
+          <Image 
+            src={coverImage} 
+            alt={post.title} 
+            fill
+            priority
+            className="object-cover" 
+          />
         </div>
         <div className="mx-auto max-w-4xl p-8 sm:p-10">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">{post.category}</p>
