@@ -94,7 +94,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
     <>
       <section className="page-shell max-sm:py-7 max-sm:bg-transparent py-14 ">
         <article className="section-card max-sm:rounded-lg max-sm:bg-transparent max-sm:shadow-none max-sm:border-none overflow-hidden">
-          <div className="relative h-[360px]">
+          <div className="relative h-[360px] max-sm:h-56">
             <img src={coverImage} alt={post.title} className="object-cover w-full h-full" />
           </div>
           <div className="mx-auto max-w-4xl px-0 py-4 sm:p-10">
@@ -115,7 +115,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
               initialFavoritesCount={post.favoritesCount || 0}
             />
             <div
-              className="blog-rich-content mt-8 max-w-none text-lg leading-8 ql-editor"
+              className="blog-rich-content font-display mt-8 max-w-none text-lg leading-8 ql-editor"
               dangerouslySetInnerHTML={{ __html: post.content }}
             />
             <div className="mt-8 flex flex-wrap gap-3">

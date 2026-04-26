@@ -13,20 +13,40 @@ export function PostCard({ post }: PostCardProps) {
   const createdDate = formatPublishedDate(post.createdAt);
 
   return (
-    <article className="section-card max-sm:rounded-lg  overflow-hidden">
-      <div className="relative h-56">
-        <img src={coverImage} alt={post.title} loading="lazy" className="object-cover w-full h-full" />
+    <article className="section-card max-sm:rounded-lg h-full overflow-hidden flex flex-col">
+      {/* Image */}
+      <div className="h-56">
+        <img
+          src={coverImage}
+          alt={post.title}
+          loading="lazy"
+          className="object-cover w-full h-full"
+        />
       </div>
-      <div className="space-y-4 p-6 max-sm:px-2 max-sm:py-3">
-        <div className="flex items-center justify-between text-sm text-slate-500">
-          <span>{post.category}</span>
-          <span>{post.readTime}</span>
+
+      {/* Content */}
+      <div className="flex flex-col justify-between flex-1 space-y-4 p-6 max-sm:px-2 max-sm:py-3">
+        <div className="space-y-4">
+          <div className="flex items-center justify-between text-sm text-slate-500">
+            <span>{post.category}</span>
+            <span>{post.readTime}</span>
+          </div>
+
+          <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-500">
+            Published on {createdDate}
+          </p>
+
+          <Link href={`/blog/${post.slug}`}>
+            <h3 className="font-display mt-3 text-2xl font-semibold text-ink transition hover:text-orange">
+              {post.title}
+            </h3>
+          </Link>
+
+          <p className="text-sm leading-7 text-slate-600">
+            {post.excerpt}
+          </p>
         </div>
-        <p className="text-xs font-medium uppercase tracking-[0.12em] text-slate-500">Published on {createdDate}</p>
-        <Link href={`/blog/${post.slug}`}>
-          <h3 className="font-display mt-3 text-2xl font-semibold text-ink transition hover:text-orange">{post.title}</h3>
-        </Link>
-        <p className="text-sm leading-7 text-slate-600">{post.excerpt}</p>
+
         <div className="flex items-center justify-between text-sm text-slate-500">
           <Link href={`/u/${post.author.publicId}`} className="transition hover:text-orange">
             {post.author.name}
