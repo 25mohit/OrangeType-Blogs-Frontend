@@ -162,8 +162,8 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
                 onClick={handleLike}
                 disabled={isLiking}
                 className={`${baseButtonClass} ${reactionState.isLiked
-                  ? "border-orange bg-orange/10 text-orange"
-                  : "border-slate-300 bg-white text-slate-700 hover:border-orange hover:text-orange"
+                  ? "border-brand bg-brand/10 text-brand"
+                  : "border-slate-300 bg-white text-slate-700 hover:border-brand hover:text-brand"
                   }`}
               >
                 <Heart className={`h-4 w-4 max-sm:h-3 max-sm:w-3 ${reactionState.isLiked ? "fill-orange" : ""}`} />
@@ -174,8 +174,8 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
                 onClick={handleFavorite}
                 disabled={isFavoriting}
                 className={`${baseButtonClass} ${reactionState.isFavorited
-                  ? "border-orange bg-orange/10 text-orange"
-                  : "border-slate-300 bg-white text-slate-700 hover:border-orange hover:text-orange"
+                  ? "border-brand bg-brand/10 text-brand"
+                  : "border-slate-300 bg-white text-slate-700 hover:border-brand hover:text-brand"
                   }`}
               >
                 <Star className={`h-4 w-4 max-sm:h-3 max-sm:w-3 ${reactionState.isFavorited ? "fill-orange" : ""}`} />
@@ -188,7 +188,7 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
         <button
           type="button"
           onClick={handleShare}
-          className={`${baseButtonClass} border-slate-300 bg-white text-slate-700 hover:border-orange hover:text-orange`}
+          className={`${baseButtonClass} border-slate-300 bg-white text-slate-700 hover:border-brand hover:text-orange`}
         >
           <Share2 className="h-4 w-4 max-sm:h-3 max-sm:w-3" />
           Share
@@ -196,7 +196,7 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
         <button
           type="button"
           onClick={handleCopyLink}
-          className={`${baseButtonClass} border-slate-300 bg-white text-slate-700 hover:border-orange hover:text-orange`}
+          className={`${baseButtonClass} border-slate-300 bg-white text-slate-700 hover:border-brand hover:text-orange`}
         >
           <Link2 className="h-4 w-4 max-sm:h-3 max-sm:w-3" />
           Copy Link

@@ -61,7 +61,7 @@ function ResetPasswordContent() {
   return (
     <section className="page-shell py-14 max-sm:py-7">
       <form onSubmit={handleSubmit} className="section-card mx-auto max-w-xl space-y-5 p-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">Reset password</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">Reset password</p>
         <h1 className="font-display text-4xl font-semibold text-ink">Create a new password</h1>
         <p className="text-sm leading-7 text-slate-600">
           Set a new password for <span className="font-semibold text-ink">{email || "your account"}</span>.
@@ -73,7 +73,7 @@ function ResetPasswordContent() {
             required
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
+            className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
           />
         </label>
         <label className="block">
@@ -83,7 +83,7 @@ function ResetPasswordContent() {
             required
             value={confirmPassword}
             onChange={(event) => setConfirmPassword(event.target.value)}
-            className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
+            className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
           />
         </label>
         <button
@@ -96,7 +96,7 @@ function ResetPasswordContent() {
         {message && <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{message}</p>}
         <p className="text-center text-sm text-slate-600">
           Back to{" "}
-          <Link href="/login" className="font-semibold text-orange transition hover:text-ink">
+          <Link href="/login" className="font-semibold text-brand transition hover:text-ink">
             Login
           </Link>
         </p>

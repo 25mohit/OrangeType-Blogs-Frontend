@@ -46,13 +46,13 @@ function CommentItem({
               }))
             }
             placeholder="Write a reply..."
-            className="min-h-24 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
+            className="min-h-24 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
           />
           <button
             type="button"
             onClick={() => onReply(comment._id)}
             disabled={submitDisabled || !replyValues[comment._id]?.trim()}
-            className="rounded-full border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700 transition disabled:pointer-events-none disabled:opacity-60 hover:border-orange hover:text-orange"
+            className="rounded-full border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700 transition disabled:pointer-events-none disabled:opacity-60 hover:border-brand hover:text-brand"
           >
             {replyingTo === comment._id ? "Replying..." : "Reply"}
           </button>
@@ -164,14 +164,14 @@ export function BlogComments({ slug }: BlogCommentsProps) {
   return (
     <section className="page-shell max-sm:pb-7 pb-14">
       <div className="section-card mx-auto max-w-4xl p-4 sm:p-10">
-        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">Comments</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">Comments</p>
         <h2 className="mt-3 font-display text-3xl font-semibold text-ink">Join the discussion</h2>
         <form onSubmit={handleCommentSubmit} className="mt-6 space-y-4">
           <textarea
             value={commentText}
             onChange={(event) => setCommentText(event.target.value)}
             placeholder="Share your thoughts on this blog..."
-            className="min-h-28 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
+            className="min-h-28 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
           />
           <button
             type="submit"
@@ -205,7 +205,7 @@ export function BlogComments({ slug }: BlogCommentsProps) {
               type="button"
               onClick={() => loadComments(page - 1)}
               disabled={page <= 1}
-              className="rounded-full border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700 transition disabled:pointer-events-none disabled:opacity-60 hover:border-orange hover:text-orange"
+              className="rounded-full border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700 transition disabled:pointer-events-none disabled:opacity-60 hover:border-brand hover:text-brand"
             >
               Previous
             </button>
@@ -216,7 +216,7 @@ export function BlogComments({ slug }: BlogCommentsProps) {
               type="button"
               onClick={() => loadComments(page + 1)}
               disabled={page >= totalPages}
-              className="rounded-full border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700 transition disabled:pointer-events-none disabled:opacity-60 hover:border-orange hover:text-orange"
+              className="rounded-full border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700 transition disabled:pointer-events-none disabled:opacity-60 hover:border-brand hover:text-brand"
             >
               Next
             </button>

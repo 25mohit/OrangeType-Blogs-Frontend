@@ -98,7 +98,7 @@ export function TopLoader() {
   return (
     <div className="pointer-events-none fixed inset-x-0 top-0 z-[9999] h-1" aria-hidden="true">
       <div
-        className="h-full bg-gradient-to-r from-orange via-amber-400 to-sky origin-left transition-all duration-200 ease-out"
+        className="h-full bg-gradient-to-r from-brand via-amber-400 to-sky origin-left transition-all duration-200 ease-out"
         style={{
           transform: `scaleX(${isVisible ? Math.min(progress / 100, 1) : 0})`,
           opacity: isVisible ? 1 : 0,

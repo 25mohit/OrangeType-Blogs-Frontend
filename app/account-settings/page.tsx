@@ -182,7 +182,7 @@ export default function AccountSettingsPage() {
     <section className="page-shell py-14 max-sm:py-7">
       <div className="mx-auto grid max-w-5xl gap-8">
         <div className="section-card p-8 max-sm:p-4">
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">Account settings</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">Account settings</p>
           <h1 className="mt-3 font-display text-4xl font-semibold text-ink">Manage your profile and preferences</h1>
           <div className="mt-8 grid gap-5">
             <label className="block">
@@ -190,7 +190,7 @@ export default function AccountSettingsPage() {
               <input
                 value={formData.name}
                 onChange={(event) => setFormData((current) => ({ ...current, name: event.target.value }))}
-                className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
+                className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
               />
             </label>
             <label className="block">
@@ -206,7 +206,7 @@ export default function AccountSettingsPage() {
               <textarea
                 value={formData.bio}
                 onChange={(event) => setFormData((current) => ({ ...current, bio: event.target.value }))}
-                className="min-h-28 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
+                className="min-h-28 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
               />
             </label>
             <label className="block">
@@ -214,7 +214,7 @@ export default function AccountSettingsPage() {
               <input
                 value={formData.avatar}
                 onChange={(event) => setFormData((current) => ({ ...current, avatar: event.target.value }))}
-                className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
+                className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
               />
             </label>
             <label className="block">
@@ -223,7 +223,7 @@ export default function AccountSettingsPage() {
                 value={formData.interests}
                 onChange={(event) => setFormData((current) => ({ ...current, interests: event.target.value }))}
                 placeholder="typing, software, keyboards"
-                className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
+                className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
               />
             </label>
           </div>
@@ -238,7 +238,7 @@ export default function AccountSettingsPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className={`rounded-full border border-slate-300 px-6 py-3 ${buttonClassForSmallScreen} text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange`}>
+              className={`rounded-full border border-slate-300 px-6 py-3 ${buttonClassForSmallScreen} text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-orange`}>
               Logout
             </button>
           </div>
@@ -246,7 +246,7 @@ export default function AccountSettingsPage() {
         </div>
 
         <div className={`section-card p-8 max-sm:p-4 ${isSocialAccount ? "opacity-80" : ""}`}>
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">Password security</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">Password security</p>
           <h2 className="mt-3 font-display text-3xl font-semibold text-ink">Change your password</h2>
           {isSocialAccount && (
             <p className="mt-3 rounded-2xl bg-slate-100 px-4 py-3 text-sm text-slate-600">
@@ -261,7 +261,7 @@ export default function AccountSettingsPage() {
                 value={passwordData.oldPassword}
                 onChange={(event) => setPasswordData((current) => ({ ...current, oldPassword: event.target.value }))}
                 disabled={isSocialAccount}
-                className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+                className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
               />
             </label>
             <label className="block">
@@ -271,7 +271,7 @@ export default function AccountSettingsPage() {
                 value={passwordData.newPassword}
                 onChange={(event) => setPasswordData((current) => ({ ...current, newPassword: event.target.value }))}
                 disabled={isSocialAccount}
-                className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+                className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
               />
             </label>
             {!requiresOtp ? (
@@ -290,7 +290,7 @@ export default function AccountSettingsPage() {
                     value={passwordData.otp}
                     onChange={(event) => setPasswordData((current) => ({ ...current, otp: event.target.value }))}
                     disabled={isSocialAccount}
-                    className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+                    className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
                   />
                 </label>
                 <button

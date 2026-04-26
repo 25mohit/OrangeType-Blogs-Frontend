@@ -55,14 +55,14 @@ function BlogGroup({
               max-sm:rounded-none 
               max-sm:px-0">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm font-semibold text-orange">{post.category}</p>
+                <p className="text-sm font-semibold text-brand">{post.category}</p>
                 <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                   {post.status}
                 </span>
               </div>
               <Link
                 href={post.status === "published" ? `/blog/${post.slug}` : `/preview/${post.slug}`}
-                className="mt-3 block text-xl font-semibold text-ink transition hover:text-orange"
+                className="mt-3 block text-xl font-semibold text-ink transition hover:text-brand"
               >
                 {post.title}
               </Link>
@@ -74,12 +74,12 @@ function BlogGroup({
               <div className="mt-5 flex flex-wrap gap-3">
                 <Link
                   href={post.status === "published" ? `/blog/${post.slug}` : `/preview/${post.slug}`}
-                  className={`rounded-full border border-slate-300 px-4 py-2 text-sm ${buttonClassForSmallScreen} font-semibold text-slate-700 transition hover:border-orange hover:text-orange`}>
+                  className={`rounded-full border border-slate-300 px-4 py-2 text-sm ${buttonClassForSmallScreen} font-semibold text-slate-700 transition hover:border-brand hover:text-orange`}>
                   {post.status === "published" ? "View Blog" : post.status === "draft" ? "Open Draft" : "Open Preview"}
                 </Link>
                 <Link
                   href={`/edit/${post.slug}`}
-                  className={`rounded-full border border-slate-300 px-4 py-2 text-sm ${buttonClassForSmallScreen} font-semibold text-slate-700 transition hover:border-orange hover:text-orange`}>
+                  className={`rounded-full border border-slate-300 px-4 py-2 text-sm ${buttonClassForSmallScreen} font-semibold text-slate-700 transition hover:border-brand hover:text-orange`}>
                   Edit Blog
                 </Link>
                 {post.status === "published" && (
@@ -416,7 +416,7 @@ export default function ProfilePage() {
     <section className="page-shell py-14 max-sm:py-7">
       <div className="grid gap-8 lg:grid-cols-[320px_1fr] lg:items-start">
         <aside className="section-card p-8 max-sm:p-4 lg:sticky lg:top-24 lg:self-start">
-          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-orange/15 font-display text-2xl font-semibold text-orange">
+          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-brand/15 font-display text-2xl font-semibold text-brand">
             {data.user.name.slice(0, 2).toUpperCase()}
           </div>
           <h1 className="mt-5 font-display text-4xl font-semibold text-ink">{data.user.name}</h1>
@@ -439,7 +439,7 @@ export default function ProfilePage() {
             </Link>
             <Link
               href="/account-settings"
-              className={`rounded-full border border-slate-300 px-5 py-3 text-sm ${buttonClassForSmallScreen} font-semibold text-slate-700 transition hover:border-orange hover:text-orange`}>
+              className={`rounded-full border border-slate-300 px-5 py-3 text-sm ${buttonClassForSmallScreen} font-semibold text-slate-700 transition hover:border-brand hover:text-orange`}>
               Account Settings
             </Link>
           </div>
@@ -454,7 +454,7 @@ export default function ProfilePage() {
                 onClick={() => handleTabChange("published")}
                 className={`rounded-full px-5 py-2 text-sm ${buttonClassForSmallScreen} font-semibold transition ${activeBlogTab === "published"
                   ? "bg-ink text-white"
-                  : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
+                  : "border border-slate-300 text-slate-700 hover:border-brand hover:text-brand"
                   }`}
               >
                 Published ({published.length})
@@ -462,7 +462,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => handleTabChange("draft")}
-                className={`rounded-full px-5 py-2 text-sm ${buttonClassForSmallScreen} font-semibold transition ${activeBlogTab === "draft" ? "bg-ink text-white" : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
+                className={`rounded-full px-5 py-2 text-sm ${buttonClassForSmallScreen} font-semibold transition ${activeBlogTab === "draft" ? "bg-ink text-white" : "border border-slate-300 text-slate-700 hover:border-brand hover:text-brand"
                   }`}
               >
                 Draft ({drafts.length})
@@ -472,7 +472,7 @@ export default function ProfilePage() {
                 onClick={() => handleTabChange("scheduled")}
                 className={`rounded-full px-5 py-2 text-sm ${buttonClassForSmallScreen} font-semibold transition ${activeBlogTab === "scheduled"
                   ? "bg-ink text-white"
-                  : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
+                  : "border border-slate-300 text-slate-700 hover:border-brand hover:text-brand"
                   }`}
               >
                 Scheduled ({scheduled.length})
@@ -482,7 +482,7 @@ export default function ProfilePage() {
                 onClick={() => handleTabChange("inactive")}
                 className={`rounded-full px-5 py-2 text-sm ${buttonClassForSmallScreen} font-semibold transition ${activeBlogTab === "inactive"
                   ? "bg-ink text-white"
-                  : "border border-slate-300 text-slate-700 hover:border-orange hover:text-orange"
+                  : "border border-slate-300 text-slate-700 hover:border-brand hover:text-brand"
                   }`}
               >
                 Inactive ({inactive.length})
@@ -504,12 +504,12 @@ export default function ProfilePage() {
                   {scheduled.map((post) => (
                     <article key={post._id} className="rounded-2xl border border-slate-200 p-5">
                       <div className="flex flex-wrap items-center justify-between gap-3">
-                        <p className="text-sm font-semibold text-orange">{post.category}</p>
+                        <p className="text-sm font-semibold text-brand">{post.category}</p>
                         <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                           Scheduled
                         </span>
                       </div>
-                      <Link href={`/preview/${post.slug}`} className="mt-3 block text-xl font-semibold text-ink transition hover:text-orange">
+                      <Link href={`/preview/${post.slug}`} className="mt-3 block text-xl font-semibold text-ink transition hover:text-brand">
                         {post.title}
                       </Link>
                       <p className="mt-2 text-sm leading-7 text-slate-600">{post.excerpt}</p>
@@ -596,7 +596,7 @@ export default function ProfilePage() {
               max-sm:px-0">
                     <div className="flex flex-wrap items-center justify-between gap-4">
                       <div>
-                        <Link href={`/u/${user.publicId}`} className="text-lg font-semibold text-ink transition hover:text-orange">
+                        <Link href={`/u/${user.publicId}`} className="text-lg font-semibold text-ink transition hover:text-brand">
                           {user.name}
                         </Link>
                         <p className="mt-1 text-sm text-slate-600">{user.bio || "OrangeType community member"}</p>
@@ -639,15 +639,15 @@ export default function ProfilePage() {
               max-sm:rounded-none 
               max-sm:px-0">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <p className="text-sm font-semibold text-orange">{post.category}</p>
+                      <p className="text-sm font-semibold text-brand">{post.category}</p>
                       <span className="text-sm text-slate-500">{post.views.toLocaleString()} views</span>
                     </div>
-                    <Link href={`/blog/${post.slug}`} className="mt-3 block text-xl font-semibold text-ink transition hover:text-orange">
+                    <Link href={`/blog/${post.slug}`} className="mt-3 block text-xl font-semibold text-ink transition hover:text-brand">
                       {post.title}
                     </Link>
                     <p className="mt-2 text-sm leading-7 text-slate-600">{post.excerpt}</p>
                     <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-slate-500">
-                      <Link href={`/u/${post.author.publicId}`} className="transition hover:text-orange">
+                      <Link href={`/u/${post.author.publicId}`} className="transition hover:text-brand">
                         {post.author.name}
                       </Link>
                       <span>{post.readTime}</span>
@@ -655,7 +655,7 @@ export default function ProfilePage() {
                     <div className="mt-5 flex flex-wrap gap-3">
                       <Link
                         href={`/blog/${post.slug}`}
-                        className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
+                        className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand"
                       >
                         View Blog
                       </Link>

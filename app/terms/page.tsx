@@ -24,7 +24,7 @@ export default function TermsPage() {
   return (
     <section className="page-shell py-14 max-sm:py-7">
       <div className="section-card mx-auto max-w-4xl p-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">Terms and Conditions</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">Terms and Conditions</p>
         <h1 className="mt-3 font-display text-4xl font-semibold text-ink">Terms governing the use of OrangeType Blogs</h1>
         <p className="mt-4 text-sm leading-7 text-slate-600">
           These Terms and Conditions govern access to and use of OrangeType Blogs, including all content, features,

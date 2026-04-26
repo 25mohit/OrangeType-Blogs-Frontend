@@ -98,10 +98,10 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
             <img src={coverImage} alt={post.title} className="object-cover w-full h-full" />
           </div>
           <div className="mx-auto max-w-4xl px-0 py-4 sm:p-10">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">{post.category}</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">{post.category}</p>
             <h1 className="mt-4 font-display text-3xl max-sm:leading-normal font-semibold text-ink sm:text-5xl">{post.title}</h1>
             <div className="mt-5 flex flex-wrap gap-4 text-sm text-slate-500">
-              <Link href={`/u/${post.author.publicId}`} className="transition hover:text-orange">
+              <Link href={`/u/${post.author.publicId}`} className="transition hover:text-brand">
                 {post.author.name}
               </Link>
               <span>Published on {createdDate}</span>
@@ -120,7 +120,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
             />
             <div className="mt-8 flex flex-wrap gap-3">
               {post.tags.map((tag) => (
-                <span key={tag} className="rounded-full bg-orange/10 px-4 py-2 text-sm font-medium text-orange">
+                <span key={tag} className="rounded-full bg-brand/10 px-4 py-2 text-sm font-medium text-brand">
                   {tag}
                 </span>
               ))}

@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Bell, ChevronDown, Menu, Search, User, X } from "lucide-react";
 import { Logo } from "./branding/logo";
 import { BlogSearch } from "./blog-search";
+import { ThemeToggle } from "./theme-toggle";
 import { getNotifications, markNotificationRead } from "@/lib/api";
 import { NotificationItem } from "@/lib/types";
 
@@ -170,102 +171,109 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-white/60 bg-white/80 backdrop-blur-xl">
-        <div className="page-shell grid grid-cols-[auto_1fr_auto] items-center gap-3 py-4">
-          <Link href="/" className="flex font-display items-center gap-2 sm:gap-3 text-lg font-bold sm:text-xl">
-            <Logo className="h-full w-[7.5rem] sm:w-40" />
-            <span className="truncate text-lg leading-none sm:text-xl">Blogs</span>
+      <header className="sticky top-0 z-50 w-full glass-panel border-b">
+        <div className="page-shell flex h-20 items-center justify-between gap-8">
+          <Link href="/" className="flex items-center gap-3 transition-transform hover:scale-105">
+            <Logo className="h-10 w-auto" />
+            <span className="hidden font-display text-2xl font-extrabold tracking-tighter sm:block">
+              ORANGE<span className="text-orange-600">TYPE</span>
+            </span>
           </Link>
-          <div className="hidden w-full justify-center px-4 lg:flex">
-            <BlogSearch className="w-full max-w-md xl:max-w-lg" />
-          </div>
-          <div className="flex items-center gap-3 justify-self-end">
-            <nav className="hidden items-center gap-5 text-sm font-medium text-slate-700 md:flex">
-              {links.map((link) => (
-                <Link key={link.href} href={link.href} className="transition hover:text-orange">
-                  {link.label}
-                </Link>
-              ))}
-              {isLoggedIn && (
-                <div className="relative" ref={notificationRef}>
-                  <button
-                    type="button"
-                    onClick={() => setIsNotificationsOpen((current) => !current)}
-                    className="relative flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:border-orange hover:text-orange"
-                  >
-                    <Bell className="h-5 w-5" />
-                    {unreadCount > 0 && (
-                      <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-rose-500" />
-                    )}
-                  </button>
-                  {isNotificationsOpen && (
-                    <div className="absolute right-0 top-14 w-[min(24rem,88vw)] rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
-                      <p className="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
-                        Notifications
-                      </p>
-                      {notifications.length === 0 ? (
-                        <p className="rounded-xl px-3 py-3 text-sm text-slate-600">No notifications yet.</p>
-                      ) : (
-                        <div className="max-h-96 space-y-1 overflow-y-auto">
-                          {notifications.map((notification) => (
-                            <button
-                              key={notification._id}
-                              type="button"
-                              onClick={() => handleNotificationClick(notification)}
-                              disabled={processingNotificationId === notification._id}
-                              className="flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-orange/5 disabled:pointer-events-none disabled:opacity-60"
-                            >
-                              <span
-                                className={`mt-2 h-2.5 w-2.5 rounded-full ${notification.isRead ? "bg-transparent" : "bg-rose-500"
-                                  }`}
-                              />
-                              <span className="min-w-0 flex-1">
-                                <span className="block text-sm font-medium text-slate-800">{notification.message}</span>
-                                <span className="mt-1 block text-xs text-slate-500">
-                                  {new Date(notification.createdAt).toLocaleString()}
-                                </span>
+
+          <nav className="hidden flex-1 items-center justify-center gap-8 text-sm font-medium text-slate-600 dark:text-slate-400 lg:flex">
+            {links.map((link) => (
+              <Link key={link.href} href={link.href} className="relative group py-2">
+                {link.label}
+                <span className="absolute bottom-0 left-0 h-0.5 w-0 bg-orange-600 transition-all group-hover:w-full" />
+              </Link>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-4">
+            <ThemeToggle />
+            <div className="hidden lg:block">
+              <BlogSearch className="w-64" />
+            </div>
+            {isLoggedIn && (
+              <div className="relative" ref={notificationRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsNotificationsOpen((current) => !current)}
+                  className="relative flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white/50 text-slate-700 transition hover:bg-orange-50 hover:text-orange-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                >
+                  <Bell className="h-4 w-4" />
+                  {unreadCount > 0 && (
+                    <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-orange-600 ring-2 ring-white" />
+                  )}
+                </button>
+                {isNotificationsOpen && (
+                  <div className="absolute right-0 top-12 w-[min(24rem,88vw)] rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-2xl backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/95">
+                    <p className="px-3 pb-2 pt-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                      Notifications
+                    </p>
+                    {notifications.length === 0 ? (
+                      <p className="rounded-xl px-3 py-3 text-sm text-slate-600">No notifications yet.</p>
+                    ) : (
+                      <div className="max-h-96 space-y-1 overflow-y-auto">
+                        {notifications.map((notification) => (
+                          <button
+                            key={notification._id}
+                            type="button"
+                            onClick={() => handleNotificationClick(notification)}
+                            disabled={processingNotificationId === notification._id}
+                            className="flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-brand/5 disabled:pointer-events-none disabled:opacity-60"
+                          >
+                            <span
+                              className={`mt-2 h-2.5 w-2.5 rounded-full ${notification.isRead ? "bg-transparent" : "bg-rose-500"
+                                }`}
+                            />
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-sm font-medium text-slate-800">{notification.message}</span>
+                              <span className="mt-1 block text-xs text-slate-500">
+                                {new Date(notification.createdAt).toLocaleString()}
                               </span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-              {isLoggedIn && (
-                <div className="relative" ref={menuRef}>
-                  <button
-                    type="button"
-                    onClick={() => setIsMenuOpen((current) => !current)}
-                    className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-slate-700 transition hover:border-orange hover:text-orange"
-                  >
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-orange/10 text-orange">
-                      <User className="h-4 w-4" />
-                    </span>
-                    <ChevronDown className="h-4 w-4" />
-                  </button>
-                  {isMenuOpen && (
-                    <div className="absolute right-0 top-14 min-w-52 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
-                      {menuLinks.map((link) => (
-                        <Link
-                          key={link.href}
-                          href={link.href}
-                          onClick={() => setIsMenuOpen(false)}
-                          className="block rounded-xl px-4 py-3 text-sm text-slate-700 transition hover:bg-orange/5 hover:text-orange"
-                        >
-                          {link.label}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-            </nav>
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+            {isLoggedIn && (
+              <div className="relative" ref={menuRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsMenuOpen((current) => !current)}
+                  className="flex items-center gap-2 rounded-full border border-slate-200 bg-white/50 px-2 py-2 text-slate-700 transition hover:bg-orange-50 dark:border-slate-800 dark:bg-slate-900"
+                >
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-orange-600 text-white shadow-lg shadow-orange-500/20">
+                    <User className="h-3.5 w-3.5" />
+                  </span>
+                  <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+                </button>
+                {isMenuOpen && (
+                  <div className="absolute right-0 top-12 min-w-52 rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-2xl backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/95">
+                    {menuLinks.map((link) => (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        onClick={() => setIsMenuOpen(false)}
+                        className="block rounded-xl px-4 py-3 text-sm text-slate-700 transition hover:bg-brand/5 hover:text-brand"
+                      >
+                        {link.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
             <button
               type="button"
               onClick={() => setIsSearchModalOpen(true)}
-              className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:border-orange hover:text-orange lg:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:border-brand hover:text-brand lg:hidden"
               aria-label="Open search"
             >
               <Search className="h-5 w-5" />
@@ -273,7 +281,7 @@ export function SiteHeader() {
             <button
               type="button"
               onClick={() => setIsSidebarOpen(true)}
-              className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:border-orange hover:text-orange md:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:border-brand hover:text-brand md:hidden"
               aria-label="Open navigation menu"
             >
               <Menu className="h-5 w-5" />
@@ -307,7 +315,7 @@ export function SiteHeader() {
                 <p className="text-sm font-semibold uppercase tracking-[0.16em] text-slate-600">Search Blogs</p>
                 <button
                   type="button"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:border-orange hover:text-orange"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:border-brand hover:text-brand"
                   onClick={() => setIsSearchModalOpen(false)}
                   aria-label="Close search modal"
                 >
@@ -347,7 +355,7 @@ export function SiteHeader() {
                 <button
                   type="button"
                   onClick={() => setIsSidebarOpen(false)}
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:border-orange hover:text-orange"
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:border-brand hover:text-brand"
                   aria-label="Close navigation menu"
                 >
                   <X className="h-5 w-5" />
@@ -360,7 +368,7 @@ export function SiteHeader() {
                       <Link
                         href={link.href}
                         onClick={() => setIsSidebarOpen(false)}
-                        className="block rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 text-base font-semibold text-slate-700 transition hover:border-orange hover:bg-orange/5 hover:text-orange"
+                        className="block rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 text-base font-semibold text-slate-700 transition hover:border-brand hover:bg-brand/5 hover:text-brand"
                       >
                         {link.label}
                       </Link>
@@ -373,7 +381,7 @@ export function SiteHeader() {
                     variants={itemVariants}
                     className="mt-8 rounded-3xl bg-gradient-to-br from-orange/10 via-amber-50 to-sky/10 p-5"
                   >
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-orange">Join the platform</p>
+                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand">Join the platform</p>
                     <p className="mt-3 text-sm leading-7 text-slate-600">
                       Register to publish typing guides, software explainers, and computer-focused blog posts.
                     </p>

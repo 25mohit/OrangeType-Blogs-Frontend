@@ -171,7 +171,7 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
       <section className="page-shell py-14 max-sm:py-7">
         <form onSubmit={handleSubmit} className="section-card mx-auto max-w-4xl space-y-5 p-8 max-sm:p-4">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">
               {mode === "edit" ? "Edit your blog" : "Publish a blog"}
             </p>
             <h1 className="mt-3 font-display text-4xl font-semibold text-ink">
@@ -190,7 +190,7 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
               value={title}
               maxLength={BLOG_TITLE_MAX_LENGTH}
               onChange={(event) => setTitle(event.target.value)}
-              className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
+              className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
             />
             <p className="mt-2 text-xs text-slate-500">
               Recommended max: {BLOG_TITLE_MAX_LENGTH} characters. {title.length}/{BLOG_TITLE_MAX_LENGTH}
@@ -203,7 +203,7 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
               value={excerpt}
               maxLength={BLOG_EXCERPT_MAX_LENGTH}
               onChange={(event) => setExcerpt(event.target.value)}
-              className="min-h-24 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
+              className="min-h-24 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
             />
             <p className="mt-2 text-xs text-slate-500">
               Recommended max: {BLOG_EXCERPT_MAX_LENGTH} characters. {excerpt.length}/{BLOG_EXCERPT_MAX_LENGTH}
@@ -219,7 +219,7 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
               <select
                 value={selectedCategory}
                 onChange={(event) => setSelectedCategory(event.target.value)}
-                className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-orange"
+                className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-brand"
               >
                 {categories.length > 0 ? (
                   categories.map((category) => (
@@ -238,7 +238,7 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
                 name="coverImage"
                 value={coverImage}
                 onChange={(event) => setCoverImage(event.target.value)}
-                className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
+                className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
               />
             </label>
           </div>
@@ -249,7 +249,7 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
               value={tagsInput}
               onChange={(event) => setTagsInput(event.target.value)}
               placeholder="typing, productivity, software"
-              className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
+              className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
             />
 
             <p className="mt-2 text-xs text-slate-500">Seperate tags with a comma</p>
@@ -265,7 +265,7 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
             {mode === "edit" && (
               <Link
                 href={`/preview/${currentSlug}`}
-                className="rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
+                className="rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand"
               >
                 Back to Preview
               </Link>

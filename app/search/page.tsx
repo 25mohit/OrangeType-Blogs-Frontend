@@ -26,7 +26,7 @@ function HighlightText({ text, query }: { text: string; query: string }) {
     <>
       {parts.map((part, index) =>
         part.toLowerCase() === normalizedQuery.toLowerCase() ? (
-          <mark key={`${part}-${index}`} className="rounded bg-orange/20 px-1 text-current">
+          <mark key={`${part}-${index}`} className="rounded bg-brand/20 px-1 text-current">
             {part}
           </mark>
         ) : (
@@ -71,7 +71,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                   <span>{post.category}</span>
                   <span>{post.readTime}</span>
                 </div>
-                <Link href={`/blog/${post.slug}`} className="block text-xl font-semibold text-ink transition hover:text-orange">
+                <Link href={`/blog/${post.slug}`} className="block text-xl font-semibold text-ink transition hover:text-brand">
                   <HighlightText text={post.title} query={query} />
                 </Link>
                 <p className="text-sm leading-7 text-slate-600">

@@ -37,7 +37,7 @@ export default function ForgotPasswordPage() {
     <>
     <section className="page-shell py-14 max-sm:py-7">
       <form onSubmit={handleSubmit} className="section-card mx-auto max-w-xl space-y-5 p-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">Forgot password</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">Forgot password</p>
         <h1 className="font-display text-4xl font-semibold text-ink">Send a password reset link</h1>
         <p className="text-sm leading-7 text-slate-600">
           Enter the email address associated with your account and we&apos;ll send you a reset link.
@@ -49,7 +49,7 @@ export default function ForgotPasswordPage() {
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-orange"
+            className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
           />
         </label>
         <button
@@ -62,7 +62,7 @@ export default function ForgotPasswordPage() {
         {message && <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{message}</p>}
         <p className="text-center text-sm text-slate-600">
           Back to{" "}
-          <Link href="/login" className="font-semibold text-orange transition hover:text-ink">
+          <Link href="/login" className="font-semibold text-brand transition hover:text-ink">
             Login
           </Link>
         </p>
