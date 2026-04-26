@@ -68,7 +68,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
           description="Browse the public articles this writer has published on OrangeType Blogs."
         />
         {profile.posts.length > 0 ? (
-          <div className="mt-12 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+          <div className="mt-8 sm:mt-12 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
             {profile.posts.map((post) => (
               <PostCard key={post._id} post={post} />
             ))}

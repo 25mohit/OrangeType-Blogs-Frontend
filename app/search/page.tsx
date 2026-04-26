@@ -60,7 +60,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       ) : results.length === 0 ? (
         <div className="mt-12 section-card p-6 text-sm text-slate-600">No blogs matched your search.</div>
       ) : (
-        <div className="mt-12 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-8 sm:mt-12 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
           {results.map((post) => (
             <article key={post._id} className="group premium-card flex flex-col overflow-hidden">
               <div className="relative aspect-[16/10] overflow-hidden">

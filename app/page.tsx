@@ -40,7 +40,7 @@ export default async function HomePage() {
             title="Handpicked for you"
             description="Our editors' favorite picks from the week."
           />
-          <div className="mt-12 grid gap-10 lg:grid-cols-3">
+          <div className="mt-8 sm:mt-12 grid gap-10 lg:grid-cols-3">
             {featured.map((post) => (
               <PostCard key={post._id} post={post} />
             ))}
@@ -50,7 +50,7 @@ export default async function HomePage() {
 
       {/* Main Feed */}
       <section className="page-shell py-12 sm:py-24 border-t border-slate-100 dark:border-slate-800">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-16">
           <SectionHeading
             eyebrow="Latest from the community"
             title="Explore fresh perspectives"
