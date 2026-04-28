@@ -62,6 +62,24 @@ export async function getPosts(): Promise<BlogPost[]> {
   });
 }
 
+export async function getPaginatedPosts(params?: { page?: number; limit?: number; category?: string }): Promise<{
+  posts: BlogPost[];
+  pagination: { page: number; totalPages: number; totalPosts: number; limit: number };
+  availableCategories: string[];
+} | undefined> {
+  const query = new URLSearchParams();
+  if (params?.page) query.append("page", String(params.page));
+  if (params?.limit) query.append("limit", String(params.limit));
+  if (params?.category) query.append("category", params.category);
+
+  const queryString = query.toString();
+  const endpoint = `/blogs${queryString ? `?${queryString}` : ""}`;
+
+  return safeGetJson<any>(endpoint, undefined, {
+    next: { revalidate: 300, tags: ["blogs"] }
+  });
+}
+
 export async function getTopWriters(): Promise<TopWriter[]> {
   return safeGetJson<TopWriter[]>("/users/top-writers", [], {
     next: { revalidate: 600, tags: ["top-writers"] }
