@@ -97,28 +97,30 @@ export default function ProfileTabs({
         </div>
       </section>
       {currentTabCount > 0 && (
-        <div className="flex justify-end flex-wrap items-center gap-2 w-full">
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedCategory("");
-              setCurrentPage(1);
-            }}
-            className={`relative rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${selectedCategory === "" ? "text-white" : "text-slate-600 hover:text-brand"
-              }`}
-          >
-            <span className="relative z-10">All</span>
-            {selectedCategory === "" && (
-              <motion.div
-                layoutId="activeCategory"
-                className="absolute inset-0 rounded-full bg-ink"
-                transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-              />
-            )}
-            {selectedCategory !== "" && (
-              <div className="absolute inset-0 rounded-full border border-slate-200" />
-            )}
-          </button>
+        <div className="flex max-sm:justify-start justify-end flex-wrap items-center gap-2 w-full">
+          {(data?.availableCategories || []).length > 1 && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory("");
+                setCurrentPage(1);
+              }}
+              className={`relative max-sm:px-2 max-sm:py-1 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${selectedCategory === "" ? "text-white" : "text-slate-600 hover:text-brand"
+                }`}
+            >
+              <span className="relative z-10">All</span>
+              {selectedCategory === "" && (
+                <motion.div
+                  layoutId="activeCategory"
+                  className="absolute inset-0 rounded-full bg-ink"
+                  transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                />
+              )}
+              {selectedCategory !== "" && (
+                <div className="absolute inset-0 rounded-full border border-slate-200" />
+              )}
+            </button>
+          )}
 
           {(data?.availableCategories || []).map((catName) => {
             const isActive = selectedCategory === catName;
@@ -130,7 +132,7 @@ export default function ProfileTabs({
                   setSelectedCategory(catName);
                   setCurrentPage(1);
                 }}
-                className={`relative rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${isActive ? "text-white" : "text-slate-600 hover:text-brand"
+                className={`relative max-sm:px-2 max-sm:py-1 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${isActive ? "text-white" : "text-slate-600 hover:text-brand"
                   }`}
               >
                 <span className="relative z-10">{catName}</span>
