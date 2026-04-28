@@ -10,7 +10,7 @@ import {
   PublicUser
 } from "@/lib/types";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
 export type BlogReactionState = {
   likesCount: number;
@@ -58,6 +58,24 @@ async function safeGetJson<T>(
 
 export async function getPosts(): Promise<BlogPost[]> {
   return safeGetJson<BlogPost[]>("/blogs", [], {
+    next: { revalidate: 300, tags: ["blogs"] }
+  });
+}
+
+export async function getPaginatedPosts(params?: { page?: number; limit?: number; category?: string }): Promise<{
+  posts: BlogPost[];
+  pagination: { page: number; totalPages: number; totalPosts: number; limit: number };
+  availableCategories: string[];
+} | undefined> {
+  const query = new URLSearchParams();
+  if (params?.page) query.append("page", String(params.page));
+  if (params?.limit) query.append("limit", String(params.limit));
+  if (params?.category) query.append("category", params.category);
+
+  const queryString = query.toString();
+  const endpoint = `/blogs${queryString ? `?${queryString}` : ""}`;
+
+  return safeGetJson<any>(endpoint, undefined, {
     next: { revalidate: 300, tags: ["blogs"] }
   });
 }
@@ -361,8 +379,19 @@ export async function getProfile(
   return parseJsonResponse(response);
 }
 
-export async function getPublicProfile(publicId: string): Promise<PublicProfileResponse | undefined> {
-  return safeGetJson<PublicProfileResponse | undefined>(`/users/public/${publicId}`, undefined, {
+export async function getPublicProfile(
+  publicId: string,
+  params?: { page?: number; limit?: number; category?: string }
+): Promise<PublicProfileResponse | undefined> {
+  const query = new URLSearchParams();
+  if (params?.page) query.append("page", String(params.page));
+  if (params?.limit) query.append("limit", String(params.limit));
+  if (params?.category) query.append("category", params.category);
+
+  const queryString = query.toString();
+  const endpoint = `/users/public/${publicId}${queryString ? `?${queryString}` : ""}`;
+
+  return safeGetJson<PublicProfileResponse | undefined>(endpoint, undefined, {
     next: { revalidate: 300, tags: [`public-profile:${publicId}`, "blogs"] }
   });
 }

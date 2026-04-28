@@ -1,13 +1,12 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { PostCard } from "@/components/post-card";
-import { SectionHeading } from "@/components/section-heading";
 import { getPublicProfile } from "@/lib/api";
 import { PublicWriterProfileSrOnlySupplement } from "@/components/seo-sr-only-supplements";
 import { buildPublicWriterMetadata } from "@/lib/seo-metadata";
 import { Dribbble, Github, Gitlab, Globe, Instagram, Linkedin, Twitter } from "lucide-react";
 import Link from "next/link";
 import { PublicFollowButton } from "@/components/public-follow-button";
+import PublicProfileBlogs from "@/components/public-profile-blogs";
 
 export async function generateMetadata({
   params,
@@ -112,22 +111,13 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
         </div>
       </div>
 
-      <div className="py-8 sm:py-14">
-        <SectionHeading
-          eyebrow="Published writing"
-          title={`Stories from ${profile.user.name}`}
-          description="Browse the public articles this writer has published on OrangeType Blogs."
-        />
-        {profile.posts.length > 0 ? (
-          <div className="mt-8 sm:mt-12 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
-            {profile.posts.map((post) => (
-              <PostCard key={post._id} post={post} />
-            ))}
-          </div>
-        ) : (
-          <div className="section-card p-6 text-sm text-slate-600">No blogs to show.</div>
-        )}
-      </div>
+      <PublicProfileBlogs
+        initialPosts={profile.posts}
+        initialPagination={profile.pagination || { page: 1, totalPages: 1, totalPosts: profile.posts.length, limit: 9 }}
+        availableCategories={profile.availableCategories || []}
+        publicId={publicId}
+        writerName={profile.user.name}
+      />
       <PublicWriterProfileSrOnlySupplement writerName={profile.user.name} />
     </section>
   );

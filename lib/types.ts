@@ -156,4 +156,11 @@ export type PublicProfileResponse = {
     followers: number;
   };
   posts: BlogPost[];
+  availableCategories?: string[];
+  pagination?: {
+    page: number;
+    totalPages: number;
+    totalPosts: number;
+    limit: number;
+  };
 };

@@ -1,7 +1,7 @@
-import { PostCard } from "@/components/post-card";
 import { SectionHeading } from "@/components/section-heading";
-import { getPosts } from "@/lib/api";
+import { getPaginatedPosts } from "@/lib/api";
 import type { Metadata } from "next";
+import LatestPostsBlogs from "@/components/latest-posts-blogs";
 
 export const metadata: Metadata = {
   title: "Latest Posts",
@@ -9,8 +9,11 @@ export const metadata: Metadata = {
 };
 
 export default async function LatestPostsPage() {
-  const posts = await getPosts();
-  const latestPosts = [...posts].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
+  const data = await getPaginatedPosts({ page: 1, limit: 9 });
+
+  const posts = data?.posts || [];
+  const pagination = data?.pagination || { page: 1, totalPages: 1, totalPosts: posts.length, limit: 9 };
+  const availableCategories = data?.availableCategories || [];
 
   return (
     <section className="page-shell py-10">
@@ -19,15 +22,12 @@ export default async function LatestPostsPage() {
         title="All latest blogs"
         description="Newest writing from contributors across typing, software, productivity, and computer workflows."
       />
-      {latestPosts.length > 0 ? (
-        <div className="mt-8 sm:mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {latestPosts.map((post) => (
-            <PostCard key={post._id} post={post} />
-          ))}
-        </div>
-      ) : (
-        <div className="section-card p-6 text-sm text-slate-600">No blogs to show.</div>
-      )}
+
+      <LatestPostsBlogs
+        initialPosts={posts}
+        initialPagination={pagination}
+        availableCategories={availableCategories}
+      />
     </section>
   );
 }
