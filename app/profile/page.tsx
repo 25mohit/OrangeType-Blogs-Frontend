@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Dribbble, Github, Gitlab, Globe, Instagram, Linkedin, Twitter } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import DatePicker from "react-datepicker";
@@ -155,28 +155,30 @@ export default function ProfilePage() {
     setToken(authToken);
   }, [router]);
 
-  useEffect(() => {
+  const loadProfileData = useCallback(async () => {
     if (!token) return;
-
-    async function loadProfileData() {
-      setLoading(true);
-      try {
-        const result = await getProfile(token, {
-          status: activeBlogTab,
-          category: selectedCategory || undefined,
-          page: currentPage,
-          limit: 10
-        });
-        setData(result);
-      } catch (loadError) {
-        setError(loadError instanceof Error ? loadError.message : "Unable to load your profile.");
-      } finally {
-        setLoading(false);
+    setLoading(true);
+    try {
+      const result = await getProfile(token, {
+        status: activeBlogTab,
+        category: selectedCategory || undefined,
+        page: currentPage,
+        limit: 10
+      });
+      setData(result);
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : "Unable to load your profile.");
+    } finally {
+      setLoading(false);
     }
-
-    loadProfileData();
   }, [token, activeBlogTab, selectedCategory, currentPage]);
+
+  useEffect(() => {
+    loadProfileData();
+  }, [loadProfileData]);
 
   useEffect(() => {
     if (typeof window === "undefined") {
@@ -217,31 +219,8 @@ export default function ProfilePage() {
     setError("");
 
     try {
-      const result = await updateBlogStatus(token, slug, status);
-
-      setData((current) => {
-        if (!current) {
-          return current;
-        }
-
-        const nextPosts = current.posts.map((post) =>
-          post.slug === slug ? { ...post, status: result.blog.status } : post
-        );
-
-        return {
-          ...current,
-          posts: nextPosts,
-          stats: {
-            drafts: nextPosts.filter((post) => post.status === "draft").length,
-            scheduled: nextPosts.filter((post) => post.status === "scheduled").length,
-            published: nextPosts.filter((post) => post.status === "published").length,
-            inactive: nextPosts.filter((post) => post.status === "inactive").length,
-            totalViews: nextPosts.reduce((sum, post) => sum + post.views, 0),
-            followers: current.stats.followers,
-            following: current.stats.following
-          }
-        };
-      });
+      await updateBlogStatus(token, slug, status);
+      await loadProfileData();
     } catch (statusError) {
       setError(statusError instanceof Error ? statusError.message : "Unable to update blog status.");
     } finally {
@@ -373,30 +352,7 @@ export default function ProfilePage() {
 
     try {
       const result = await schedulePost(post.slug, token, selectedDate.toISOString());
-
-      setData((current) => {
-        if (!current) {
-          return current;
-        }
-
-        const nextPosts = current.posts.map((item) =>
-          item.slug === post.slug ? { ...item, ...result.blog } : item
-        );
-
-        return {
-          ...current,
-          posts: nextPosts,
-          stats: {
-            drafts: nextPosts.filter((item) => item.status === "draft").length,
-            scheduled: nextPosts.filter((item) => item.status === "scheduled").length,
-            published: nextPosts.filter((item) => item.status === "published").length,
-            inactive: nextPosts.filter((item) => item.status === "inactive").length,
-            totalViews: nextPosts.reduce((sum, item) => sum + item.views, 0),
-            followers: current.stats.followers,
-            following: current.stats.following
-          }
-        };
-      });
+      await loadProfileData();
       setScheduleValues((current) => ({
         ...current,
         [post.slug]: toDatePickerValue(result.blog.scheduledFor)
@@ -437,6 +393,11 @@ export default function ProfilePage() {
       </section>
     );
   }
+
+  const currentTabCount = activeBlogTab === "published" ? (data?.stats?.published || 0) :
+                         activeBlogTab === "draft" ? (data?.stats?.drafts || 0) :
+                         activeBlogTab === "scheduled" ? (data?.stats?.scheduled || 0) :
+                         (data?.stats?.inactive || 0);
 
   return (
     <section className="page-shell py-14 max-sm:py-7">
@@ -581,58 +542,60 @@ export default function ProfilePage() {
 
             </div>
           </section>
-          <div className="flex justify-end flex-wrap items-center gap-2 w-full">
-            {/* <span className="text-xs font-bold uppercase tracking-widest text-slate-400 mr-2">Filter by:</span> */}
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedCategory("");
-                setCurrentPage(1);
-              }}
-              className={`relative rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${selectedCategory === "" ? "text-white" : "text-slate-600 hover:text-brand"
-                }`}
-            >
-              <span className="relative z-10">All</span>
-              {selectedCategory === "" && (
-                <motion.div
-                  layoutId="activeCategory"
-                  className="absolute inset-0 rounded-full bg-ink"
-                  transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                />
-              )}
-              {selectedCategory !== "" && (
-                <div className="absolute inset-0 rounded-full border border-slate-200" />
-              )}
-            </button>
+          {currentTabCount > 0 && (
+            <div className="flex justify-end flex-wrap items-center gap-2 w-full">
+              {/* <span className="text-xs font-bold uppercase tracking-widest text-slate-400 mr-2">Filter by:</span> */}
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory("");
+                  setCurrentPage(1);
+                }}
+                className={`relative rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${selectedCategory === "" ? "text-white" : "text-slate-600 hover:text-brand"
+                  }`}
+              >
+                <span className="relative z-10">All</span>
+                {selectedCategory === "" && (
+                  <motion.div
+                    layoutId="activeCategory"
+                    className="absolute inset-0 rounded-full bg-ink"
+                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                  />
+                )}
+                {selectedCategory !== "" && (
+                  <div className="absolute inset-0 rounded-full border border-slate-200" />
+                )}
+              </button>
 
-            {(data?.availableCategories || []).map((catName) => {
-              const isActive = selectedCategory === catName;
-              return (
-                <button
-                  key={catName}
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategory(catName);
-                    setCurrentPage(1);
-                  }}
-                  className={`relative rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${isActive ? "text-white" : "text-slate-600 hover:text-brand"
-                    }`}
-                >
-                  <span className="relative z-10">{catName}</span>
-                  {isActive && (
-                    <motion.div
-                      layoutId="activeCategory"
-                      className="absolute inset-0 rounded-full bg-ink"
-                      transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                    />
-                  )}
-                  {!isActive && (
-                    <div className="absolute inset-0 rounded-full border border-slate-200" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
+              {(data?.availableCategories || []).map((catName) => {
+                const isActive = selectedCategory === catName;
+                return (
+                  <button
+                    key={catName}
+                    type="button"
+                    onClick={() => {
+                      setSelectedCategory(catName);
+                      setCurrentPage(1);
+                    }}
+                    className={`relative rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${isActive ? "text-white" : "text-slate-600 hover:text-brand"
+                      }`}
+                  >
+                    <span className="relative z-10">{catName}</span>
+                    {isActive && (
+                      <motion.div
+                        layoutId="activeCategory"
+                        className="absolute inset-0 rounded-full bg-ink"
+                        transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                      />
+                    )}
+                    {!isActive && (
+                      <div className="absolute inset-0 rounded-full border border-slate-200" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {activeBlogTab === "scheduled" ? (
             <section className="section-card p-8">
               <div className="mb-6">
