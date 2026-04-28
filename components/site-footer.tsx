@@ -84,7 +84,7 @@ export function SiteFooter() {
           <div className="flex gap-6 text-[10px] font-bold uppercase tracking-widest text-slate-400">
             <span className="cursor-pointer hover:text-slate-600">Status</span>
             <span className="cursor-pointer hover:text-slate-600">RSS Feed</span>
-            <span className="cursor-pointer hover:text-slate-600">Sitemap</span>
+            <Link href="/sitemap" className="hover:text-slate-600">Sitemap</Link>
           </div>
         </div>
       </div>
