@@ -54,8 +54,8 @@ function BlogGroup({
             <p className="rounded-2xl bg-slate-50 px-4 py-4 text-sm text-slate-600">{emptyText}</p>
           ) : (
             <div className="space-y-4">
-          {posts.map((post) => (
-            <article key={post._id} className="rounded-2xl 
+              {posts.map((post) => (
+                <article key={post._id} className="rounded-2xl 
               border border-slate-200 
               p-5
 
@@ -64,56 +64,56 @@ function BlogGroup({
               max-sm:border-slate-200 
               max-sm:rounded-none 
               max-sm:px-0">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm font-semibold text-brand">{post.category}</p>
-                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
-                  {post.status}
-                </span>
-              </div>
-              <Link
-                href={post.status === "published" ? `/blog/${post.slug}` : `/preview/${post.slug}`}
-                className="mt-3 block text-xl font-semibold text-ink transition hover:text-brand"
-              >
-                {post.title}
-              </Link>
-              <p className="mt-2 text-sm leading-7 text-slate-600">{post.excerpt}</p>
-              <div className="mt-4 flex flex-wrap gap-4 text-sm text-slate-500">
-                <span>{post.readTime}</span>
-                <span>{post.views.toLocaleString()} views</span>
-              </div>
-              <div className="mt-5 flex flex-wrap gap-3">
-                <Link
-                  href={post.status === "published" ? `/blog/${post.slug}` : `/preview/${post.slug}`}
-                  className={`rounded-full border border-slate-300 px-4 py-2 text-sm ${buttonClassForSmallScreen} font-semibold text-slate-700 transition hover:border-brand hover:text-orange`}>
-                  {post.status === "published" ? "View Blog" : post.status === "draft" ? "Open Draft" : "Open Preview"}
-                </Link>
-                <Link
-                  href={`/edit/${post.slug}`}
-                  className={`rounded-full border border-slate-300 px-4 py-2 text-sm ${buttonClassForSmallScreen} font-semibold text-slate-700 transition hover:border-brand hover:text-orange`}>
-                  Edit Blog
-                </Link>
-                {post.status === "published" && (
-                  <button
-                    type="button"
-                    onClick={() => onStatusChange(post.slug, "inactive")}
-                    disabled={processingSlug === post.slug}
-                    className={`rounded-full bg-ink px-4 py-2 text-sm ${buttonClassForSmallScreen} font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60`}>
-                    {processingSlug === post.slug ? "Updating..." : "Move to Inactive"}
-                  </button>
-                )}
-                {post.status === "inactive" && (
-                  <button
-                    type="button"
-                    onClick={() => onStatusChange(post.slug, "published")}
-                    disabled={processingSlug === post.slug}
-                    className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60"
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-sm font-semibold text-brand">{post.category}</p>
+                    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
+                      {post.status}
+                    </span>
+                  </div>
+                  <Link
+                    href={post.status === "published" ? `/blog/${post.slug}` : `/preview/${post.slug}`}
+                    className="mt-3 block text-xl font-semibold text-ink transition hover:text-brand"
                   >
-                    {processingSlug === post.slug ? "Updating..." : "Publish Again"}
-                  </button>
-                )}
-              </div>
-            </article>
-          ))}
+                    {post.title}
+                  </Link>
+                  <p className="mt-2 text-sm leading-7 text-slate-600">{post.excerpt}</p>
+                  <div className="mt-4 flex flex-wrap gap-4 text-sm text-slate-500">
+                    <span>{post.readTime}</span>
+                    <span>{post.views.toLocaleString()} views</span>
+                  </div>
+                  <div className="mt-5 flex flex-wrap gap-3">
+                    <Link
+                      href={post.status === "published" ? `/blog/${post.slug}` : `/preview/${post.slug}`}
+                      className={`rounded-full border border-slate-300 px-4 py-2 text-sm ${buttonClassForSmallScreen} font-semibold text-slate-700 transition hover:border-brand hover:text-orange`}>
+                      {post.status === "published" ? "View Blog" : post.status === "draft" ? "Open Draft" : "Open Preview"}
+                    </Link>
+                    <Link
+                      href={`/edit/${post.slug}`}
+                      className={`rounded-full border border-slate-300 px-4 py-2 text-sm ${buttonClassForSmallScreen} font-semibold text-slate-700 transition hover:border-brand hover:text-orange`}>
+                      Edit Blog
+                    </Link>
+                    {post.status === "published" && (
+                      <button
+                        type="button"
+                        onClick={() => onStatusChange(post.slug, "inactive")}
+                        disabled={processingSlug === post.slug}
+                        className={`rounded-full bg-ink px-4 py-2 text-sm ${buttonClassForSmallScreen} font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60`}>
+                        {processingSlug === post.slug ? "Updating..." : "Move to Inactive"}
+                      </button>
+                    )}
+                    {post.status === "inactive" && (
+                      <button
+                        type="button"
+                        onClick={() => onStatusChange(post.slug, "published")}
+                        disabled={processingSlug === post.slug}
+                        className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60"
+                      >
+                        {processingSlug === post.slug ? "Updating..." : "Publish Again"}
+                      </button>
+                    )}
+                  </div>
+                </article>
+              ))}
             </div>
           )}
         </motion.div>
@@ -542,9 +542,9 @@ export default function ProfilePage() {
               <div className="flex flex-wrap gap-3">
                 {(["published", "draft", "scheduled", "inactive"] as BlogTab[]).map((tab) => {
                   const count = tab === "published" ? (data.stats.published || 0) :
-                               tab === "draft" ? (data.stats.drafts || 0) :
-                               tab === "scheduled" ? (data.stats.scheduled || 0) :
-                               (data.stats.inactive || 0);
+                    tab === "draft" ? (data.stats.drafts || 0) :
+                      tab === "scheduled" ? (data.stats.scheduled || 0) :
+                        (data.stats.inactive || 0);
                   const label = tab.charAt(0).toUpperCase() + tab.slice(1);
                   const isActive = activeBlogTab === tab;
 
@@ -553,9 +553,8 @@ export default function ProfilePage() {
                       key={tab}
                       type="button"
                       onClick={() => handleTabChange(tab)}
-                      className={`relative rounded-full px-6 py-2.5 text-sm ${buttonClassForSmallScreen} font-semibold transition-colors duration-200 ${
-                        isActive ? "text-white" : "text-slate-600 hover:text-brand"
-                      }`}
+                      className={`relative rounded-full px-6 py-2.5 text-sm ${buttonClassForSmallScreen} font-semibold transition-colors duration-200 ${isActive ? "text-white" : "text-slate-600 hover:text-brand"
+                        }`}
                     >
                       <span className="relative z-10">
                         {label} ({count})
@@ -575,66 +574,65 @@ export default function ProfilePage() {
                 })}
               </div>
 
-            {/* Divider */}
-            <div className="h-px bg-slate-100 my-4 w-full" />
+              {/* Divider */}
+              {/* <div className="h-px bg-slate-100 my-4 w-full" /> */}
 
-            {/* Row 2: Category Chips */}
-            <div className="flex flex-wrap items-center gap-2 w-full">
-              <span className="text-xs font-bold uppercase tracking-widest text-slate-400 mr-2">Filter by:</span>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedCategory("");
-                  setCurrentPage(1);
-                }}
-                className={`relative rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${
-                  selectedCategory === "" ? "text-white" : "text-slate-600 hover:text-brand"
-                }`}
-              >
-                <span className="relative z-10">All</span>
-                {selectedCategory === "" && (
-                  <motion.div
-                    layoutId="activeCategory"
-                    className="absolute inset-0 rounded-full bg-ink"
-                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                  />
-                )}
-                {selectedCategory !== "" && (
-                  <div className="absolute inset-0 rounded-full border border-slate-200" />
-                )}
-              </button>
+              {/* Row 2: Category Chips */}
 
-              {(data?.availableCategories || []).map((catName) => {
-                const isActive = selectedCategory === catName;
-                return (
-                  <button
-                    key={catName}
-                    type="button"
-                    onClick={() => {
-                      setSelectedCategory(catName);
-                      setCurrentPage(1);
-                    }}
-                    className={`relative rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${
-                      isActive ? "text-white" : "text-slate-600 hover:text-brand"
-                    }`}
-                  >
-                    <span className="relative z-10">{catName}</span>
-                    {isActive && (
-                      <motion.div
-                        layoutId="activeCategory"
-                        className="absolute inset-0 rounded-full bg-ink"
-                        transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                      />
-                    )}
-                    {!isActive && (
-                      <div className="absolute inset-0 rounded-full border border-slate-200" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
             </div>
           </section>
+          <div className="flex justify-end flex-wrap items-center gap-2 w-full">
+            {/* <span className="text-xs font-bold uppercase tracking-widest text-slate-400 mr-2">Filter by:</span> */}
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory("");
+                setCurrentPage(1);
+              }}
+              className={`relative rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${selectedCategory === "" ? "text-white" : "text-slate-600 hover:text-brand"
+                }`}
+            >
+              <span className="relative z-10">All</span>
+              {selectedCategory === "" && (
+                <motion.div
+                  layoutId="activeCategory"
+                  className="absolute inset-0 rounded-full bg-ink"
+                  transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                />
+              )}
+              {selectedCategory !== "" && (
+                <div className="absolute inset-0 rounded-full border border-slate-200" />
+              )}
+            </button>
+
+            {(data?.availableCategories || []).map((catName) => {
+              const isActive = selectedCategory === catName;
+              return (
+                <button
+                  key={catName}
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategory(catName);
+                    setCurrentPage(1);
+                  }}
+                  className={`relative rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${isActive ? "text-white" : "text-slate-600 hover:text-brand"
+                    }`}
+                >
+                  <span className="relative z-10">{catName}</span>
+                  {isActive && (
+                    <motion.div
+                      layoutId="activeCategory"
+                      className="absolute inset-0 rounded-full bg-ink"
+                      transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                    />
+                  )}
+                  {!isActive && (
+                    <div className="absolute inset-0 rounded-full border border-slate-200" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
           {activeBlogTab === "scheduled" ? (
             <section className="section-card p-8">
               <div className="mb-6">
