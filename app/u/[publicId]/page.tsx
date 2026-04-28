@@ -111,7 +111,13 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
         </div>
       </div>
 
-      <PublicProfileBlogs posts={profile.posts} writerName={profile.user.name} />
+      <PublicProfileBlogs
+        initialPosts={profile.posts}
+        initialPagination={profile.pagination || { page: 1, totalPages: 1, totalPosts: profile.posts.length, limit: 9 }}
+        availableCategories={profile.availableCategories || []}
+        publicId={publicId}
+        writerName={profile.user.name}
+      />
       <PublicWriterProfileSrOnlySupplement writerName={profile.user.name} />
     </section>
   );
