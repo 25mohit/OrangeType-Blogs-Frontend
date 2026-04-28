@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default async function LatestPostsPage() {
   const data = await getPaginatedPosts({ page: 1, limit: 9 });
-  
+
   const posts = data?.posts || [];
   const pagination = data?.pagination || { page: 1, totalPages: 1, totalPosts: posts.length, limit: 9 };
   const availableCategories = data?.availableCategories || [];
@@ -22,8 +22,8 @@ export default async function LatestPostsPage() {
         title="All latest blogs"
         description="Newest writing from contributors across typing, software, productivity, and computer workflows."
       />
-      
-      <LatestPostsBlogs 
+
+      <LatestPostsBlogs
         initialPosts={posts}
         initialPagination={pagination}
         availableCategories={availableCategories}

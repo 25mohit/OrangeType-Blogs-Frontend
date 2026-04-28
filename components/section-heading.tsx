@@ -9,7 +9,7 @@ export function SectionHeading({ eyebrow, title, description, className = "" }: 
   return (
     <div className={`space-y-3 ${className}`}>
       {eyebrow && (
-        <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-orange-600">
+        <span className="text-xs font-bold uppercase tracking-[0.25em] text-orange-600">
           {eyebrow}
         </span>
       )}
@@ -17,7 +17,7 @@ export function SectionHeading({ eyebrow, title, description, className = "" }: 
         {title}
       </h2>
       {description && (
-        <p className="max-w-2xl text-lg text-slate-500">
+        <p className="mt-3 max-w-2xl text-slate-600">
           {description}
         </p>
       )}

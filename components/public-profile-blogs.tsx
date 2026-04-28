@@ -59,19 +59,18 @@ export default function PublicProfileBlogs({
 
   return (
     <div className="py-8 sm:py-14">
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-orange-600">Published writing</p>
-          <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
-            Stories from {writerName}
-          </h2>
-          <p className="mt-3 max-w-2xl text-slate-600">
-            Browse the public articles this writer has published on OrangeType Blogs.
-          </p>
-        </div>
+      <div>
+        <p className="text-xs font-bold uppercase tracking-[0.25em] text-orange-600">Published writing</p>
+        <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+          Stories from {writerName}
+        </h2>
+        <p className="mt-3 max-w-2xl text-slate-600">
+          Browse the public articles this writer has published on OrangeType Blogs.
+        </p>
       </div>
+
       {availableCategories.length > 0 && (
-        <div className="flex flex-wrap mt-6 items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2 mt-8 sm:mt-12">
           {availableCategories.length > 1 && (
             <button
               type="button"
