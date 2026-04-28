@@ -340,8 +340,18 @@ export async function socialLogin(payload: {
   return parseJsonResponse(response);
 }
 
-export async function getProfile(token: string): Promise<ProfileResponse> {
-  const response = await fetch(`${API_BASE}/users/profile`, {
+export async function getProfile(
+  token: string,
+  params?: { status?: string; category?: string; page?: number; limit?: number }
+): Promise<ProfileResponse> {
+  const query = new URLSearchParams();
+  if (params?.status) query.set("status", params.status);
+  if (params?.category) query.set("category", params.category);
+  if (params?.page) query.set("page", String(params.page));
+  if (params?.limit) query.set("limit", String(params.limit));
+
+  const queryString = query.toString() ? `?${query.toString()}` : "";
+  const response = await fetch(`${API_BASE}/users/profile${queryString}`, {
     headers: {
       Authorization: `Bearer ${token}`
     },

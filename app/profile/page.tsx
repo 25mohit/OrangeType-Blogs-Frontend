@@ -7,8 +7,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import DatePicker from "react-datepicker";
 import { ProfilePageSrOnlySupplement } from "@/components/seo-sr-only-supplements";
-import { getProfile, schedulePost, toggleBlogFavorite, toggleFollow, updateBlogStatus } from "@/lib/api";
-import { BlogPost, ProfileResponse } from "@/lib/types";
+import { getCategories, getProfile, schedulePost, toggleBlogFavorite, toggleFollow, updateBlogStatus } from "@/lib/api";
+import { BlogPost, Category, ProfileResponse } from "@/lib/types";
 
 const buttonClassForSmallScreen = 'max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit'
 type BlogTab = "draft" | "scheduled" | "published" | "inactive";
@@ -135,6 +135,9 @@ export default function ProfilePage() {
   const [processingScheduleSlug, setProcessingScheduleSlug] = useState("");
   const [scheduleValues, setScheduleValues] = useState<Record<string, Date | null>>({});
   const [activeBlogTab, setActiveBlogTab] = useState<BlogTab>("published");
+  const [selectedCategory, setSelectedCategory] = useState<string>("");
+  const [currentPage, setCurrentPage] = useState<number>(1);
+
   const statusLockRef = useRef(false);
   const favoriteLockRef = useRef(false);
   const followLockRef = useRef(false);
@@ -150,10 +153,20 @@ export default function ProfilePage() {
 
     const authToken = storedToken;
     setToken(authToken);
+  }, [router]);
 
-    async function loadProfile() {
+  useEffect(() => {
+    if (!token) return;
+
+    async function loadProfileData() {
+      setLoading(true);
       try {
-        const result = await getProfile(authToken);
+        const result = await getProfile(token, {
+          status: activeBlogTab,
+          category: selectedCategory || undefined,
+          page: currentPage,
+          limit: 10
+        });
         setData(result);
       } catch (loadError) {
         setError(loadError instanceof Error ? loadError.message : "Unable to load your profile.");
@@ -162,8 +175,8 @@ export default function ProfilePage() {
       }
     }
 
-    loadProfile();
-  }, [router]);
+    loadProfileData();
+  }, [token, activeBlogTab, selectedCategory, currentPage]);
 
   useEffect(() => {
     if (typeof window === "undefined") {
@@ -179,6 +192,7 @@ export default function ProfilePage() {
 
   function handleTabChange(nextTab: BlogTab) {
     setActiveBlogTab(nextTab);
+    setCurrentPage(1);
 
     const params = typeof window === "undefined"
       ? new URLSearchParams()
@@ -524,30 +538,90 @@ export default function ProfilePage() {
         <div className="space-y-6">
           {error && <div className="section-card p-4 text-sm text-rose-700">{error}</div>}
           <section className="section-card p-5 sm:p-6">
-            <div className="flex flex-wrap gap-3">
-              {(["published", "draft", "scheduled", "inactive"] as BlogTab[]).map((tab) => {
-                const count = tab === "published" ? published.length :
-                             tab === "draft" ? drafts.length :
-                             tab === "scheduled" ? scheduled.length :
-                             inactive.length;
-                const label = tab.charAt(0).toUpperCase() + tab.slice(1);
-                const isActive = activeBlogTab === tab;
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div className="flex flex-wrap gap-3">
+                {(["published", "draft", "scheduled", "inactive"] as BlogTab[]).map((tab) => {
+                  const count = tab === "published" ? (data.stats.published || 0) :
+                               tab === "draft" ? (data.stats.drafts || 0) :
+                               tab === "scheduled" ? (data.stats.scheduled || 0) :
+                               (data.stats.inactive || 0);
+                  const label = tab.charAt(0).toUpperCase() + tab.slice(1);
+                  const isActive = activeBlogTab === tab;
 
+                  return (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => handleTabChange(tab)}
+                      className={`relative rounded-full px-6 py-2.5 text-sm ${buttonClassForSmallScreen} font-semibold transition-colors duration-200 ${
+                        isActive ? "text-white" : "text-slate-600 hover:text-brand"
+                      }`}
+                    >
+                      <span className="relative z-10">
+                        {label} ({count})
+                      </span>
+                      {isActive && (
+                        <motion.div
+                          layoutId="activeTab"
+                          className="absolute inset-0 rounded-full bg-ink"
+                          transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                        />
+                      )}
+                      {!isActive && (
+                        <div className="absolute inset-0 rounded-full border border-slate-200" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+            {/* Divider */}
+            <div className="h-px bg-slate-100 my-4 w-full" />
+
+            {/* Row 2: Category Chips */}
+            <div className="flex flex-wrap items-center gap-2 w-full">
+              <span className="text-xs font-bold uppercase tracking-widest text-slate-400 mr-2">Filter by:</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory("");
+                  setCurrentPage(1);
+                }}
+                className={`relative rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${
+                  selectedCategory === "" ? "text-white" : "text-slate-600 hover:text-brand"
+                }`}
+              >
+                <span className="relative z-10">All</span>
+                {selectedCategory === "" && (
+                  <motion.div
+                    layoutId="activeCategory"
+                    className="absolute inset-0 rounded-full bg-ink"
+                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                  />
+                )}
+                {selectedCategory !== "" && (
+                  <div className="absolute inset-0 rounded-full border border-slate-200" />
+                )}
+              </button>
+
+              {(data?.availableCategories || []).map((catName) => {
+                const isActive = selectedCategory === catName;
                 return (
                   <button
-                    key={tab}
+                    key={catName}
                     type="button"
-                    onClick={() => handleTabChange(tab)}
-                    className={`relative rounded-full px-6 py-2.5 text-sm ${buttonClassForSmallScreen} font-semibold transition-colors duration-200 ${
+                    onClick={() => {
+                      setSelectedCategory(catName);
+                      setCurrentPage(1);
+                    }}
+                    className={`relative rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${
                       isActive ? "text-white" : "text-slate-600 hover:text-brand"
                     }`}
                   >
-                    <span className="relative z-10">
-                      {label} ({count})
-                    </span>
+                    <span className="relative z-10">{catName}</span>
                     {isActive && (
                       <motion.div
-                        layoutId="activeTab"
+                        layoutId="activeCategory"
                         className="absolute inset-0 rounded-full bg-ink"
                         transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                       />
@@ -558,6 +632,7 @@ export default function ProfilePage() {
                   </button>
                 );
               })}
+            </div>
             </div>
           </section>
           {activeBlogTab === "scheduled" ? (
@@ -634,7 +709,7 @@ export default function ProfilePage() {
                     ? "These blogs are live and visible publicly on the platform."
                     : "These blogs are stored but not currently active on the public site."
               }
-              posts={activePosts}
+              posts={data?.posts || []}
               emptyText={
                 activeBlogTab === "draft"
                   ? "You have no draft blogs yet."
@@ -645,6 +720,28 @@ export default function ProfilePage() {
               onStatusChange={handleStatusChange}
               processingSlug={processingSlug}
             />
+          )}
+
+          {data.pagination && data.pagination.totalPages > 1 && (
+            <div className="flex items-center justify-center gap-4 mt-8 py-4 bg-white rounded-2xl border border-slate-100 shadow-sm">
+              <button
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+                className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand disabled:opacity-40 disabled:pointer-events-none"
+              >
+                Previous
+              </button>
+              <span className="text-sm font-semibold text-slate-600">
+                Page {currentPage} of {data.pagination.totalPages}
+              </span>
+              <button
+                onClick={() => setCurrentPage((p) => Math.min(data.pagination!.totalPages, p + 1))}
+                disabled={currentPage === data.pagination.totalPages}
+                className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand disabled:opacity-40 disabled:pointer-events-none"
+              >
+                Next
+              </button>
+            </div>
           )}
           <section className="section-card p-8 max-sm:p-4">
             <div className="mb-6">

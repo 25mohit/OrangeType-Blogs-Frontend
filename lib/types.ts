@@ -137,6 +137,13 @@ export type ProfileResponse = {
     following: number;
   };
   posts: BlogPost[];
+  availableCategories?: string[];
+  pagination?: {
+    currentPage: number;
+    totalPages: number;
+    totalPosts: number;
+    limit: number;
+  };
   followingUsers: PublicUser[];
   favoritePosts: BlogPost[];
 };
