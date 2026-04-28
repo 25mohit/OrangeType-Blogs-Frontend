@@ -5,7 +5,6 @@ import { Dribbble, Github, Gitlab, Globe, Instagram, Linkedin, Twitter } from "l
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import DatePicker from "react-datepicker";
 import moment from "moment";
 import { ProfilePageSrOnlySupplement } from "@/components/seo-sr-only-supplements";
 import { getCategories, getProfile, schedulePost, toggleBlogFavorite, toggleFollow, updateBlogStatus } from "@/lib/api";

@@ -2,8 +2,8 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import { Calendar } from "lucide-react";
 import moment from "moment";
-import DatePicker from "react-datepicker";
 import { BlogPost } from "@/lib/types";
 import { schedulePost } from "@/lib/api";
 
@@ -88,35 +88,37 @@ export default function ProfileScheduled({
               <p className="mt-2 text-sm leading-7 text-slate-600">{post.excerpt}</p>
               <p className="mt-3 text-sm text-slate-500">
                 Scheduled for:{" "}
-                {post.scheduledFor ? moment(post.scheduledFor).format("MM-DD-YYYY hh:mm A") : "Not set"}
+                {post.scheduledFor ? moment(post.scheduledFor).format("MMMM Do YYYY, h:mm:ss a") : "Not set"}
               </p>
               <div className="mt-4 flex flex-wrap items-end gap-3">
-                <label className="w-full max-w-[240px]">
-                  <span className="mb-2 block text-sm font-medium text-slate-700">Reschedule Date</span>
-                  <DatePicker
-                    selected={scheduleValues[post.slug] ?? toDatePickerValue(post.scheduledFor)}
-                    onChange={(value: Date | null) =>
-                      setScheduleValues((current) => ({
-                        ...current,
-                        [post.slug]: value instanceof Date && !Number.isNaN(value.getTime()) ? value : null
-                      }))
-                    }
-                    showTimeSelect
-                    timeIntervals={15}
-                    minDate={new Date()}
-                    dateFormat="MM-dd-yyyy hh:mm aa"
-                    placeholderText="MM-DD-YYYY hh:mm AM/PM"
-                    className="profile-date-input"
-                    wrapperClassName="w-full"
-                    calendarClassName="profile-date-picker"
-                    popperClassName="profile-date-popover"
-                  />
-                </label>
+                <div className="w-full max-w-[220px]">
+                  <div className="relative w-full">
+                    <input
+                      type="datetime-local"
+                      value={
+                        scheduleValues[post.slug]
+                          ? moment(scheduleValues[post.slug]).format("YYYY-MM-DDTHH:mm")
+                          : post.scheduledFor
+                            ? moment(post.scheduledFor).format("YYYY-MM-DDTHH:mm")
+                            : ""
+                      }
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setScheduleValues((current) => ({
+                          ...current,
+                          [post.slug]: val ? new Date(val) : null
+                        }));
+                      }}
+                      min={moment().format("YYYY-MM-DDTHH:mm")}
+                      className="w-full cursor-pointer rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                    />
+                  </div>
+                </div>
                 <button
                   type="button"
                   onClick={() => handleReschedule(post)}
                   disabled={processingScheduleSlug === post.slug}
-                  className="rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60"
+                  className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60"
                 >
                   {processingScheduleSlug === post.slug ? "Updating..." : "Reschedule"}
                 </button>

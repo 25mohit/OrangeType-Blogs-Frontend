@@ -254,84 +254,84 @@ export default function AccountSettingsPage() {
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400 mb-6">Social Profiles</p>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-slate-500">Twitter URL</span>
+                  <span className="mb-2 block text-sm font-medium text-slate-700">Twitter URL</span>
                   <input
                     value={formData.socialLinks.twitter}
                     onChange={(e) => setFormData(c => ({ ...c, socialLinks: { ...c.socialLinks, twitter: e.target.value } }))}
                     placeholder="https://twitter.com/username"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand"
+                    className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-slate-500">LinkedIn URL</span>
+                  <span className="mb-2 block text-sm font-medium text-slate-700">LinkedIn URL</span>
                   <input
                     value={formData.socialLinks.linkedin}
                     onChange={(e) => setFormData(c => ({ ...c, socialLinks: { ...c.socialLinks, linkedin: e.target.value } }))}
                     placeholder="https://linkedin.com/in/username"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand"
+                    className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-slate-500">Instagram URL</span>
+                  <span className="mb-2 block text-sm font-medium text-slate-700">Instagram URL</span>
                   <input
                     value={formData.socialLinks.instagram}
                     onChange={(e) => setFormData(c => ({ ...c, socialLinks: { ...c.socialLinks, instagram: e.target.value } }))}
                     placeholder="https://instagram.com/username"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand"
+                    className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-slate-500">GitHub URL</span>
+                  <span className="mb-2 block text-sm font-medium text-slate-700">GitHub URL</span>
                   <input
                     value={formData.socialLinks.github}
                     onChange={(e) => setFormData(c => ({ ...c, socialLinks: { ...c.socialLinks, github: e.target.value } }))}
                     placeholder="https://github.com/username"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand"
+                    className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-slate-500">GitLab URL</span>
+                  <span className="mb-2 block text-sm font-medium text-slate-700">GitLab URL</span>
                   <input
                     value={formData.socialLinks.gitlab}
                     onChange={(e) => setFormData(c => ({ ...c, socialLinks: { ...c.socialLinks, gitlab: e.target.value } }))}
                     placeholder="https://gitlab.com/username"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand"
+                    className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-slate-500">Medium URL</span>
+                  <span className="mb-2 block text-sm font-medium text-slate-700">Medium URL</span>
                   <input
                     value={formData.socialLinks.medium}
                     onChange={(e) => setFormData(c => ({ ...c, socialLinks: { ...c.socialLinks, medium: e.target.value } }))}
                     placeholder="https://medium.com/@username"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand"
+                    className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-slate-500">Behance URL</span>
+                  <span className="mb-2 block text-sm font-medium text-slate-700">Behance URL</span>
                   <input
                     value={formData.socialLinks.behance}
                     onChange={(e) => setFormData(c => ({ ...c, socialLinks: { ...c.socialLinks, behance: e.target.value } }))}
                     placeholder="https://behance.net/username"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand"
+                    className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-slate-500">Dribbble URL</span>
+                  <span className="mb-2 block text-sm font-medium text-slate-700">Dribbble URL</span>
                   <input
                     value={formData.socialLinks.dribbble}
                     onChange={(e) => setFormData(c => ({ ...c, socialLinks: { ...c.socialLinks, dribbble: e.target.value } }))}
                     placeholder="https://dribbble.com/username"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand"
+                    className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
                   />
                 </label>
                 <label className="block sm:col-span-2">
-                  <span className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-slate-500">Personal Website</span>
+                  <span className="mb-2 block text-sm font-medium text-slate-700">Personal Website</span>
                   <input
                     value={formData.socialLinks.website}
                     onChange={(e) => setFormData(c => ({ ...c, socialLinks: { ...c.socialLinks, website: e.target.value } }))}
                     placeholder="https://yourwebsite.com"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-brand"
+                    className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
                   />
                 </label>
               </div>
