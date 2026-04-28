@@ -10,7 +10,7 @@ import {
   PublicUser
 } from "@/lib/types";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
 export type BlogReactionState = {
   likesCount: number;
