@@ -422,7 +422,7 @@ export default function ProfilePage() {
           ? published
           : inactive;
 
-  if (loading) {
+  if (loading && !data) {
     return (
       <section className="page-shell py-14 max-sm:py-7">
         <div className="section-card p-8 text-sm text-slate-600">Loading your profile...</div>
@@ -535,7 +535,7 @@ export default function ProfilePage() {
             </Link>
           </div>
         </aside>
-        <div className="space-y-6">
+        <div className={`space-y-6 transition-opacity duration-300 ${loading ? "opacity-50 pointer-events-none" : ""}`}>
           {error && <div className="section-card p-4 text-sm text-rose-700">{error}</div>}
           <section className="section-card p-5 sm:p-6">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
