@@ -53,17 +53,9 @@ function BlogGroup({
           {posts.length === 0 ? (
             <p className="rounded-2xl bg-slate-50 px-4 py-4 text-sm text-slate-600">{emptyText}</p>
           ) : (
-            <div className="space-y-4">
+            <div className="divide-y divide-slate-200">
               {posts.map((post) => (
-                <article key={post._id} className="rounded-2xl 
-              border border-slate-200 
-              p-5
-
-              max-sm:border-0 
-              max-sm:border-y 
-              max-sm:border-slate-200 
-              max-sm:rounded-none 
-              max-sm:px-0">
+                <article key={post._id} className="py-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="text-sm font-semibold text-brand">{post.category}</p>
                     <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
@@ -166,9 +158,6 @@ export default function ProfilePage() {
         limit: 10
       });
       setData(result);
-      if (typeof window !== "undefined") {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "Unable to load your profile.");
     } finally {
@@ -597,7 +586,7 @@ export default function ProfilePage() {
             </div>
           )}
           {activeBlogTab === "scheduled" ? (
-            <section className="section-card p-8">
+            <section className="section-card p-8 max-sm:p-4">
               <div className="mb-6">
                 <h2 className="font-display text-3xl font-semibold text-ink">Scheduled Blogs</h2>
                 <p className="mt-2 text-sm leading-7 text-slate-600">
@@ -607,9 +596,9 @@ export default function ProfilePage() {
               {scheduled.length === 0 ? (
                 <p className="rounded-2xl bg-slate-50 px-4 py-4 text-sm text-slate-600">You have no scheduled blogs.</p>
               ) : (
-                <div className="space-y-4">
+                <div className="divide-y divide-slate-200">
                   {scheduled.map((post) => (
-                    <article key={post._id} className="rounded-2xl border border-slate-200 p-5">
+                    <article key={post._id} className="py-5">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <p className="text-sm font-semibold text-brand">{post.category}</p>
                         <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
@@ -686,7 +675,12 @@ export default function ProfilePage() {
           {data.pagination && data.pagination.totalPages > 1 && (
             <div className="flex items-center justify-center gap-4 mt-8 py-4 bg-white rounded-2xl border border-slate-100 shadow-sm">
               <button
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                onClick={() => {
+                  setCurrentPage((p) => Math.max(1, p - 1));
+                  if (typeof window !== "undefined") {
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }
+                }}
                 disabled={currentPage === 1}
                 className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand disabled:opacity-40 disabled:pointer-events-none"
               >
@@ -696,7 +690,12 @@ export default function ProfilePage() {
                 Page {currentPage} of {data.pagination.totalPages}
               </span>
               <button
-                onClick={() => setCurrentPage((p) => Math.min(data.pagination!.totalPages, p + 1))}
+                onClick={() => {
+                  setCurrentPage((p) => Math.min(data.pagination!.totalPages, p + 1));
+                  if (typeof window !== "undefined") {
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }
+                }}
                 disabled={currentPage === data.pagination.totalPages}
                 className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand disabled:opacity-40 disabled:pointer-events-none"
               >
