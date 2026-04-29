@@ -52,7 +52,7 @@ export default function LatestPostsBlogs({
   return (
     <div className="mt-8 sm:mt-12">
       {availableCategories.length > 0 && (
-        <div className="flex flex-wrap items-center justify-end gap-2 mb-8">
+        <div className="flex max-sm:justify-start flex-wrap items-center justify-end gap-2 mb-8">
           {availableCategories.length > 1 && (
             <button
               type="button"
@@ -60,7 +60,7 @@ export default function LatestPostsBlogs({
                 setSelectedCategory("");
                 setCurrentPage(1);
               }}
-              className={`relative rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${selectedCategory === "" ? "text-white" : "text-slate-600 hover:text-brand"}`}
+              className={`relative max-sm:px-2 max-sm:py-1 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${selectedCategory === "" ? "text-white" : "text-slate-600 hover:text-brand"}`}
             >
               <span className="relative z-10">All</span>
               {selectedCategory === "" && (
@@ -86,7 +86,7 @@ export default function LatestPostsBlogs({
                   setSelectedCategory(catName);
                   setCurrentPage(1);
                 }}
-                className={`relative rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${isActive ? "text-white" : "text-slate-600 hover:text-brand"}`}
+                className={`relative max-sm:px-2 max-sm:py-1 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${isActive ? "text-white" : "text-slate-600 hover:text-brand"}`}
               >
                 <span className="relative z-10">{catName}</span>
                 {isActive && (
