@@ -169,7 +169,7 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
   return (
     <>
       <section className="page-shell py-14 max-sm:py-7">
-        <form onSubmit={handleSubmit} className="section-card mx-auto max-w-4xl space-y-5 p-8 max-sm:p-4">
+        <form onSubmit={handleSubmit} className="section-card max-sm:p-0 max-sm:rounded-none max-sm:border-none mx-auto max-w-4xl space-y-5 p-8">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">
               {mode === "edit" ? "Edit your blog" : "Publish a blog"}
