@@ -37,7 +37,7 @@ export default function ProfileLeftSide({ data }: ProfileLeftSideProps) {
   if (!data) return null;
 
   return (
-    <aside className="static-card p-8 lg:sticky lg:top-24 lg:self-start">
+    <aside className="static-card max-sm:p-0 max-sm:rounded-none max-sm:border-none p-8 lg:sticky lg:top-24 lg:self-start">
       <div className="flex h-20 w-20 items-center justify-center rounded-full bg-brand/15 font-display text-2xl font-semibold text-brand">
         {data.user.name.slice(0, 2).toUpperCase()}
       </div>

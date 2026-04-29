@@ -70,7 +70,7 @@ export default function PublicProfileBlogs({
       </div>
 
       {availableCategories.length > 0 && (
-        <div className="flex flex-wrap items-center justify-end gap-2 mt-8 sm:mt-12">
+        <div className="flex flex-wrap max-sm:justify-start items-center justify-end gap-2 mt-8 sm:mt-12">
           {availableCategories.length > 1 && (
             <button
               type="button"
@@ -78,7 +78,7 @@ export default function PublicProfileBlogs({
                 setSelectedCategory("");
                 setCurrentPage(1);
               }}
-              className={`relative rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${selectedCategory === "" ? "text-white" : "text-slate-600 hover:text-brand"}`}
+              className={`relative max-sm:px-2 max-sm:py-1 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${selectedCategory === "" ? "text-white" : "text-slate-600 hover:text-brand"}`}
             >
               <span className="relative z-10">All</span>
               {selectedCategory === "" && (
@@ -104,7 +104,7 @@ export default function PublicProfileBlogs({
                   setSelectedCategory(catName);
                   setCurrentPage(1);
                 }}
-                className={`relative rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${isActive ? "text-white" : "text-slate-600 hover:text-brand"}`}
+                className={`relative max-sm:px-2 max-sm:py-1 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${isActive ? "text-white" : "text-slate-600 hover:text-brand"}`}
               >
                 <span className="relative z-10">{catName}</span>
                 {isActive && (

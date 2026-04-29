@@ -94,7 +94,7 @@ export function Hero() {
                   <div className="mt-10 flex flex-wrap gap-4">
                     <Link
                       href={slide.ctaHref}
-                      className="group relative inline-flex items-center justify-center rounded-full bg-slate-950 px-8 py-4 text-sm font-bold text-white transition-all hover:bg-slate-800 hover:shadow-2xl hover:shadow-slate-900/20"
+                      className="group max-sm:px-4 max-sm:py-3 max-sm:text-xs relative inline-flex items-center justify-center rounded-full bg-slate-950 px-8 py-4 text-sm font-bold text-white transition-all hover:bg-slate-800 hover:shadow-2xl hover:shadow-slate-900/20"
                     >
                       {slide.ctaLabel}
                       <svg className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -103,7 +103,7 @@ export function Hero() {
                     </Link>
                     <Link
                       href="/latest-posts"
-                      className="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white px-8 py-4 text-sm font-bold text-slate-900 transition-all hover:bg-slate-50"
+                      className="inline-flex  max-sm:px-4 max-sm:py-3 max-sm:text-xs items-center justify-center rounded-full border border-slate-200 bg-white px-8 py-4 text-sm font-bold text-slate-900 transition-all hover:bg-slate-50"
                     >
                       Explore Community
                     </Link>
