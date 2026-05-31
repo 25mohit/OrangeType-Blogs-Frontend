@@ -9,6 +9,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { isProductionSeo } from "@/lib/seo-environment";
 import { getSiteUrl } from "@/lib/site-url";
 import SessionProvider from "@/providers/SessionProvider";
+import { CronTriggerButton } from "@/components/cron-trigger-button";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <SiteHeader />
           <main className="min-h-[calc(100vh-80px-400px)]">{children}</main>
           <SiteFooter />
+          <CronTriggerButton />
         </SessionProvider>
       </body>
     </html>

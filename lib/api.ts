@@ -525,3 +525,15 @@ export async function verifyPasswordChange(token: string, payload: { otp: string
 
   return parseJsonResponse(response);
 }
+
+export async function triggerCronJob(): Promise<{ message: string; blog?: any }> {
+  const response = await fetch(`${API_BASE}/blogs/cron-trigger`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    cache: "no-store"
+  });
+
+  return parseJsonResponse(response);
+}
