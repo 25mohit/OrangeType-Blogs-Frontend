@@ -47,7 +47,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <SiteHeader />
           <main className="min-h-[calc(100vh-80px-400px)]">{children}</main>
           <SiteFooter />
-          <CronTriggerButton />
+          {/* <CronTriggerButton /> */}
         </SessionProvider>
       </body>
     </html>
