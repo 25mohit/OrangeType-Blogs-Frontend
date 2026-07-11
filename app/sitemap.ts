@@ -3,6 +3,9 @@ import { getPosts } from "@/lib/api";
 import { isProductionSeo } from "@/lib/seo-environment";
 import { getSiteUrl } from "@/lib/site-url";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 300; // Revalidate cache every 5 minutes
+
 /** Indexable static routes (blog URLs are appended from the API). */
 const STATIC_PATHS: { path: string; changeFrequency: "weekly" | "monthly"; priority: number }[] = [
   { path: "/", changeFrequency: "weekly", priority: 1 },
