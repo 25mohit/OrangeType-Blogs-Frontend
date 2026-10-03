@@ -31,7 +31,14 @@ export type FollowState = {
 };
 
 async function parseJsonResponse(response: Response) {
-  const data = await response.json();
+  const responseText = await response.text();
+  let data: any;
+
+  try {
+    data = responseText ? JSON.parse(responseText) : {};
+  } catch {
+    data = { message: responseText || "Request failed" };
+  }
 
   if (!response.ok) {
     throw new Error(data.message || "Request failed");
@@ -154,7 +161,7 @@ export async function registerUser(payload: {
   email: string;
   password: string;
 }) {
-  const response = await fetch(`${API_BASE}/auth/register`, {
+  const response = await fetch(`${API_BASE}/app-auth/register`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -166,7 +173,7 @@ export async function registerUser(payload: {
 }
 
 export async function loginUser(payload: { email: string; password: string }) {
-  const response = await fetch(`${API_BASE}/auth/login`, {
+  const response = await fetch(`${API_BASE}/app-auth/login`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -178,12 +185,12 @@ export async function loginUser(payload: { email: string; password: string }) {
 }
 
 export async function logoutUser() {
-  const response = await fetch(`${API_BASE}/auth/logout`, { method: "POST" });
+  const response = await fetch(`${API_BASE}/app-auth/logout`, { method: "POST" });
   return parseJsonResponse(response);
 }
 
 export async function forgotPassword(payload: { email: string }) {
-  const response = await fetch(`${API_BASE}/auth/forgot-password`, {
+  const response = await fetch(`${API_BASE}/app-auth/forgot-password`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -195,7 +202,7 @@ export async function forgotPassword(payload: { email: string }) {
 }
 
 export async function resetPassword(payload: { email: string; token: string; password: string }) {
-  const response = await fetch(`${API_BASE}/auth/reset-password`, {
+  const response = await fetch(`${API_BASE}/app-auth/reset-password`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
@@ -348,7 +355,7 @@ export async function socialLogin(payload: {
   provider: "google" | "github" | "gitlab";
   providerId: string;
 }) {
-  const response = await fetch(`${API_BASE}/auth/social`, {
+  const response = await fetch(`${API_BASE}/app-auth/social`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json"

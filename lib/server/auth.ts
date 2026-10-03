@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import { User } from "@/lib/server/models";
-import { ApiError } from "@/lib/server/security";
+import { ApiError, isApiError } from "@/lib/server/security";
 
 export const APP_SESSION_COOKIE = "orangetype_session";
 
@@ -35,7 +35,7 @@ export async function authenticatedUser(request: Request) {
     if (!user) throw new ApiError(401, "User not found");
     return user;
   } catch (error) {
-    if (error instanceof ApiError) throw error;
+    if (isApiError(error)) throw error;
     throw new ApiError(401, "Invalid token");
   }
 }

@@ -28,13 +28,23 @@ function required(name: string) {
   return value || "not-configured";
 }
 
+const providers: NextAuthOptions["providers"] = [];
+
+if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+  providers.push(GoogleProvider({ clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET }));
+}
+
+if (process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET) {
+  providers.push(GitHubProvider({ clientId: process.env.GITHUB_CLIENT_ID, clientSecret: process.env.GITHUB_CLIENT_SECRET }));
+}
+
+if (process.env.GITLAB_CLIENT_ID && process.env.GITLAB_CLIENT_SECRET) {
+  providers.push(GitLabProvider({ clientId: process.env.GITLAB_CLIENT_ID, clientSecret: process.env.GITLAB_CLIENT_SECRET }));
+}
+
 export const authOptions: NextAuthOptions = {
-  debug: process.env.NODE_ENV === "development",
-  providers: [
-    GoogleProvider({ clientId: required("GOOGLE_CLIENT_ID"), clientSecret: required("GOOGLE_CLIENT_SECRET") }),
-    GitHubProvider({ clientId: required("GITHUB_CLIENT_ID"), clientSecret: required("GITHUB_CLIENT_SECRET") }),
-    GitLabProvider({ clientId: required("GITLAB_CLIENT_ID"), clientSecret: required("GITLAB_CLIENT_SECRET") })
-  ],
+  debug: process.env.NEXTAUTH_DEBUG === "true",
+  providers,
   secret: required("NEXTAUTH_SECRET"),
   session: { strategy: "jwt" },
   callbacks: {

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Chrome, Github, Gitlab } from "lucide-react";
-import { signIn, signOut, useSession } from "next-auth/react";
+import { getProviders, signIn, signOut, useSession } from "next-auth/react";
 import { loginUser, registerUser, socialLogin } from "@/lib/api";
 
 type AuthFormProps = {
@@ -12,6 +12,12 @@ type AuthFormProps = {
 };
 
 type SocialProvider = "google" | "github" | "gitlab";
+
+const socialProviderOptions = [
+  { id: "google" as const, label: "Google", Icon: Chrome },
+  { id: "github" as const, label: "GitHub", Icon: Github },
+  { id: "gitlab" as const, label: "GitLab", Icon: Gitlab }
+];
 
 export function AuthForm({ mode }: AuthFormProps) {
   const router = useRouter();
@@ -24,9 +30,21 @@ export function AuthForm({ mode }: AuthFormProps) {
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [socialLoading, setSocialLoading] = useState<SocialProvider | null>(null);
+  const [availableSocialProviders, setAvailableSocialProviders] = useState<SocialProvider[]>([]);
   const submitLockRef = useRef(false);
   const socialExchangeRef = useRef(false);
   const { data, status } = useSession();
+
+  useEffect(() => {
+    getProviders()
+      .then((configured) => {
+        const available = socialProviderOptions
+          .map(({ id }) => id)
+          .filter((id) => Boolean(configured?.[id]));
+        setAvailableSocialProviders(available);
+      })
+      .catch(() => setAvailableSocialProviders([]));
+  }, []);
 
   useEffect(() => {
     async function exchangeSocialSession() {
@@ -174,35 +192,24 @@ export function AuthForm({ mode }: AuthFormProps) {
           {mode === "login" ? "Login to OrangeType Blogs" : "Create your account"}
         </h1>
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <button
-          type="button"
-          disabled={isSubmitting}
-          onClick={() => handleSocialLogin("google")}
-          className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand disabled:pointer-events-none disabled:opacity-60"
-        >
-          <Chrome className="h-4 w-4" />
-          {socialLoading === "google" ? "Opening..." : "Google"}
-        </button>
-        <button
-          type="button"
-          disabled={isSubmitting}
-          onClick={() => handleSocialLogin("github")}
-          className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand disabled:pointer-events-none disabled:opacity-60"
-        >
-          <Github className="h-4 w-4" />
-          {socialLoading === "github" ? "Opening..." : "GitHub"}
-        </button>
-        <button
-          type="button"
-          disabled={isSubmitting}
-          onClick={() => handleSocialLogin("gitlab")}
-          className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand disabled:pointer-events-none disabled:opacity-60"
-        >
-          <Gitlab className="h-4 w-4" />
-          {socialLoading === "gitlab" ? "Opening..." : "GitLab"}
-        </button>
-      </div>
+      {availableSocialProviders.length > 0 && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          {socialProviderOptions
+            .filter(({ id }) => availableSocialProviders.includes(id))
+            .map(({ id, label, Icon }) => (
+              <button
+                key={id}
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => handleSocialLogin(id)}
+                className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand disabled:pointer-events-none disabled:opacity-60"
+              >
+                <Icon className="h-4 w-4" />
+                {socialLoading === id ? "Opening..." : label}
+              </button>
+            ))}
+        </div>
+      )}
       <div className="flex items-center gap-4">
         <div className="h-px flex-1 bg-slate-200" />
         <span className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">or continue with email</span>

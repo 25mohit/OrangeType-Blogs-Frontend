@@ -5,7 +5,15 @@ import { RateLimit } from "@/lib/server/models";
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message);
+    this.name = "ApiError";
   }
+}
+
+export function isApiError(error: unknown): error is ApiError {
+  if (!error || typeof error !== "object") return false;
+  const candidate = error as { status?: unknown; message?: unknown };
+  const status = Number(candidate.status);
+  return Number.isInteger(status) && status >= 400 && status <= 599 && typeof candidate.message === "string";
 }
 
 export function normalizeEmail(value: unknown) {

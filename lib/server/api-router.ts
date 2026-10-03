@@ -9,7 +9,7 @@ import { Blog, Category, Comment, Notification, User } from "@/lib/server/models
 import { APP_SESSION_COOKIE, authenticatedUser, createAppToken, createUniquePublicId, ensureUserPublicId } from "@/lib/server/auth";
 import { ensureDefaultCategories, formatBlog, populateAndFormat, uniqueSlug } from "@/lib/server/content";
 import {
-  ApiError, cleanText, enforceRateLimit, escapeXml, normalizeEmail, requestIdentity,
+  ApiError, cleanText, enforceRateLimit, escapeXml, isApiError, normalizeEmail, requestIdentity,
   safeHttpUrl, sanitizeBlogHtml, slugify, validatePassword
 } from "@/lib/server/security";
 import { buildEventEmail, sendEmail } from "@/lib/server/email";
@@ -81,8 +81,9 @@ async function login(request: Request) {
   const email = normalizeEmail(input.email);
   await enforceRateLimit("login", `${requestIdentity(request)}:${email}`, 10, 15 * 60 * 1000);
   const user = await User.findOne({ email });
-  if (user?.authProvider !== "local") throw new ApiError(400, `This email is registered with ${user?.authProvider}. Please use social login.`);
-  if (!user || !(await bcrypt.compare(String(input.password ?? ""), user.password))) throw new ApiError(401, "Invalid email or password");
+  if (!user) return json({ message: "Invalid email or password" }, 401);
+  if (user.authProvider !== "local") return json({ message: `This email is registered with ${user.authProvider}. Please use social login.` }, 400);
+  if (!(await bcrypt.compare(String(input.password ?? ""), user.password))) return json({ message: "Invalid email or password" }, 401);
   await ensureUserPublicId(user);
   return authenticatedJson({ _id: user._id, publicId: user.publicId, name: user.name, email: user.email, authProvider: user.authProvider }, user._id);
 }
@@ -611,12 +612,12 @@ export async function handleApiRequest(request: Request, segments: string[]) {
     const method = request.method;
 
     if (root === "health" && method === "GET") return json({ status: "ok", service: "orangetype-next-api" });
-    if (root === "auth" && second === "register" && method === "POST") return register(request);
-    if (root === "auth" && second === "login" && method === "POST") return login(request);
-    if (root === "auth" && second === "social" && method === "POST") return socialLogin(request);
-    if (root === "auth" && second === "logout" && method === "POST") return logout();
-    if (root === "auth" && second === "forgot-password" && method === "POST") return forgotPassword(request);
-    if (root === "auth" && second === "reset-password" && method === "POST") return resetPassword(request);
+    if (root === "app-auth" && second === "register" && method === "POST") return register(request);
+    if (root === "app-auth" && second === "login" && method === "POST") return login(request);
+    if (root === "app-auth" && second === "social" && method === "POST") return socialLogin(request);
+    if (root === "app-auth" && second === "logout" && method === "POST") return logout();
+    if (root === "app-auth" && second === "forgot-password" && method === "POST") return forgotPassword(request);
+    if (root === "app-auth" && second === "reset-password" && method === "POST") return resetPassword(request);
 
     if (root === "categories" && !second && method === "GET") {
       await ensureDefaultCategories();
@@ -654,7 +655,7 @@ export async function handleApiRequest(request: Request, segments: string[]) {
 
     throw new ApiError(404, "API route not found");
   } catch (error) {
-    if (error instanceof ApiError) return json({ message: error.message }, error.status);
+    if (isApiError(error)) return json({ message: error.message }, Number(error.status));
     if ((error as { code?: number }).code === 11000) return json({ message: "A record with this value already exists" }, 409);
     console.error("API request failed", error);
     return json({ message: process.env.NODE_ENV === "development" && error instanceof Error ? error.message : "Server error" }, 500);
