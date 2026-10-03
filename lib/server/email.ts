@@ -36,9 +36,10 @@ export async function sendEmail({ to, subject, html, text }: { to: string | stri
   const fromName = process.env.FROM_NAME || "OrangeType Blogs";
   const from = `"${fromName}" <${fromEmail}>`;
 
-  if (process.env.AWS_SES_REGION) {
+  const sesRegion = process.env.SES_REGION || process.env.AWS_SES_REGION;
+  if (sesRegion) {
     try {
-      const client = new SESv2Client({ region: process.env.AWS_SES_REGION });
+      const client = new SESv2Client({ region: sesRegion });
       await client.send(new SendEmailCommand({
         FromEmailAddress: from,
         Destination: { ToAddresses: recipients },
