@@ -8,14 +8,27 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "**"
+        hostname: "images.unsplash.com"
       },
       {
-        protocol: "http",
-        hostname: "**"
+        protocol: "https",
+        hostname: "avatars.githubusercontent.com"
+      },
+      {
+        protocol: "https",
+        hostname: "**.googleusercontent.com"
+      },
+      {
+        protocol: "https",
+        hostname: "secure.gravatar.com"
+      },
+      {
+        protocol: "https",
+        hostname: "gitlab.com"
       }
     ]
-  }
+  },
+  serverExternalPackages: ["mongoose", "@aws-sdk/client-sesv2"]
 };
 
 export default nextConfig;

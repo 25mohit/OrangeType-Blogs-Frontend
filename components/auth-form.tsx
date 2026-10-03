@@ -53,8 +53,8 @@ export function AuthForm({ mode }: AuthFormProps) {
           providerId
         });
 
-        if (result.token) {
-          window.localStorage.setItem("orangetype_token", result.token);
+        if (result.authenticated) {
+          window.localStorage.setItem("orangetype_token", "cookie");
           window.dispatchEvent(new Event("orangetype-auth-change"));
           setSubmitted(true);
           setMessage("Social login successful. Redirecting to homepage...");
@@ -114,8 +114,8 @@ export function AuthForm({ mode }: AuthFormProps) {
           })
           : await loginUser({ email: formData.email, password: formData.password });
 
-      if (result.token) {
-        if (mode === "register") {
+      if (result.authenticated || result.registered) {
+        if (mode === "register" && result.registered) {
           setSubmitted(true);
           setMessage("Registration successful. Redirecting to login...");
           keepLocked = true;
@@ -123,7 +123,7 @@ export function AuthForm({ mode }: AuthFormProps) {
             router.push("/login");
           }, 900);
         } else {
-          window.localStorage.setItem("orangetype_token", result.token);
+          window.localStorage.setItem("orangetype_token", "cookie");
           window.dispatchEvent(new Event("orangetype-auth-change"));
           setSubmitted(true);
           setMessage("Login successful. Redirecting to homepage...");

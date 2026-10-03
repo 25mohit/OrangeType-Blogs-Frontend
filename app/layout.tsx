@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Inter } from "next/font/google";
 import "./globals.css";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -9,9 +8,6 @@ import { Analytics } from "@vercel/analytics/next";
 import { isProductionSeo } from "@/lib/seo-environment";
 import { getSiteUrl } from "@/lib/site-url";
 import SessionProvider from "@/providers/SessionProvider";
-import { CronTriggerButton } from "@/components/cron-trigger-button";
-
-const inter = Inter({ subsets: ["latin"] });
 
 export async function generateMetadata(): Promise<Metadata> {
   const base: Metadata = {
@@ -38,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className="scroll-smooth">
-      <body className={`${inter.className} min-h-screen selection:bg-orange-100 selection:text-orange-900`}>
+      <body className="min-h-screen selection:bg-orange-100 selection:text-orange-900">
         <SessionProvider>
           <Analytics />
           <Suspense fallback={null}>
@@ -47,10 +43,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <SiteHeader />
           <main className="min-h-[calc(100vh-80px-400px)]">{children}</main>
           <SiteFooter />
-          {/* <CronTriggerButton /> */}
         </SessionProvider>
       </body>
     </html>
   );
 }
-

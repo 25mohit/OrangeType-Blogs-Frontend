@@ -10,7 +10,11 @@ import {
   PublicUser
 } from "@/lib/types";
 
-export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+const configuredApiBase = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
+export const API_BASE = configuredApiBase ||
+  (typeof window === "undefined"
+    ? `${(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "")}/api`
+    : "/api");
 
 export type BlogReactionState = {
   likesCount: number;
@@ -34,6 +38,10 @@ async function parseJsonResponse(response: Response) {
   }
 
   return data;
+}
+
+function authHeaders(token?: string): Record<string, string> {
+  return token && token !== "cookie" ? { Authorization: `Bearer ${token}` } : {};
 }
 
 async function safeGetJson<T>(
@@ -113,9 +121,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | undefined>
 
 export async function getDraftPreview(slug: string, token: string): Promise<BlogPost> {
   const response = await fetch(`${API_BASE}/blogs/${slug}/preview`, {
-    headers: {
-      Authorization: `Bearer ${token}`
-    },
+    headers: authHeaders(token),
     cache: "no-store"
   });
 
@@ -124,9 +130,7 @@ export async function getDraftPreview(slug: string, token: string): Promise<Blog
 
 export async function getOwnedBlog(slug: string, token: string): Promise<BlogPost> {
   const response = await fetch(`${API_BASE}/blogs/${slug}/preview`, {
-    headers: {
-      Authorization: `Bearer ${token}`
-    },
+    headers: authHeaders(token),
     cache: "no-store"
   });
 
@@ -173,6 +177,11 @@ export async function loginUser(payload: { email: string; password: string }) {
   return parseJsonResponse(response);
 }
 
+export async function logoutUser() {
+  const response = await fetch(`${API_BASE}/auth/logout`, { method: "POST" });
+  return parseJsonResponse(response);
+}
+
 export async function forgotPassword(payload: { email: string }) {
   const response = await fetch(`${API_BASE}/auth/forgot-password`, {
     method: "POST",
@@ -212,7 +221,7 @@ export async function createPost(
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`
+      ...authHeaders(token)
     },
     body: JSON.stringify(payload)
   });
@@ -236,26 +245,24 @@ export async function updatePost(
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`
+      ...authHeaders(token)
     },
     body: JSON.stringify(payload)
   });
 
   const data = await parseJsonResponse(response);
-  await revalidatePublishedContent(data?.blog?.slug, data?.blog?.author?.publicId);
+  await revalidatePublishedContent(data?.blog?.slug, data?.blog?.author?.publicId, token);
   return data;
 }
 
 export async function publishPost(slug: string, token: string) {
   const response = await fetch(`${API_BASE}/blogs/${slug}/publish`, {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`
-    }
+    headers: authHeaders(token)
   });
 
   const data = await parseJsonResponse(response);
-  await revalidatePublishedContent(data?.blog?.slug, data?.blog?.author?.publicId);
+  await revalidatePublishedContent(data?.blog?.slug, data?.blog?.author?.publicId, token);
   return data;
 }
 
@@ -264,7 +271,7 @@ export async function schedulePost(slug: string, token: string, publishAt: strin
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`
+      ...authHeaders(token)
     },
     body: JSON.stringify({ publishAt })
   });
@@ -299,7 +306,7 @@ export async function createComment(
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`
+      ...authHeaders(token)
     },
     body: JSON.stringify(payload)
   });
@@ -309,9 +316,7 @@ export async function createComment(
 
 export async function getBlogReactions(slug: string, token: string): Promise<BlogReactionState> {
   const response = await fetch(`${API_BASE}/blogs/${slug}/reactions`, {
-    headers: {
-      Authorization: `Bearer ${token}`
-    },
+    headers: authHeaders(token),
     cache: "no-store"
   });
 
@@ -321,9 +326,7 @@ export async function getBlogReactions(slug: string, token: string): Promise<Blo
 export async function toggleBlogLike(slug: string, token: string): Promise<BlogReactionState> {
   const response = await fetch(`${API_BASE}/blogs/${slug}/like`, {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`
-    }
+    headers: authHeaders(token)
   });
 
   return parseJsonResponse(response);
@@ -332,9 +335,7 @@ export async function toggleBlogLike(slug: string, token: string): Promise<BlogR
 export async function toggleBlogFavorite(slug: string, token: string): Promise<BlogReactionState> {
   const response = await fetch(`${API_BASE}/blogs/${slug}/favorite`, {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`
-    }
+    headers: authHeaders(token)
   });
 
   return parseJsonResponse(response);
@@ -370,9 +371,7 @@ export async function getProfile(
 
   const queryString = query.toString() ? `?${query.toString()}` : "";
   const response = await fetch(`${API_BASE}/users/profile${queryString}`, {
-    headers: {
-      Authorization: `Bearer ${token}`
-    },
+    headers: authHeaders(token),
     cache: "no-store"
   });
 
@@ -398,9 +397,7 @@ export async function getPublicProfile(
 
 export async function getFollowStatus(publicId: string, token: string): Promise<FollowState> {
   const response = await fetch(`${API_BASE}/users/public/${publicId}/follow-status`, {
-    headers: {
-      Authorization: `Bearer ${token}`
-    },
+    headers: authHeaders(token),
     cache: "no-store"
   });
 
@@ -410,9 +407,7 @@ export async function getFollowStatus(publicId: string, token: string): Promise<
 export async function toggleFollow(publicId: string, token: string): Promise<{ isFollowing: boolean; followersCount: number }> {
   const response = await fetch(`${API_BASE}/users/public/${publicId}/follow`, {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`
-    }
+    headers: authHeaders(token)
   });
 
   return parseJsonResponse(response);
@@ -420,9 +415,7 @@ export async function toggleFollow(publicId: string, token: string): Promise<{ i
 
 export async function getNotifications(token: string): Promise<{ unreadCount: number; notifications: NotificationItem[] }> {
   const response = await fetch(`${API_BASE}/users/notifications`, {
-    headers: {
-      Authorization: `Bearer ${token}`
-    },
+    headers: authHeaders(token),
     cache: "no-store"
   });
 
@@ -432,20 +425,19 @@ export async function getNotifications(token: string): Promise<{ unreadCount: nu
 export async function markNotificationRead(notificationId: string, token: string) {
   const response = await fetch(`${API_BASE}/users/notifications/${notificationId}/read`, {
     method: "PATCH",
-    headers: {
-      Authorization: `Bearer ${token}`
-    }
+    headers: authHeaders(token)
   });
 
   return parseJsonResponse(response);
 }
 
-async function revalidatePublishedContent(slug?: string, publicId?: string) {
+async function revalidatePublishedContent(slug?: string, publicId?: string, token?: string) {
   try {
     await fetch("/api/revalidate-content", {
       method: "POST",
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        ...authHeaders(token)
       },
       body: JSON.stringify({ slug, publicId })
     });
@@ -459,13 +451,13 @@ export async function updateBlogStatus(token: string, slug: string, status: "ina
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`
+      ...authHeaders(token)
     },
     body: JSON.stringify({ status })
   });
 
   const data = await parseJsonResponse(response);
-  await revalidatePublishedContent(data?.blog?.slug, data?.blog?.author?.publicId);
+  await revalidatePublishedContent(data?.blog?.slug, data?.blog?.author?.publicId, token);
   return data;
 }
 
@@ -489,7 +481,7 @@ export async function updateAccountSettings(
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`
+      ...authHeaders(token)
     },
     body: JSON.stringify(payload)
   });
@@ -505,7 +497,7 @@ export async function requestPasswordChange(
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`
+      ...authHeaders(token)
     },
     body: JSON.stringify(payload)
   });
@@ -518,7 +510,7 @@ export async function verifyPasswordChange(token: string, payload: { otp: string
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`
+      ...authHeaders(token)
     },
     body: JSON.stringify(payload)
   });

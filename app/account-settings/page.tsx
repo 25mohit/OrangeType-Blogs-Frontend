@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   getProfile,
+  logoutUser,
   requestPasswordChange,
   updateAccountSettings,
   verifyPasswordChange
@@ -183,8 +184,8 @@ export default function AccountSettingsPage() {
     }
   }
 
-  function handleLogout() {
-    signOut({ redirect: false });
+  async function handleLogout() {
+    await Promise.allSettled([logoutUser(), signOut({ redirect: false })]);
     window.localStorage.removeItem("orangetype_token");
     window.dispatchEvent(new Event("orangetype-auth-change"));
     router.push("/");

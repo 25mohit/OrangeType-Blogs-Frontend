@@ -1,0 +1,662 @@
+import bcrypt from "bcryptjs";
+import crypto from "crypto";
+import mongoose from "mongoose";
+import { getServerSession } from "next-auth";
+import { NextResponse } from "next/server";
+import { authOptions } from "@/lib/server/next-auth";
+import { connectDatabase } from "@/lib/server/database";
+import { Blog, Category, Comment, Notification, User } from "@/lib/server/models";
+import { APP_SESSION_COOKIE, authenticatedUser, createAppToken, createUniquePublicId, ensureUserPublicId } from "@/lib/server/auth";
+import { ensureDefaultCategories, formatBlog, populateAndFormat, uniqueSlug } from "@/lib/server/content";
+import {
+  ApiError, cleanText, enforceRateLimit, escapeXml, normalizeEmail, requestIdentity,
+  safeHttpUrl, sanitizeBlogHtml, slugify, validatePassword
+} from "@/lib/server/security";
+import { buildEventEmail, sendEmail } from "@/lib/server/email";
+import { generateNewsBlog } from "@/lib/server/news";
+
+type JsonRecord = Record<string, any>;
+
+async function body(request: Request): Promise<JsonRecord> {
+  try {
+    return await request.json();
+  } catch {
+    throw new ApiError(400, "A valid JSON request body is required");
+  }
+}
+
+function json(data: unknown, status = 200) {
+  return NextResponse.json(data, { status });
+}
+
+function authenticatedJson(data: JsonRecord, userId: unknown, status = 200) {
+  const response = json({ ...data, authenticated: true }, status);
+  response.cookies.set(APP_SESSION_COOKIE, createAppToken(userId), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 7 * 24 * 60 * 60
+  });
+  return response;
+}
+
+function logout() {
+  const response = json({ message: "Logged out successfully" });
+  response.cookies.set(APP_SESSION_COOKIE, "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0
+  });
+  return response;
+}
+
+function siteUrl() {
+  return (process.env.NEXT_PUBLIC_SITE_URL || process.env.CLIENT_URL || "http://localhost:3000").replace(/\/$/, "");
+}
+
+async function register(request: Request) {
+  const input = await body(request);
+  const email = normalizeEmail(input.email);
+  const name = cleanText(input.name, 100);
+  const password = validatePassword(input.password);
+  await enforceRateLimit("register", `${requestIdentity(request)}:${email}`, 5, 60 * 60 * 1000);
+  if (!name || !email) throw new ApiError(400, "Please provide name, email, and password");
+  if (await User.exists({ email })) throw new ApiError(400, "User already exists");
+
+  const user = await User.create({
+    name,
+    publicId: await createUniquePublicId(),
+    email,
+    password: await bcrypt.hash(password, 12),
+    authProvider: "local"
+  });
+  return json({ _id: user._id, publicId: user.publicId, name, email, registered: true }, 201);
+}
+
+async function login(request: Request) {
+  const input = await body(request);
+  const email = normalizeEmail(input.email);
+  await enforceRateLimit("login", `${requestIdentity(request)}:${email}`, 10, 15 * 60 * 1000);
+  const user = await User.findOne({ email });
+  if (user?.authProvider !== "local") throw new ApiError(400, `This email is registered with ${user?.authProvider}. Please use social login.`);
+  if (!user || !(await bcrypt.compare(String(input.password ?? ""), user.password))) throw new ApiError(401, "Invalid email or password");
+  await ensureUserPublicId(user);
+  return authenticatedJson({ _id: user._id, publicId: user.publicId, name: user.name, email: user.email, authProvider: user.authProvider }, user._id);
+}
+
+async function socialLogin(request: Request) {
+  await enforceRateLimit("social", requestIdentity(request), 20, 15 * 60 * 1000);
+  const session = await getServerSession(authOptions);
+  const provider = session?.user?.provider;
+  const providerId = session?.user?.providerId;
+  const email = normalizeEmail(session?.user?.email);
+  const name = cleanText(session?.user?.name, 100);
+  if (!session || !provider || !providerId || !email || !name || !["google", "github", "gitlab"].includes(provider)) {
+    throw new ApiError(401, "A verified social session is required");
+  }
+
+  let user = await User.findOne({ email });
+  if (user?.authProvider === "local") throw new ApiError(400, "This email is registered with password login.");
+  if (user && user.authProvider !== provider) throw new ApiError(400, `This email is registered with ${user.authProvider}.`);
+  if (user && user.providerAccountId && user.providerAccountId !== providerId) throw new ApiError(403, "Social account identity does not match");
+
+  if (user) {
+    user.name = name;
+    user.avatar = safeHttpUrl(session.user?.image, true);
+    user.providerAccountId = providerId;
+    await ensureUserPublicId(user);
+    await user.save();
+  } else {
+    user = await User.create({
+      name,
+      publicId: await createUniquePublicId(),
+      email,
+      avatar: safeHttpUrl(session.user?.image, true),
+      authProvider: provider,
+      providerAccountId: providerId
+    });
+  }
+  return authenticatedJson({ _id: user._id, publicId: user.publicId, name: user.name, email, authProvider: provider }, user._id);
+}
+
+async function forgotPassword(request: Request) {
+  const input = await body(request);
+  const email = normalizeEmail(input.email);
+  await enforceRateLimit("forgot-password", `${requestIdentity(request)}:${email}`, 4, 60 * 60 * 1000);
+  const generic = { message: "If an account exists for this email, a reset link has been sent." };
+  const user = await User.findOne({ email });
+  if (!user || user.authProvider !== "local") return json(generic);
+
+  const token = crypto.randomBytes(32).toString("hex");
+  user.resetPasswordToken = crypto.createHash("sha256").update(token).digest("hex");
+  user.resetPasswordExpiresAt = new Date(Date.now() + 30 * 60 * 1000);
+  await user.save();
+  const resetUrl = `${siteUrl()}/reset-password?token=${token}&email=${encodeURIComponent(email)}`;
+  await sendEmail({
+    to: email,
+    subject: "Reset your OrangeType Blogs password",
+    text: `Reset your password using this link: ${resetUrl}`,
+    html: buildEventEmail({ title: "Reset your password", greetingName: user.name, intro: "Use the secure link below within 30 minutes.", ctaLabel: "Reset password", ctaUrl: resetUrl })
+  });
+  return json(generic);
+}
+
+async function resetPassword(request: Request) {
+  const input = await body(request);
+  const email = normalizeEmail(input.email);
+  const password = validatePassword(input.password);
+  const token = String(input.token ?? "");
+  await enforceRateLimit("reset-password", `${requestIdentity(request)}:${email}`, 8, 60 * 60 * 1000);
+  const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
+  const user = await User.findOne({ email, resetPasswordToken: hashedToken, resetPasswordExpiresAt: { $gt: new Date() } });
+  if (!user) throw new ApiError(400, "Reset link is invalid or expired");
+  user.password = await bcrypt.hash(password, 12);
+  user.resetPasswordToken = null;
+  user.resetPasswordExpiresAt = null;
+  user.passwordChangeOtp = null;
+  user.passwordChangeOtpExpiresAt = null;
+  user.pendingPasswordHash = null;
+  await user.save();
+  return json({ message: "Password reset successful. You can now login." });
+}
+
+async function listBlogs(request: Request) {
+  await ensureDefaultCategories();
+  const url = new URL(request.url);
+  const hasPagination = url.searchParams.has("page") || url.searchParams.has("limit") || url.searchParams.has("category");
+  const filter: JsonRecord = { status: "published" };
+  const category = cleanText(url.searchParams.get("category"), 80);
+  if (category) filter.category = category;
+
+  if (!hasPagination) {
+    const blogs = await Blog.find(filter).populate("author", "name bio publicId avatar").sort({ publishedAt: -1, createdAt: -1 });
+    await Promise.all(blogs.map((item: any) => ensureUserPublicId(item.author)));
+    return json(blogs.map((item: any) => formatBlog(item)));
+  }
+
+  const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
+  const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit")) || 9));
+  const [blogs, totalPosts, availableCategories] = await Promise.all([
+    Blog.find(filter).populate("author", "name bio publicId avatar").sort({ publishedAt: -1, createdAt: -1 }).skip((page - 1) * limit).limit(limit),
+    Blog.countDocuments(filter),
+    Blog.distinct("category", { status: "published" })
+  ]);
+  return json({ posts: blogs.map((item: any) => formatBlog(item)), pagination: { page, limit, totalPosts, totalPages: Math.ceil(totalPosts / limit) }, availableCategories });
+}
+
+async function searchBlogs(request: Request) {
+  const url = new URL(request.url);
+  const query = cleanText(url.searchParams.get("q"), 100);
+  if (!query) return json([]);
+  const limit = Math.min(20, Math.max(1, Number(url.searchParams.get("limit")) || 7));
+  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const regex = new RegExp(escaped, "i");
+  const blogs = await Blog.find({ status: "published", $or: [{ title: regex }, { excerpt: regex }] })
+    .populate("author", "name bio publicId avatar").sort({ publishedAt: -1, createdAt: -1 }).limit(limit);
+  return json(blogs.map((item: any) => formatBlog(item)));
+}
+
+async function getBlog(slug: string) {
+  const blog = await Blog.findOneAndUpdate(
+    { slug, status: "published" }, { $inc: { views: 1 } }, { new: true, timestamps: false }
+  ).populate("author", "name bio publicId avatar");
+  if (!blog) throw new ApiError(404, "Blog not found");
+  return json(await populateAndFormat(blog));
+}
+
+async function createBlog(request: Request) {
+  const user = await authenticatedUser(request);
+  const input = await body(request);
+  const title = cleanText(input.title, 110);
+  const excerpt = cleanText(input.excerpt, 250);
+  const content = sanitizeBlogHtml(input.content);
+  if (!title || !excerpt || !content) throw new ApiError(400, "Title, excerpt, and content are required");
+  await ensureDefaultCategories();
+  const categoryValue = cleanText(input.category, 80);
+  const category = await Category.findOne({ $or: [{ name: categoryValue }, { slug: slugify(categoryValue) }] });
+  if (!category) throw new ApiError(400, "Please choose a valid category");
+  const blog = await Blog.create({
+    title, slug: await uniqueSlug(title), excerpt, content, category: category.name,
+    coverImage: safeHttpUrl(input.coverImage, true),
+    tags: Array.isArray(input.tags) ? input.tags.map((tag: unknown) => cleanText(tag, 40)).filter(Boolean).slice(0, 10) : [],
+    featured: false, status: "draft", author: user._id
+  });
+  return json(await populateAndFormat(blog), 201);
+}
+
+async function updateBlog(request: Request, slug: string) {
+  const user = await authenticatedUser(request);
+  const input = await body(request);
+  const title = cleanText(input.title, 110);
+  const excerpt = cleanText(input.excerpt, 250);
+  const content = sanitizeBlogHtml(input.content);
+  if (!title || !excerpt || !content) throw new ApiError(400, "Title, excerpt, and content are required");
+  const categoryValue = cleanText(input.category, 80);
+  const category = await Category.findOne({ $or: [{ name: categoryValue }, { slug: slugify(categoryValue) }] });
+  if (!category) throw new ApiError(400, "Please choose a valid category");
+  const blog = await Blog.findOne({ slug, author: user._id });
+  if (!blog) throw new ApiError(404, "Blog not found");
+  blog.title = title;
+  blog.slug = await uniqueSlug(title, blog._id);
+  blog.excerpt = excerpt;
+  blog.content = content;
+  blog.category = category.name;
+  blog.coverImage = safeHttpUrl(input.coverImage, true);
+  blog.tags = Array.isArray(input.tags) ? input.tags.map((tag: unknown) => cleanText(tag, 40)).filter(Boolean).slice(0, 10) : [];
+  blog.editedAt = new Date();
+  await blog.save();
+  return json({ message: "Blog updated successfully.", blog: await populateAndFormat(blog) });
+}
+
+async function ownedBlog(request: Request, slug: string) {
+  const user = await authenticatedUser(request);
+  const blog = await Blog.findOne({ slug, author: user._id }).populate("author", "name bio publicId avatar");
+  if (!blog) throw new ApiError(404, "Draft not found");
+  return json(formatBlog(blog));
+}
+
+async function publishBlog(request: Request, slug: string) {
+  const user = await authenticatedUser(request);
+  const blog = await Blog.findOne({ slug, author: user._id });
+  if (!blog) throw new ApiError(404, "Draft not found");
+  blog.status = "published";
+  blog.scheduledFor = null;
+  blog.publishedAt ||= new Date();
+  await blog.save();
+  return json({ message: "Blog published successfully.", blog: await populateAndFormat(blog) });
+}
+
+async function scheduleBlog(request: Request, slug: string) {
+  const user = await authenticatedUser(request);
+  const input = await body(request);
+  const publishAt = new Date(input.publishAt);
+  if (!input.publishAt || Number.isNaN(publishAt.getTime()) || publishAt.getTime() <= Date.now()) throw new ApiError(400, "Scheduled time must be a valid future date.");
+  const blog = await Blog.findOne({ slug, author: user._id });
+  if (!blog) throw new ApiError(404, "Blog not found");
+  blog.status = "scheduled";
+  blog.scheduledFor = publishAt;
+  await blog.save();
+  return json({ message: "Blog scheduled successfully.", blog: await populateAndFormat(blog) });
+}
+
+async function updateBlogStatus(request: Request, slug: string) {
+  const user = await authenticatedUser(request);
+  const input = await body(request);
+  if (!["inactive", "published"].includes(input.status)) throw new ApiError(400, "Invalid blog status");
+  const blog = await Blog.findOne({ slug, author: user._id });
+  if (!blog) throw new ApiError(404, "Blog not found");
+  if (blog.status === "draft" && input.status === "inactive") throw new ApiError(400, "Draft blogs cannot be moved to inactive");
+  blog.status = input.status;
+  blog.scheduledFor = null;
+  if (input.status === "published") blog.publishedAt ||= new Date();
+  await blog.save();
+  return json({ message: `Blog marked as ${input.status}.`, blog: await populateAndFormat(blog) });
+}
+
+export async function publishDueScheduledBlogs() {
+  const due = await Blog.find({ status: "scheduled", scheduledFor: { $lte: new Date() } });
+  await Promise.all(due.map(async (blog: any) => {
+    blog.publishedAt = blog.scheduledFor || new Date();
+    blog.scheduledFor = null;
+    blog.status = "published";
+    await blog.save();
+    const author = await User.findById(blog.author).select("name email");
+    if (author?.email) {
+      const blogUrl = `${siteUrl()}/blog/${blog.slug}`;
+      await sendEmail({
+        to: author.email,
+        subject: "Your scheduled blog is live",
+        text: `Your scheduled blog is now live: ${blogUrl}`,
+        html: buildEventEmail({ title: "Your blog is live", greetingName: author.name, intro: "Your scheduled post was published successfully.", highlightLabel: "Published blog", highlightValue: blog.title, ctaLabel: "View blog", ctaUrl: blogUrl })
+      });
+    }
+  }));
+  return due.length;
+}
+
+function formatComment(comment: any): any {
+  const name = comment.author?.name || "OrangeType User";
+  return {
+    _id: comment._id,
+    blog: comment.blog,
+    parentComment: comment.parentComment,
+    content: comment.content,
+    depth: comment.depth,
+    createdAt: comment.createdAt,
+    author: {
+      _id: comment.author?._id,
+      name,
+      avatar: comment.author?.avatar || name.split(" ").slice(0, 2).map((part: string) => part[0]).join("").toUpperCase()
+    },
+    replies: []
+  };
+}
+
+async function comments(request: Request, slug: string) {
+  const blog = await Blog.findOne({ slug, status: "published" });
+  if (!blog) throw new ApiError(404, "Blog not found");
+
+  if (request.method === "GET") {
+    const url = new URL(request.url);
+    const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
+    const limit = Math.min(30, Math.max(1, Number(url.searchParams.get("limit")) || 30));
+    const [total, roots, all] = await Promise.all([
+      Comment.countDocuments({ blog: blog._id, parentComment: null }),
+      Comment.find({ blog: blog._id, parentComment: null }).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit),
+      Comment.find({ blog: blog._id }).sort({ createdAt: 1 }).populate("author", "name avatar")
+    ]);
+    const rootIds = new Set(roots.map((item: any) => String(item._id)));
+    const byId = new Map<string, any>();
+    all.forEach((item: any) => byId.set(String(item._id), formatComment(item)));
+    const nested: any[] = [];
+    all.forEach((item: any) => {
+      const formatted = byId.get(String(item._id));
+      const parentId = item.parentComment ? String(item.parentComment) : "";
+      if (parentId && byId.has(parentId)) byId.get(parentId).replies.push(formatted);
+      else if (rootIds.has(String(item._id))) nested.push(formatted);
+    });
+    return json({ page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)), comments: nested });
+  }
+
+  const user = await authenticatedUser(request);
+  const input = await body(request);
+  const content = cleanText(input.content, 3000);
+  if (!content) throw new ApiError(400, "Comment content is required");
+  await enforceRateLimit("comment", String(user._id), 30, 60 * 60 * 1000);
+  let parent = null;
+  let depth = 0;
+  if (input.parentCommentId) {
+    if (!mongoose.isValidObjectId(input.parentCommentId)) throw new ApiError(400, "Invalid parent comment");
+    parent = await Comment.findOne({ _id: input.parentCommentId, blog: blog._id });
+    if (!parent) throw new ApiError(404, "Parent comment not found");
+    depth = parent.depth + 1;
+    if (depth > 19) throw new ApiError(400, "Replies are allowed up to 20 levels only");
+  }
+  const comment = await Comment.create({ blog: blog._id, author: user._id, parentComment: parent?._id || null, content, depth });
+  if (String(blog.author) !== String(user._id)) {
+    await Notification.create({ recipient: blog.author, actor: user._id, type: "comment", blog: blog._id, comment: comment._id, message: `${user.name} commented on your blog "${blog.title}".` });
+  }
+  const populated = await Comment.findById(comment._id).populate("author", "name avatar");
+  return json(formatComment(populated), 201);
+}
+
+function reactionState(blog: any, userId: unknown) {
+  const id = String(userId);
+  return {
+    likesCount: blog.likedBy?.length || 0,
+    favoritesCount: blog.favoritedBy?.length || 0,
+    isLiked: blog.likedBy?.some((value: unknown) => String(value) === id) || false,
+    isFavorited: blog.favoritedBy?.some((value: unknown) => String(value) === id) || false,
+    canReact: String(blog.author) !== id
+  };
+}
+
+async function reactions(request: Request, slug: string, action?: "like" | "favorite") {
+  const user = await authenticatedUser(request);
+  const blog = await Blog.findOne({ slug, status: "published" }).select("author title likedBy favoritedBy");
+  if (!blog) throw new ApiError(404, "Blog not found");
+  if (!action) return json(reactionState(blog, user._id));
+  if (String(blog.author) === String(user._id)) throw new ApiError(403, `You cannot ${action} your own blog.`);
+
+  const field = action === "like" ? "likedBy" : "favoritedBy";
+  const existing = blog[field].findIndex((value: unknown) => String(value) === String(user._id));
+  const added = existing < 0;
+  if (added) blog[field].push(user._id);
+  else blog[field].splice(existing, 1);
+  await blog.save();
+  if (added) {
+    await Notification.create({ recipient: blog.author, actor: user._id, type: action, blog: blog._id, message: `${user.name} ${action === "like" ? "liked" : "favorited"} your blog.` });
+  }
+  return json(reactionState(blog, user._id));
+}
+
+async function profile(request: Request) {
+  const user = await authenticatedUser(request);
+  await ensureUserPublicId(user);
+  const url = new URL(request.url);
+  const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
+  const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit")) || 10));
+  const status = cleanText(url.searchParams.get("status") || "published", 20);
+  const category = cleanText(url.searchParams.get("category"), 80);
+  const filter: JsonRecord = { author: user._id, status };
+  if (category) filter.category = category;
+  const statsFilter: JsonRecord = { author: user._id };
+  if (category) statsFilter.category = category;
+
+  const [posts, totalPosts, counts, viewResult, followingUsers, favorites, categories] = await Promise.all([
+    Blog.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit),
+    Blog.countDocuments(filter),
+    Blog.aggregate([{ $match: statsFilter }, { $group: { _id: "$status", count: { $sum: 1 } } }]),
+    Blog.aggregate([{ $match: statsFilter }, { $group: { _id: null, totalViews: { $sum: "$views" } } }]),
+    User.find({ _id: { $in: user.following || [] } }).select("name publicId bio avatar").sort({ name: 1 }),
+    Blog.find({ favoritedBy: user._id, status: "published" }).populate("author", "name publicId bio avatar").sort({ publishedAt: -1 }),
+    Blog.distinct("category", { author: user._id, status })
+  ]);
+  const stats: JsonRecord = { drafts: 0, scheduled: 0, published: 0, inactive: 0, totalViews: viewResult[0]?.totalViews || 0, followers: user.followers?.length || 0, following: user.following?.length || 0 };
+  counts.forEach((item: any) => {
+    const key = item._id === "draft" ? "drafts" : item._id;
+    if (Object.hasOwn(stats, key)) stats[key] = item.count;
+  });
+  return json({
+    user, stats, posts: posts.map((item: any) => formatBlog(item, user)), availableCategories: categories,
+    pagination: { currentPage: page, totalPages: Math.ceil(totalPosts / limit), totalPosts, limit },
+    followingUsers,
+    favoritePosts: favorites.map((item: any) => formatBlog(item))
+  });
+}
+
+async function publicProfile(request: Request, publicId: string) {
+  const user = await User.findOne({ publicId }).select("-password -resetPasswordToken -resetPasswordExpiresAt -passwordChangeOtp -passwordChangeOtpExpiresAt -pendingPasswordHash");
+  if (!user) throw new ApiError(404, "Public profile not found");
+  const url = new URL(request.url);
+  const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
+  const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit")) || 9));
+  const category = cleanText(url.searchParams.get("category"), 80);
+  const filter: JsonRecord = { author: user._id, status: "published" };
+  if (category) filter.category = category;
+  const [posts, totalPosts, allPosts] = await Promise.all([
+    Blog.find(filter).sort({ publishedAt: -1, createdAt: -1 }).skip((page - 1) * limit).limit(limit),
+    Blog.countDocuments(filter),
+    Blog.find({ author: user._id, status: "published" }).select("category views")
+  ]);
+  return json({
+    user,
+    stats: { published: allPosts.length, totalViews: allPosts.reduce((sum: number, item: any) => sum + item.views, 0), followers: user.followers?.length || 0 },
+    pagination: { page, limit, totalPosts, totalPages: Math.ceil(totalPosts / limit) },
+    availableCategories: Array.from(new Set(allPosts.map((item: any) => item.category).filter(Boolean))),
+    posts: posts.map((item: any) => formatBlog(item, user))
+  });
+}
+
+async function settings(request: Request) {
+  const user = await authenticatedUser(request);
+  const input = await body(request);
+  const name = cleanText(input.name ?? user.name, 100);
+  if (!name) throw new ApiError(400, "Name is required");
+  const allowedSocialKeys = ["twitter", "linkedin", "instagram", "github", "gitlab", "medium", "behance", "dribbble", "website"];
+  const socialLinks: JsonRecord = {};
+  for (const key of allowedSocialKeys) socialLinks[key] = safeHttpUrl(input.socialLinks?.[key], true);
+  user.name = name;
+  user.bio = cleanText(input.bio, 500);
+  user.avatar = safeHttpUrl(input.avatar, true);
+  user.interests = Array.isArray(input.interests) ? input.interests.map((item: unknown) => cleanText(item, 40)).filter(Boolean).slice(0, 20) : [];
+  user.socialLinks = socialLinks;
+  await user.save();
+  return json(user);
+}
+
+async function follow(request: Request, publicId: string, toggle: boolean) {
+  const user = await authenticatedUser(request);
+  const target = await User.findOne({ publicId }).select("name email publicId followers");
+  if (!target) throw new ApiError(404, "User not found");
+  const self = String(target._id) === String(user._id);
+  const following = user.following?.some((id: unknown) => String(id) === String(target._id)) || false;
+  if (!toggle) return json({ isFollowing: following, canFollow: !self, followersCount: target.followers?.length || 0 });
+  if (self) throw new ApiError(400, "You cannot follow yourself.");
+  if (following) {
+    user.following = user.following.filter((id: unknown) => String(id) !== String(target._id));
+    target.followers = target.followers.filter((id: unknown) => String(id) !== String(user._id));
+  } else {
+    user.following.push(target._id);
+    target.followers.push(user._id);
+  }
+  await Promise.all([user.save(), target.save()]);
+  if (!following) await Notification.create({ recipient: target._id, actor: user._id, type: "follow", message: `${user.name} started following you.` });
+  return json({ isFollowing: !following, followersCount: target.followers.length });
+}
+
+async function notifications(request: Request, notificationId?: string) {
+  const user = await authenticatedUser(request);
+  if (notificationId) {
+    if (!mongoose.isValidObjectId(notificationId)) throw new ApiError(400, "Invalid notification id");
+    const notification = await Notification.findOne({ _id: notificationId, recipient: user._id });
+    if (!notification) throw new ApiError(404, "Notification not found");
+    notification.isRead = true;
+    await notification.save();
+    return json({ message: "Notification marked as read." });
+  }
+  const records = await Notification.find({ recipient: user._id }).sort({ createdAt: -1 }).limit(50).populate("actor", "name publicId").populate("blog", "slug title");
+  const unreadCount = await Notification.countDocuments({ recipient: user._id, isRead: false });
+  return json({ unreadCount, notifications: records.map((item: any) => ({
+    _id: item._id, type: item.type, message: item.message, isRead: Boolean(item.isRead), createdAt: item.createdAt,
+    actor: { _id: item.actor?._id || "", name: item.actor?.name || "OrangeType User", publicId: item.actor?.publicId || "" },
+    blog: item.blog ? { _id: item.blog._id, slug: item.blog.slug, title: item.blog.title } : null
+  })) });
+}
+
+async function passwordChange(request: Request, verify: boolean) {
+  const user = await authenticatedUser(request);
+  const account = await User.findById(user._id);
+  const input = await body(request);
+  await enforceRateLimit("password-change", String(user._id), 8, 60 * 60 * 1000);
+  if (!account || account.authProvider !== "local") throw new ApiError(400, "Password change is only available for password accounts.");
+
+  if (!verify) {
+    const newPassword = validatePassword(input.newPassword);
+    if (!(await bcrypt.compare(String(input.oldPassword ?? ""), account.password))) throw new ApiError(400, "Current password is incorrect");
+    if (String(input.oldPassword) === newPassword) throw new ApiError(400, "New password must be different from the old password");
+    const otp = crypto.randomInt(100000, 1000000).toString();
+    account.pendingPasswordHash = await bcrypt.hash(newPassword, 12);
+    account.passwordChangeOtp = await bcrypt.hash(otp, 12);
+    account.passwordChangeOtpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
+    await account.save();
+    await sendEmail({ to: account.email, subject: "Your password change OTP", text: `Your OTP is ${otp}. It expires in 10 minutes.`, html: buildEventEmail({ title: "Confirm your password change", greetingName: account.name, intro: "Use this one-time code within 10 minutes.", highlightLabel: "OTP", highlightValue: otp }) });
+    return json({ message: "OTP sent to your registered email address." });
+  }
+
+  if (!account.passwordChangeOtp || !account.passwordChangeOtpExpiresAt || account.passwordChangeOtpExpiresAt < new Date()) throw new ApiError(400, "OTP is invalid or expired");
+  if (!(await bcrypt.compare(String(input.otp ?? ""), account.passwordChangeOtp)) || !account.pendingPasswordHash) throw new ApiError(400, "OTP is invalid or expired");
+  account.password = account.pendingPasswordHash;
+  account.pendingPasswordHash = null;
+  account.passwordChangeOtp = null;
+  account.passwordChangeOtpExpiresAt = null;
+  await account.save();
+  return json({ message: "Password updated successfully." });
+}
+
+async function topWriters() {
+  const grouped = await Blog.aggregate([{ $match: { status: "published" } }, { $group: { _id: "$author", count: { $sum: 1 } } }, { $sort: { count: -1 } }, { $limit: 6 }]);
+  const users = await User.find({ _id: { $in: grouped.map((item: any) => item._id) } }).select("name publicId bio avatar");
+  return json(grouped.map((item: any) => {
+    const user = users.find((candidate: any) => String(candidate._id) === String(item._id));
+    return user ? { _id: user._id, publicId: user.publicId, name: user.name, bio: user.bio, avatar: user.avatar || "", blogCount: item.count } : null;
+  }).filter(Boolean));
+}
+
+async function authors() {
+  const grouped = await Blog.aggregate([{ $match: { status: "published" } }, { $group: { _id: "$author", count: { $sum: 1 } } }]);
+  const users = await User.find({ _id: { $in: grouped.map((item: any) => item._id) } }).select("name publicId bio avatar followers").sort({ name: 1 });
+  return json(users.map((user: any) => ({
+    _id: user._id, publicId: user.publicId, name: user.name, bio: user.bio, avatar: user.avatar || "",
+    followersCount: user.followers?.length || 0,
+    blogCount: grouped.find((item: any) => String(item._id) === String(user._id))?.count || 0
+  })));
+}
+
+async function rss() {
+  const blogs = await Blog.find({ status: "published" }).populate("author", "name publicId").sort({ publishedAt: -1, createdAt: -1 }).limit(50);
+  const base = siteUrl();
+  const items = blogs.map((blog: any) => {
+    const url = `${base}/blog/${blog.slug}`;
+    return `<item><title>${escapeXml(blog.title)}</title><link>${url}</link><guid isPermaLink="true">${url}</guid><pubDate>${new Date(blog.publishedAt || blog.createdAt).toUTCString()}</pubDate><description>${escapeXml(blog.excerpt)}</description><author>${escapeXml(blog.author?.name || "OrangeType Writer")}</author></item>`;
+  }).join("");
+  return new NextResponse(`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>OrangeType Blogs</title><link>${base}</link><description>Newest insights from OrangeType authors.</description><language>en-us</language>${items}</channel></rss>`, { headers: { "Content-Type": "application/rss+xml; charset=utf-8" } });
+}
+
+async function scheduledPublisher(request: Request) {
+  const expected = process.env.CRON_SECRET;
+  if (!expected) throw new ApiError(503, "CRON_SECRET is not configured");
+  const supplied = request.headers.get("x-cron-secret") || request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+  if (!supplied || supplied.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(supplied), Buffer.from(expected))) throw new ApiError(401, "Unauthorized");
+  const published = await publishDueScheduledBlogs();
+  return json({ message: "Scheduled publishing completed", published });
+}
+
+async function newsPublisher(request: Request) {
+  const expected = process.env.CRON_SECRET;
+  if (!expected) throw new ApiError(503, "CRON_SECRET is not configured");
+  const supplied = request.headers.get("x-cron-secret") || request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+  if (!supplied || supplied.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(supplied), Buffer.from(expected))) throw new ApiError(401, "Unauthorized");
+  const blog = await generateNewsBlog();
+  return json(blog ? { message: "News blog generated", blog: { id: blog._id, title: blog.title, slug: blog.slug } } : { message: "No unprocessed news was available" }, blog ? 201 : 200);
+}
+
+export async function handleApiRequest(request: Request, segments: string[]) {
+  try {
+    await connectDatabase();
+    const [root, second, third, fourth] = segments;
+    const method = request.method;
+
+    if (root === "health" && method === "GET") return json({ status: "ok", service: "orangetype-next-api" });
+    if (root === "auth" && second === "register" && method === "POST") return register(request);
+    if (root === "auth" && second === "login" && method === "POST") return login(request);
+    if (root === "auth" && second === "social" && method === "POST") return socialLogin(request);
+    if (root === "auth" && second === "logout" && method === "POST") return logout();
+    if (root === "auth" && second === "forgot-password" && method === "POST") return forgotPassword(request);
+    if (root === "auth" && second === "reset-password" && method === "POST") return resetPassword(request);
+
+    if (root === "categories" && !second && method === "GET") {
+      await ensureDefaultCategories();
+      return json(await Category.find().sort({ order: 1, name: 1 }));
+    }
+
+    if (root === "blogs" && !second && method === "GET") return listBlogs(request);
+    if (root === "blogs" && !second && method === "POST") return createBlog(request);
+    if (root === "blogs" && second === "search" && method === "GET") return searchBlogs(request);
+    if (root === "blogs" && second === "rss" && method === "GET") return rss();
+    if (root === "blogs" && second === "cron-trigger" && method === "POST") return newsPublisher(request);
+    if (root === "blogs" && second && !third && method === "GET") return getBlog(second);
+    if (root === "blogs" && second && !third && method === "PATCH") return updateBlog(request, second);
+    if (root === "blogs" && third === "preview" && method === "GET") return ownedBlog(request, second);
+    if (root === "blogs" && third === "comments" && (method === "GET" || method === "POST")) return comments(request, second);
+    if (root === "blogs" && third === "reactions" && method === "GET") return reactions(request, second);
+    if (root === "blogs" && third === "like" && method === "POST") return reactions(request, second, "like");
+    if (root === "blogs" && third === "favorite" && method === "POST") return reactions(request, second, "favorite");
+    if (root === "blogs" && third === "publish" && method === "POST") return publishBlog(request, second);
+    if (root === "blogs" && third === "schedule" && method === "POST") return scheduleBlog(request, second);
+    if (root === "blogs" && third === "status" && method === "PATCH") return updateBlogStatus(request, second);
+
+    if (root === "users" && second === "profile" && method === "GET") return profile(request);
+    if (root === "users" && second === "settings" && method === "PUT") return settings(request);
+    if (root === "users" && second === "top-writers" && method === "GET") return topWriters();
+    if (root === "users" && second === "authors" && method === "GET") return authors();
+    if (root === "users" && second === "notifications" && !third && method === "GET") return notifications(request);
+    if (root === "users" && second === "notifications" && fourth === "read" && method === "PATCH") return notifications(request, third);
+    if (root === "users" && second === "public" && third && !fourth && method === "GET") return publicProfile(request, third);
+    if (root === "users" && second === "public" && third && fourth === "follow-status" && method === "GET") return follow(request, third, false);
+    if (root === "users" && second === "public" && third && fourth === "follow" && method === "POST") return follow(request, third, true);
+    if (root === "users" && second === "password" && third === "change" && fourth === "request" && method === "POST") return passwordChange(request, false);
+    if (root === "users" && second === "password" && third === "change" && fourth === "verify" && method === "POST") return passwordChange(request, true);
+    if (root === "cron" && second === "publish-scheduled" && method === "POST") return scheduledPublisher(request);
+
+    throw new ApiError(404, "API route not found");
+  } catch (error) {
+    if (error instanceof ApiError) return json({ message: error.message }, error.status);
+    if ((error as { code?: number }).code === 11000) return json({ message: "A record with this value already exists" }, 409);
+    console.error("API request failed", error);
+    return json({ message: process.env.NODE_ENV === "development" && error instanceof Error ? error.message : "Server error" }, 500);
+  }
+}

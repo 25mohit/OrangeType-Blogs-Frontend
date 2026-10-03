@@ -1,0 +1,66 @@
+# AWS deployment
+
+OrangeType now runs as one full-stack Next.js application. Amplify hosts the UI and `/api/*`; EventBridge Scheduler invokes a small Lambda every minute to publish due posts.
+
+## 1. Rotate secrets
+
+The previous `.env.local` was tracked by Git. Rotate its OAuth client secrets and application secrets before production deployment. Do not reuse values from that file.
+
+Generate each secret locally with:
+
+```bash
+openssl rand -base64 48
+```
+
+Use different values for `NEXTAUTH_SECRET`, `APP_JWT_SECRET`, and `CRON_SECRET`.
+
+## 2. Deploy Amplify
+
+1. Push this repository to the Git provider used by Amplify.
+2. Create an Amplify Hosting app and connect the production branch.
+3. Confirm that Amplify reads `amplify.yml` and uses `.next` as its artifact directory.
+4. Use the Amazon Linux 2023 build image. `amplify.yml` selects Node.js 22, which Amplify supports for SSR compute.
+5. Add the variables listed in `.env.example` through **Hosting > Environment variables**. The build specification copies only this explicit allowlist into `.env.production` so they are available to the Next.js server runtime. Never use `NEXT_PUBLIC_` for secrets, and restrict access to Amplify build artifacts because the server environment file is part of the deployment artifact.
+6. Set `NEXT_PUBLIC_SITE_URL`, `NEXTAUTH_URL`, and `CLIENT_URL` to the final HTTPS domain.
+7. Leave `NEXT_PUBLIC_API_URL` empty so browser requests use same-origin `/api`.
+8. Deploy and verify `/api/health`.
+
+MongoDB Atlas must allow connections from Amplify compute. Create a database user restricted to the OrangeType database and use a long generated password.
+
+Amplify Hosting currently supports Next.js compute through version 15, which is why this project is pinned to Next.js 15 rather than 16.
+
+## 3. Deploy scheduled publishing
+
+Install the AWS SAM CLI and configure AWS credentials. From this directory run:
+
+```bash
+sam build --template-file aws/template.yaml
+sam deploy --guided
+```
+
+Use these guided values:
+
+- Stack name: `orangetype-scheduled-publisher`
+- Region: the region closest to the audience and database
+- `AppBaseUrl`: the final Amplify URL, for example `https://blogs.orangetype.in`
+- `CronSecret`: exactly the same value configured in Amplify
+- Allow SAM to create IAM roles
+- Save arguments to `samconfig.toml`
+
+Later infrastructure updates require:
+
+```bash
+sam build --template-file aws/template.yaml
+sam deploy
+```
+
+## 4. Verify
+
+1. Create a draft and schedule it two or three minutes ahead.
+2. Check the `orangetype-scheduled-publisher` Lambda logs in CloudWatch.
+3. Confirm the post becomes published within roughly one minute after `scheduledFor`.
+4. Configure AWS Budget alerts at small thresholds such as USD 1 and USD 5.
+
+## 5. Retire Express
+
+Test registration, login, OAuth, authoring, comments, reactions, profiles, email, RSS, and scheduling in production. After the smoke tests pass, stop the Express deployment. Keep a database backup and the old repository until the new deployment is stable.
