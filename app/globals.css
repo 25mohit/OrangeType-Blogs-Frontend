@@ -67,6 +67,11 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+
+  .cta-gradient-flow {
+    animation: none !important;
+    background-position: 50% 50%;
+  }
 }
 
 /* Premium Layout Utilities */
@@ -96,6 +101,22 @@ body {
 
 .orange-gradient {
   @apply bg-gradient-to-br from-orange-500 to-rose-600;
+}
+
+@keyframes cta-gradient-flow {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.cta-gradient-flow {
+  background-image: linear-gradient(115deg, #b83b08 0%, #e9560d 27%, #f47b20 52%, #de3f24 76%, #a93214 100%);
+  background-size: 240% 240%;
+  animation: cta-gradient-flow 18s ease-in-out infinite;
 }
 
 /* Custom Editor Styles */

@@ -1,32 +1,28 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 
 export function Newsletter() {
   return (
-    <section className="page-shell my-12 sm:my-24">
-      <div className="relative overflow-hidden rounded-[2.5rem] sm:rounded-[3rem] orange-gradient p-8 py-12 sm:p-20 text-white">
-        <div className="absolute top-0 right-0 -mr-20 -mt-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
-        <div className="absolute bottom-0 left-0 -ml-20 -mb-20 h-64 w-64 rounded-full bg-black/10 blur-3xl" />
-        
-        <div className="relative z-10 mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-extrabold tracking-tight sm:text-5xl">
-            Have something useful to share?
-          </h2>
-          <p className="mt-4 text-base text-white/80 sm:mt-6 sm:text-lg">
-            Build your writer profile and publish practical guides, software reviews, and lessons from your typing journey.
-          </p>
-          
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:mt-10 sm:flex-row sm:gap-4">
-            <Link href="/register" className="w-full rounded-full bg-white px-8 py-3.5 text-center text-sm font-bold text-orange-600 transition hover:bg-orange-50 sm:w-auto sm:py-4">
-              Create your account
-            </Link>
-            <Link href="/latest-posts" className="w-full rounded-full border border-white/40 bg-white/10 px-8 py-3.5 text-center text-sm font-bold text-white transition hover:bg-white/20 sm:w-auto sm:py-4">
-              Explore community stories
-            </Link>
+    <section className="bg-white py-14 sm:py-20">
+      <div className="page-shell">
+        <div className="cta-gradient-flow relative isolate overflow-hidden rounded-2xl px-7 py-12 text-white sm:px-12 sm:py-16 lg:px-16">
+          <div aria-hidden="true" className="absolute -right-10 -top-24 -z-10 font-display text-[14rem] font-bold leading-none text-white/[0.08] sm:right-4 sm:text-[20rem]">O</div>
+          <div aria-hidden="true" className="absolute inset-y-0 right-[31%] hidden w-px rotate-[18deg] bg-white/25 lg:block" />
+
+          <div className="grid items-end gap-10 lg:grid-cols-[1fr_auto] lg:gap-20">
+            <div className="max-w-3xl">
+              <p className="text-sm font-semibold text-white/80">There is room for your point of view.</p>
+              <h2 className="mt-4 font-display text-4xl font-bold leading-[1.05] tracking-[-0.03em] sm:text-5xl lg:text-6xl">Put the useful thing you learned into words.</h2>
+              <p className="mt-5 max-w-2xl text-base leading-7 text-white/80 sm:text-lg">Draft privately, publish when it feels ready, and let the right readers find it.</p>
+            </div>
+
+            <div className="relative flex min-w-56 flex-col items-start lg:items-end">
+              <Link href="/write" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-stone-950 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-stone-800">
+                Write your first story <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+              </Link>
+              <p className="mt-4 text-sm text-white/75">New here? <Link href="/register" className="font-semibold text-white underline decoration-white/50 underline-offset-4 hover:decoration-white">Create a free account</Link></p>
+            </div>
           </div>
-          
-          <p className="mt-6 text-sm text-white/60">
-            Free to join. Publish when you are ready.
-          </p>
         </div>
       </div>
     </section>

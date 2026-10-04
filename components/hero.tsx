@@ -1,55 +1,85 @@
+import Image from "next/image";
 import Link from "next/link";
-import { HeroAnimation } from "@/components/hero-animation";
+import { ArrowRight, BookOpen, CalendarDays, Clock3 } from "lucide-react";
+import type { BlogPost } from "@/lib/types";
+import { formatPublishedDate } from "@/lib/format-date";
+import { getPostCoverImage } from "@/lib/post-cover";
 
-export function Hero() {
+type HeroProps = {
+  leadPost?: BlogPost;
+  storyCount: number;
+  writerCount: number;
+};
+
+export function Hero({ leadPost, storyCount, writerCount }: HeroProps) {
   return (
-    <section className="relative overflow-hidden pt-16 pb-12 sm:pt-24 sm:pb-20">
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(45rem_50rem_at_top,theme(colors.orange.100),transparent)] opacity-40" />
-      <div className="absolute inset-y-0 right-1/2 -z-10 mr-16 w-[200%] origin-bottom-left skew-x-[-30deg] bg-white shadow-xl shadow-orange-600/10 ring-1 ring-orange-50" />
+    <section className="border-b border-stone-200 bg-[#fcfbf9]">
+      <div className="page-shell py-12 sm:py-16 lg:py-20">
+        <div className="grid items-center gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
+          <div>
+            <div className="inline-flex items-center gap-2 text-sm font-semibold text-orange-700">
+              <span className="h-2 w-2 rounded-full bg-orange-500" />
+              Practical ideas from people who build
+            </div>
 
-      <div className="page-shell">
-        <div className="grid items-center gap-16 lg:grid-cols-2">
-          <div className="relative z-10">
-                  <div className="inline-flex items-center gap-2 rounded-full bg-orange-50 px-4 py-2 text-xs font-bold uppercase tracking-widest text-orange-600">
-                    <span className="h-1.5 w-1.5 rounded-full bg-orange-600" />
-                    Built for writers, typists, and tech storytellers
-                  </div>
+            <h1 className="mt-5 max-w-2xl font-display text-[2.75rem] font-bold leading-[1.03] tracking-[-0.035em] text-stone-950 sm:text-6xl lg:text-[4.25rem]">
+              Read better ideas. Write what you know.
+            </h1>
 
-                  <h1 className="mt-8 font-display text-5xl font-extrabold leading-tight tracking-tight text-slate-950 sm:text-6xl xl:text-7xl">
-                    Publish practical stories about <span className="gradient-text">typing and technology.</span>
-                  </h1>
+            <p className="mt-6 max-w-xl text-base leading-7 text-stone-600 sm:text-lg sm:leading-8">
+              OrangeType is where makers share useful stories about software, design, productivity, and the craft behind their work.
+            </p>
 
-                  <p className="mt-8 max-w-xl text-lg leading-relaxed text-slate-600">
-                    Share tutorials, software reviews, productivity ideas, and lessons learned with a community that values useful writing.
-                  </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link href="/latest-posts" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-orange-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-orange-700">
+                Explore stories <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </Link>
+              <Link href="/register" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-stone-300 bg-white px-5 py-3 text-sm font-semibold text-stone-800 transition-colors hover:border-stone-400 hover:bg-stone-50">
+                Start writing
+              </Link>
+            </div>
 
-                  <div className="mt-10 flex flex-wrap gap-4">
-                    <Link
-                      href="/register"
-                      className="group max-sm:px-4 max-sm:py-3 max-sm:text-xs relative inline-flex items-center justify-center rounded-full bg-slate-950 px-8 py-4 text-sm font-bold text-white transition-all hover:bg-slate-800 hover:shadow-2xl hover:shadow-slate-900/20"
-                    >
-                      Start Writing
-                      <svg className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                      </svg>
-                    </Link>
-                    <Link
-                      href="/latest-posts"
-                      className="inline-flex  max-sm:px-4 max-sm:py-3 max-sm:text-xs items-center justify-center rounded-full border border-slate-200 bg-white px-8 py-4 text-sm font-bold text-slate-900 transition-all hover:bg-slate-50"
-                    >
-                      Explore Community
-                    </Link>
-                  </div>
-          </div>
-
-          <div className="relative hidden lg:block">
-            <div className="absolute inset-0 bg-gradient-to-tr from-orange-200 to-rose-200 blur-3xl opacity-30" />
-            <div className="relative aspect-square overflow-hidden rounded-[2.5rem] border-8 border-white bg-slate-100 shadow-2xl">
-              <div className="absolute inset-0 flex items-center justify-center p-12">
-                <HeroAnimation />
-              </div>
+            <div className="mt-9 flex flex-wrap gap-x-7 gap-y-2 border-t border-stone-200 pt-5 text-sm text-stone-500">
+              <span><strong className="font-semibold text-stone-900">{storyCount.toLocaleString()}</strong> stories to explore</span>
+              <span><strong className="font-semibold text-stone-900">{writerCount.toLocaleString()}</strong> featured writers</span>
             </div>
           </div>
+
+          {leadPost ? (
+            <article className="group overflow-hidden rounded-2xl border border-stone-200 bg-white">
+              <Link href={`/blog/${leadPost.slug}`} className="relative block aspect-[16/9] overflow-hidden">
+                <Image src={getPostCoverImage(leadPost)} alt="" fill priority sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
+                <span className="absolute left-5 top-5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-stone-900 shadow-sm backdrop-blur">Editor&apos;s pick</span>
+              </Link>
+              <div className="p-6 sm:p-8">
+                <p className="text-sm font-semibold text-orange-700">{leadPost.category}</p>
+                <Link href={`/blog/${leadPost.slug}`}>
+                  <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-[-0.02em] text-stone-950 transition-colors group-hover:text-orange-700 sm:text-4xl">{leadPost.title}</h2>
+                </Link>
+                <p className="mt-3 line-clamp-2 max-w-2xl text-base leading-7 text-stone-600">{leadPost.excerpt}</p>
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-stone-100 pt-5">
+                  <Link href={`/u/${leadPost.author.publicId}`} className="flex items-center gap-3 font-semibold text-stone-800 hover:text-orange-700">
+                    <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-orange-200 bg-orange-50 text-sm text-orange-700">
+                      {leadPost.author.avatar ? <Image src={leadPost.author.avatar} alt="" width={36} height={36} className="h-full w-full object-cover" /> : leadPost.author.name.charAt(0).toUpperCase()}
+                    </span>
+                    <span className="text-sm">{leadPost.author.name}</span>
+                  </Link>
+                  <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-stone-500">
+                    <span className="inline-flex items-center gap-1.5"><CalendarDays aria-hidden="true" className="h-4 w-4" />{formatPublishedDate(leadPost.createdAt)}</span>
+                    <span className="inline-flex items-center gap-1.5"><Clock3 aria-hidden="true" className="h-4 w-4" />{leadPost.readTime}</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          ) : (
+            <div className="flex min-h-80 items-center justify-center rounded-2xl border border-dashed border-stone-300 bg-white p-10 text-center">
+              <div>
+                <BookOpen aria-hidden="true" className="mx-auto h-8 w-8 text-orange-600" />
+                <p className="mt-4 font-display text-2xl font-bold text-stone-900">The next useful story starts here.</p>
+                <p className="mt-2 text-sm text-stone-600">Be the first to share something worth knowing.</p>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </section>
