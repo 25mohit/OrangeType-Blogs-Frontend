@@ -4,11 +4,10 @@ import { SectionHeading } from "@/components/section-heading";
 import { TopWriters } from "@/components/top-writers";
 import { TrendingPosts } from "@/components/trending-posts";
 import { Newsletter } from "@/components/newsletter";
-import { getPosts, getTopWriters } from "@/lib/api";
+import { getPaginatedPosts, getTopWriters } from "@/lib/api";
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 import { HomePageSrOnlySupplement } from "@/components/seo-sr-only-supplements";
-import { getSiteUrl } from "@/lib/site-url";
 import Link from "next/link";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -19,7 +18,11 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default async function HomePage() {
-  const [posts, topWriters] = await Promise.all([getPosts(), getTopWriters()]);
+  const [blogData, topWriters] = await Promise.all([
+    getPaginatedPosts({ page: 1, limit: 50 }),
+    getTopWriters()
+  ]);
+  const posts = blogData?.posts ?? [];
   const featured = posts.filter((post) => post.featured).slice(0, 3);
   const trending = [...posts].sort((a, b) => b.views - a.views).slice(0, 6);
   const latest = [...posts].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)).slice(0, 9);
@@ -80,4 +83,3 @@ export default async function HomePage() {
     </div>
   );
 }
-

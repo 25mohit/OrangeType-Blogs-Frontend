@@ -7,7 +7,7 @@ import { authOptions } from "@/lib/server/next-auth";
 import { connectDatabase } from "@/lib/server/database";
 import { Blog, Category, Comment, Notification, User } from "@/lib/server/models";
 import { APP_SESSION_COOKIE, authenticatedUser, createAppToken, createUniquePublicId, ensureUserPublicId } from "@/lib/server/auth";
-import { ensureDefaultCategories, formatBlog, populateAndFormat, uniqueSlug } from "@/lib/server/content";
+import { ensureDefaultCategories, formatBlog, formatBlogSummary, populateAndFormat, uniqueSlug } from "@/lib/server/content";
 import {
   ApiError, cleanText, enforceRateLimit, escapeXml, isApiError, normalizeEmail, requestIdentity,
   safeHttpUrl, sanitizeBlogHtml, slugify, validatePassword
@@ -175,7 +175,7 @@ async function listBlogs(request: Request) {
   if (!hasPagination) {
     const blogs = await Blog.find(filter).populate("author", "name bio publicId avatar").sort({ publishedAt: -1, createdAt: -1 });
     await Promise.all(blogs.map((item: any) => ensureUserPublicId(item.author)));
-    return json(blogs.map((item: any) => formatBlog(item)));
+    return json(blogs.map((item: any) => formatBlogSummary(item)));
   }
 
   const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
@@ -185,7 +185,7 @@ async function listBlogs(request: Request) {
     Blog.countDocuments(filter),
     Blog.distinct("category", { status: "published" })
   ]);
-  return json({ posts: blogs.map((item: any) => formatBlog(item)), pagination: { page, limit, totalPosts, totalPages: Math.ceil(totalPosts / limit) }, availableCategories });
+  return json({ posts: blogs.map((item: any) => formatBlogSummary(item)), pagination: { page, limit, totalPosts, totalPages: Math.ceil(totalPosts / limit) }, availableCategories });
 }
 
 async function searchBlogs(request: Request) {
@@ -197,7 +197,7 @@ async function searchBlogs(request: Request) {
   const regex = new RegExp(escaped, "i");
   const blogs = await Blog.find({ status: "published", $or: [{ title: regex }, { excerpt: regex }] })
     .populate("author", "name bio publicId avatar").sort({ publishedAt: -1, createdAt: -1 }).limit(limit);
-  return json(blogs.map((item: any) => formatBlog(item)));
+  return json(blogs.map((item: any) => formatBlogSummary(item)));
 }
 
 async function getBlog(slug: string) {

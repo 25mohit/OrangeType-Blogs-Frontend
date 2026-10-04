@@ -61,6 +61,12 @@ export function formatBlog(blog: any, explicitUser?: any) {
   };
 }
 
+export function formatBlogSummary(blog: any, explicitUser?: any) {
+  const summary: Record<string, unknown> = { ...formatBlog(blog, explicitUser) };
+  delete summary.content;
+  return summary;
+}
+
 export async function populateAndFormat(blog: any) {
   if (!blog.populated?.("author")) await blog.populate("author", "name bio publicId avatar");
   await ensureUserPublicId(blog.author);
