@@ -87,14 +87,14 @@ export default function LatestPostsBlogs({
   }
 
   return (
-    <div className="mt-8 sm:mt-12">
+    <div>
       {availableCategories.length > 0 && (
-        <div role="group" aria-label="Filter posts by category" className="flex max-sm:justify-start flex-wrap items-center justify-end gap-2 mb-8">
+        <div role="group" aria-label="Filter posts by category" className="mb-10 flex flex-wrap items-center gap-2">
           {availableCategories.length > 1 && (
             <button
               type="button"
               onClick={() => selectCategory("")}
-              className={`relative max-sm:px-2 max-sm:py-1 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${selectedCategory === "" ? "text-white" : "text-slate-600 hover:text-brand"}`}
+              className={`relative rounded-full px-4 py-2 text-xs font-semibold transition-colors duration-200 ${selectedCategory === "" ? "text-white" : "bg-stone-100 text-stone-600 hover:bg-orange-50 hover:text-orange-800"}`}
             >
               <span className="relative z-10">All</span>
               {selectedCategory === "" && (
@@ -103,9 +103,6 @@ export default function LatestPostsBlogs({
                   className="absolute inset-0 rounded-full bg-ink"
                   transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                 />
-              )}
-              {selectedCategory !== "" && (
-                <div className="absolute inset-0 rounded-full border border-slate-200" />
               )}
             </button>
           )}
@@ -117,7 +114,7 @@ export default function LatestPostsBlogs({
                 key={catName}
                 type="button"
                 onClick={() => selectCategory(catName)}
-                className={`relative max-sm:px-2 max-sm:py-1 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${isActive ? "text-white" : "text-slate-600 hover:text-brand"}`}
+                className={`relative rounded-full px-4 py-2 text-xs font-semibold transition-colors duration-200 ${isActive ? "text-white" : "bg-stone-100 text-stone-600 hover:bg-orange-50 hover:text-orange-800"}`}
               >
                 <span className="relative z-10">{catName}</span>
                 {isActive && (
@@ -126,9 +123,6 @@ export default function LatestPostsBlogs({
                     className="absolute inset-0 rounded-full bg-ink"
                     transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                   />
-                )}
-                {!isActive && (
-                  <div className="absolute inset-0 rounded-full border border-slate-200" />
                 )}
               </button>
             );
@@ -165,21 +159,21 @@ export default function LatestPostsBlogs({
               </div>
 
               {pagination.totalPages > 1 && (
-                <div className="mt-12 flex items-center justify-center gap-4">
+                <div className="mt-14 flex items-center justify-center gap-4 rounded-2xl bg-stone-100 px-4 py-4">
                   <button
                     onClick={() => selectPage(Math.max(1, currentPage - 1))}
                     disabled={currentPage === 1 || loading}
-                    className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand disabled:opacity-40 disabled:pointer-events-none"
+                    className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-stone-700 shadow-sm transition-colors hover:text-orange-700 disabled:pointer-events-none disabled:opacity-40"
                   >
                     Previous
                   </button>
-                  <span className="text-sm font-semibold text-slate-600">
+                  <span className="text-sm font-semibold text-stone-600">
                     Page {pagination.page} of {pagination.totalPages}
                   </span>
                   <button
                     onClick={() => selectPage(Math.min(pagination.totalPages, currentPage + 1))}
                     disabled={currentPage === pagination.totalPages || loading}
-                    className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand disabled:opacity-40 disabled:pointer-events-none"
+                    className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-stone-700 shadow-sm transition-colors hover:text-orange-700 disabled:pointer-events-none disabled:opacity-40"
                   >
                     Next
                   </button>
@@ -191,7 +185,7 @@ export default function LatestPostsBlogs({
               key="empty"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="section-card p-12 text-center text-slate-500"
+              className="rounded-3xl bg-stone-100 p-12 text-center text-stone-500"
             >
               No articles found in this category.
             </motion.div>

@@ -50,22 +50,18 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const results = query ? await searchPosts(query, 50) : [];
 
   return (
-    <section className="page-shell py-12 sm:py-16">
-      <SectionHeading
-        eyebrow="Search"
-        title={query ? `Results for “${query}”` : "Find a useful story"}
-        description={query ? `${results.length} ${results.length === 1 ? "story" : "stories"} matched your search.` : "Search titles and summaries across the OrangeType archive."}
-      />
-
+    <section>
+      <div className="bg-[#f5f1eb] py-12 sm:py-16"><div className="page-shell"><SectionHeading eyebrow="Search" title={query ? `Results for “${query}”` : "Find a useful story"} description={query ? `${results.length} ${results.length === 1 ? "story" : "stories"} matched your search.` : "Search titles and summaries across the OrangeType archive."} /></div></div>
+      <div className="page-shell py-10 sm:py-14">
       {!query ? (
-        <div className="mt-10 border-y border-stone-300 py-12 text-sm text-stone-600">Open search from the navigation and enter a topic, title, or keyword.</div>
+        <div className="rounded-3xl bg-stone-100 px-6 py-12 text-sm text-stone-600">Open search from the navigation and enter a title or keyword.</div>
       ) : results.length === 0 ? (
-        <div className="mt-10 border-y border-stone-300 py-12 text-sm text-stone-600">No stories matched this search. Try a shorter or broader phrase.</div>
+        <div className="rounded-3xl bg-stone-100 px-6 py-12 text-sm text-stone-600">No stories matched this search. Try a shorter or broader phrase.</div>
       ) : (
-        <div className="mt-10 border-t border-stone-300">
+        <div className="space-y-3">
           {results.map((post) => (
-            <article key={post._id} className="group grid gap-5 border-b border-stone-300 py-6 sm:grid-cols-[12rem_1fr] sm:items-center">
-              <Link href={`/blog/${post.slug}`} className="relative aspect-[16/10] overflow-hidden rounded-lg bg-stone-100">
+            <article key={post._id} className="group grid gap-5 rounded-3xl bg-stone-100 p-4 transition-colors hover:bg-orange-50/50 sm:grid-cols-[12rem_1fr] sm:items-center">
+              <Link href={`/blog/${post.slug}`} className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-stone-200">
                 <Image
                   src={getPostCoverImage(post)} 
                   alt=""
@@ -90,6 +86,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           ))}
         </div>
       )}
+      </div>
     </section>
   );
 }

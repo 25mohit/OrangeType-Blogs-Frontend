@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useRef, useState } from "react";
 import { ForgotPasswordPageSrOnlySupplement } from "@/components/seo-sr-only-supplements";
+import { AuthRecoveryShell } from "@/components/auth-recovery-shell";
 import { forgotPassword } from "@/lib/api";
 
 export default function ForgotPasswordPage() {
@@ -35,39 +36,41 @@ export default function ForgotPasswordPage() {
 
   return (
     <>
-    <section className="page-shell py-14 max-sm:py-7">
-      <form onSubmit={handleSubmit} className="section-card mx-auto max-w-xl space-y-5 p-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">Forgot password</p>
-        <h1 className="font-display text-4xl font-semibold text-ink">Send a password reset link</h1>
-        <p className="text-sm leading-7 text-slate-600">
-          Enter the email address associated with your account and we&apos;ll send you a reset link.
-        </p>
+    <AuthRecoveryShell
+      eyebrow="Account recovery"
+      title="Reset your password."
+      description="Enter the email address connected to your account. We’ll send you a secure reset link."
+      formSide="left"
+    >
+      <form onSubmit={handleSubmit} className="space-y-5">
         <label className="block">
-          <span className="mb-2 block text-sm font-medium text-slate-700">Email</span>
+          <span className="mb-2 block text-sm font-semibold text-stone-700">Email address</span>
           <input
             type="email"
             required
+            autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
+            className="field-control min-h-[52px]"
+            placeholder="you@example.com"
           />
         </label>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex min-h-[52px] w-full items-center justify-center rounded-lg bg-orange-600 px-6 text-sm font-bold text-white transition-colors hover:bg-orange-700 disabled:pointer-events-none disabled:opacity-60"
         >
           {isSubmitting ? "Sending..." : "Send Reset Link"}
         </button>
-        {message && <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{message}</p>}
-        <p className="text-center text-sm text-slate-600">
+        {message && <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{message}</p>}
+        <p className="pt-2 text-center text-sm text-stone-600">
           Back to{" "}
-          <Link href="/login" className="font-semibold text-brand transition hover:text-ink">
-            Login
+          <Link href="/login" className="font-bold text-orange-700 transition hover:text-stone-950">
+            sign in
           </Link>
         </p>
       </form>
-    </section>
+    </AuthRecoveryShell>
     <ForgotPasswordPageSrOnlySupplement />
     </>
   );

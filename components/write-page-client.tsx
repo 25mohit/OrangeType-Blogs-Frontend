@@ -160,26 +160,30 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
 
   if (mode === "edit" && isLoadingPost) {
     return (
-      <section className="page-shell py-14 max-sm:py-7">
-        <div className="section-card mx-auto max-w-4xl p-8 text-sm text-slate-600">Loading blog editor...</div>
+      <section className="min-h-[70vh] bg-[#f7f5f2] py-14 max-sm:py-7">
+        <div className="page-shell">
+          <div className="section-card mx-auto max-w-4xl p-8 text-sm text-stone-600">Loading writing studio...</div>
+        </div>
       </section>
     );
   }
 
   return (
     <>
-      <section className="page-shell py-14 max-sm:py-7">
-        <form onSubmit={handleSubmit} className="section-card max-sm:p-0 max-sm:rounded-none max-sm:border-none mx-auto max-w-4xl space-y-5 p-8">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">
+      <section className="min-h-[80vh] bg-[#f7f5f2] py-12 sm:py-16">
+        <form onSubmit={handleSubmit} className="page-shell grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
+          <div className="section-card space-y-6 p-6 sm:p-10">
+          <div className="mb-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
               {mode === "edit" ? "Edit your blog" : "Publish a blog"}
             </p>
-            <h1 className="mt-3 font-display text-4xl font-semibold text-ink">
-              {mode === "edit" ? "Update your article" : "Write your next article"}
+            <h1 className="mt-3 font-display text-4xl font-semibold leading-tight text-ink sm:text-5xl">
+              {mode === "edit" ? "Shape your story." : "Start with an idea."}
             </h1>
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-stone-600">A calm writing space for useful, specific stories. You can save a draft and return whenever you are ready.</p>
             {mode === "edit" && (
-              <p className="mt-2 text-sm text-slate-500">
-                Editing slug: <span className="font-semibold text-slate-700">{currentSlug}</span>
+              <p className="mt-3 text-xs text-stone-500">
+                Editing <span className="font-semibold text-stone-700">{currentSlug}</span>
               </p>
             )}
           </div>
@@ -190,9 +194,10 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
               value={title}
               maxLength={BLOG_TITLE_MAX_LENGTH}
               onChange={(event) => setTitle(event.target.value)}
-              className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
+              placeholder="A clear, specific headline"
+              className="field-control w-full px-5 py-4 text-lg font-semibold"
             />
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-xs text-stone-500">
               Recommended max: {BLOG_TITLE_MAX_LENGTH} characters. {title.length}/{BLOG_TITLE_MAX_LENGTH}
             </p>
           </label>
@@ -203,9 +208,10 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
               value={excerpt}
               maxLength={BLOG_EXCERPT_MAX_LENGTH}
               onChange={(event) => setExcerpt(event.target.value)}
-              className="min-h-24 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
+              placeholder="Tell readers what they will learn"
+              className="field-control min-h-28 w-full resize-y px-5 py-4"
             />
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-xs text-stone-500">
               Recommended max: {BLOG_EXCERPT_MAX_LENGTH} characters. {excerpt.length}/{BLOG_EXCERPT_MAX_LENGTH}
             </p>
           </label>
@@ -219,7 +225,7 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
               <select
                 value={selectedCategory}
                 onChange={(event) => setSelectedCategory(event.target.value)}
-                className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-brand"
+                className="field-control w-full px-4 py-3"
               >
                 {categories.length > 0 ? (
                   categories.map((category) => (
@@ -238,7 +244,8 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
                 name="coverImage"
                 value={coverImage}
                 onChange={(event) => setCoverImage(event.target.value)}
-                className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
+                placeholder="https://…"
+                className="field-control w-full px-4 py-3"
               />
             </label>
           </div>
@@ -249,29 +256,41 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
               value={tagsInput}
               onChange={(event) => setTagsInput(event.target.value)}
               placeholder="typing, productivity, software"
-              className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
+              className="field-control w-full px-4 py-3"
             />
 
-            <p className="mt-2 text-xs text-slate-500">Seperate tags with a comma</p>
+            <p className="mt-2 text-xs text-stone-500">Separate tags with a comma.</p>
           </label>
-          <div className="flex flex-wrap items-center gap-3">
+          {message && <p className="rounded-2xl bg-[#f7f3ed] px-4 py-3 text-sm text-stone-700">{message}</p>}
+          </div>
+
+          <aside className="section-card p-6 lg:sticky lg:top-32">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">Publishing</p>
+            <h2 className="mt-3 font-display text-2xl font-semibold text-ink">Ready when you are.</h2>
+            <p className="mt-2 text-sm leading-6 text-stone-600">Save your work first. Preview, schedule, and publish from the next step.</p>
+            <div className="mt-6 space-y-3 rounded-2xl bg-[#f7f3ed] p-4 text-sm text-stone-600">
+              <p>✓ One focused idea</p>
+              <p>✓ A useful summary</p>
+              <p>✓ A relevant topic</p>
+            </div>
+            <div className="mt-6 flex flex-col gap-3">
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-full bg-ink px-6 py-3 text-sm max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
+              className="primary-action w-full disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSubmitting ? (mode === "edit" ? "Updating..." : "Saving Draft...") : (mode === "edit" ? "Update Blog" : "Save Draft")}
             </button>
             {mode === "edit" && (
               <Link
                 href={`/preview/${currentSlug}`}
-                className="rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand"
+                className="secondary-action w-full text-center"
               >
                 Back to Preview
               </Link>
             )}
-          </div>
-          {message && <p className="rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-700">{message}</p>}
+            </div>
+          </aside>
         </form>
       </section>
       <WritePageSrOnlySupplement />

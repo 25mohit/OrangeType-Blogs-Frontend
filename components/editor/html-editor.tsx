@@ -171,7 +171,7 @@ export function HtmlEditor({ value, onChange }: HtmlEditorProps) {
   }, [value]);
 
   return (
-    <div className="editor-shell rounded-[1.75rem] border border-slate-200 bg-white shadow-sm">
+    <div className="editor-shell overflow-hidden rounded-[1.75rem] bg-white shadow-[0_20px_55px_rgba(42,31,22,0.08)]">
       <div ref={containerRef} />
     </div>
   );

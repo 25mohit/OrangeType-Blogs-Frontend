@@ -156,12 +156,12 @@ export function SiteHeader() {
                     {unreadCount > 0 && <span className="absolute right-1 top-1 min-w-4 rounded-full bg-orange-600 px-1 text-center text-[9px] font-bold leading-4 text-white">{unreadCount > 9 ? "9+" : unreadCount}</span>}
                   </button>
                   {isNotificationsOpen && (
-                    <div className="absolute right-0 top-12 w-[min(25rem,90vw)] rounded-xl border border-stone-200 bg-white p-2 shadow-[0_18px_50px_rgba(28,25,23,0.16)]">
+                    <div className="absolute right-0 top-12 w-[min(25rem,90vw)] rounded-xl bg-white p-2 shadow-[0_18px_50px_rgba(28,25,23,0.16)]">
                       <div className="flex items-center justify-between px-3 py-2"><p className="text-sm font-semibold text-stone-900">Notifications</p><span className="text-xs text-stone-500">{unreadCount} unread</span></div>
                       {notifications.length ? (
                         <div className="max-h-96 space-y-1 overflow-y-auto">{notifications.slice(0, 6).map((notification) => <button key={notification._id} type="button" onClick={() => openNotification(notification)} className={`w-full rounded-lg p-3 text-left hover:bg-stone-50 ${notification.isRead ? "" : "bg-orange-50"}`}><NotificationContent notification={notification} compact /></button>)}</div>
                       ) : <p className="px-3 py-5 text-sm text-stone-500">No notifications yet.</p>}
-                      <Link href="/notifications" onClick={() => setIsNotificationsOpen(false)} className="mt-2 block border-t border-stone-100 px-3 py-3 text-center text-sm font-semibold text-orange-700">View all notifications</Link>
+                      <Link href="/notifications" onClick={() => setIsNotificationsOpen(false)} className="mt-2 block rounded-lg bg-orange-50 px-3 py-3 text-center text-sm font-semibold text-orange-700">View all notifications</Link>
                     </div>
                   )}
                 </div>
@@ -169,10 +169,10 @@ export function SiteHeader() {
                 <div className="relative hidden md:block" ref={accountRef}>
                   <button type="button" onClick={() => setIsMenuOpen((open) => !open)} className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-600 text-white" aria-label="Open account menu" aria-expanded={isMenuOpen}><UserRound aria-hidden="true" className="h-[18px] w-[18px]" /></button>
                   {isMenuOpen && (
-                    <div className="absolute right-0 top-12 w-56 rounded-xl border border-stone-200 bg-white p-2 shadow-[0_18px_50px_rgba(28,25,23,0.16)]">
+                    <div className="absolute right-0 top-12 w-56 rounded-xl bg-white p-2 shadow-[0_18px_50px_rgba(28,25,23,0.16)]">
                       <Link href="/profile" onClick={() => setIsMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm text-stone-700 hover:bg-stone-50">Your workspace</Link>
                       <Link href="/account-settings" onClick={() => setIsMenuOpen(false)} className="block rounded-lg px-3 py-2.5 text-sm text-stone-700 hover:bg-stone-50">Account settings</Link>
-                      <button type="button" onClick={handleLogout} className="mt-1 block w-full border-t border-stone-100 px-3 py-3 text-left text-sm text-red-700">Sign out</button>
+                      <button type="button" onClick={handleLogout} className="mt-1 block w-full rounded-lg bg-rose-50 px-3 py-3 text-left text-sm text-red-700">Sign out</button>
                     </div>
                   )}
                 </div>
@@ -209,11 +209,11 @@ export function SiteHeader() {
         <div className="fixed inset-0 z-[120] md:hidden">
           <button type="button" className="absolute inset-0 bg-stone-950/50" onClick={() => setIsMobileOpen(false)} aria-label="Close navigation" />
           <aside role="dialog" aria-modal="true" aria-label="Mobile navigation" className="absolute right-0 top-0 flex h-full w-[min(22rem,88vw)] flex-col bg-[#fcfbf9] p-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-stone-200 pb-5"><span className="font-display text-xl font-bold text-stone-950">Menu</span><button type="button" onClick={() => setIsMobileOpen(false)} className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-stone-100" aria-label="Close menu"><X className="h-5 w-5" /></button></div>
+            <div className="flex items-center justify-between pb-5"><span className="font-display text-xl font-bold text-stone-950">Menu</span><button type="button" onClick={() => setIsMobileOpen(false)} className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-stone-100" aria-label="Close menu"><X className="h-5 w-5" /></button></div>
             <nav className="flex-1 py-6" aria-label="Mobile navigation links">
-              {[...publicLinks, { href: "/write", label: "Write a story" }, ...(isLoggedIn ? [{ href: "/profile", label: "Your workspace" }, { href: "/notifications", label: "Notifications" }, { href: "/account-settings", label: "Account settings" }] : [{ href: "/login", label: "Sign in" }, { href: "/register", label: "Join OrangeType" }])].map((link) => <Link key={link.href} href={link.href} onClick={() => setIsMobileOpen(false)} className="block border-b border-stone-200 py-4 font-display text-2xl font-bold text-stone-900">{link.label}</Link>)}
+              {[...publicLinks, { href: "/write", label: "Write a story" }, ...(isLoggedIn ? [{ href: "/profile", label: "Your workspace" }, { href: "/notifications", label: "Notifications" }, { href: "/account-settings", label: "Account settings" }] : [{ href: "/login", label: "Sign in" }, { href: "/register", label: "Join OrangeType" }])].map((link) => <Link key={link.href} href={link.href} onClick={() => setIsMobileOpen(false)} className="mb-1 block rounded-xl px-3 py-3 font-display text-2xl font-bold text-stone-900 hover:bg-stone-100">{link.label}</Link>)}
             </nav>
-            {isLoggedIn && <button type="button" onClick={handleLogout} className="border-t border-stone-200 py-4 text-left text-sm font-semibold text-red-700">Sign out</button>}
+            {isLoggedIn && <button type="button" onClick={handleLogout} className="mt-3 rounded-xl bg-rose-50 px-3 py-4 text-left text-sm font-semibold text-red-700">Sign out</button>}
           </aside>
         </div>
       )}

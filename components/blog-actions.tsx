@@ -11,7 +11,7 @@ type BlogActionsProps = {
 };
 
 const baseButtonClass =
-  "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm max-sm:text-xs max-sm:gap-1 max-sm:py-1.5 max-sm:px-3 font-semibold transition disabled:pointer-events-none disabled:opacity-60";
+  "inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm max-sm:text-xs max-sm:gap-1 max-sm:px-3 font-semibold transition-colors disabled:pointer-events-none disabled:opacity-60";
 
 function getBlogUrl(slug: string) {
   if (typeof window === "undefined") {
@@ -162,8 +162,8 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
                 onClick={handleLike}
                 disabled={isLiking}
                 className={`${baseButtonClass} ${reactionState.isLiked
-                  ? "border-brand bg-brand/10 text-brand"
-                  : "border-slate-300 bg-white text-slate-700 hover:border-brand hover:text-brand"
+                  ? "bg-orange-100 text-orange-800"
+                  : "bg-stone-100 text-stone-700 hover:bg-orange-50 hover:text-orange-800"
                   }`}
               >
                 <Heart className={`h-4 w-4 max-sm:h-3 max-sm:w-3 ${reactionState.isLiked ? "fill-orange" : ""}`} />
@@ -174,8 +174,8 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
                 onClick={handleFavorite}
                 disabled={isFavoriting}
                 className={`${baseButtonClass} ${reactionState.isFavorited
-                  ? "border-brand bg-brand/10 text-brand"
-                  : "border-slate-300 bg-white text-slate-700 hover:border-brand hover:text-brand"
+                  ? "bg-amber-100 text-amber-800"
+                  : "bg-stone-100 text-stone-700 hover:bg-amber-50 hover:text-amber-800"
                   }`}
               >
                 <Star className={`h-4 w-4 max-sm:h-3 max-sm:w-3 ${reactionState.isFavorited ? "fill-orange" : ""}`} />
@@ -188,7 +188,7 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
         <button
           type="button"
           onClick={handleShare}
-          className={`${baseButtonClass} border-slate-300 bg-white text-slate-700 hover:border-brand hover:text-orange`}
+          className={`${baseButtonClass} bg-stone-100 text-stone-700 hover:bg-stone-200 hover:text-stone-950`}
         >
           <Share2 className="h-4 w-4 max-sm:h-3 max-sm:w-3" />
           Share
@@ -196,13 +196,13 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
         <button
           type="button"
           onClick={handleCopyLink}
-          className={`${baseButtonClass} border-slate-300 bg-white text-slate-700 hover:border-brand hover:text-orange`}
+          className={`${baseButtonClass} bg-stone-100 text-stone-700 hover:bg-stone-200 hover:text-stone-950`}
         >
           <Link2 className="h-4 w-4 max-sm:h-3 max-sm:w-3" />
           Copy Link
         </button>
       </div>
-      {message && <p className="mt-3 text-sm text-slate-600">{message}</p>}
+      {message && <p className="mt-3 text-sm text-stone-600">{message}</p>}
     </div>
   );
 }

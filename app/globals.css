@@ -25,6 +25,13 @@
   --input: 220 13% 91%;
   --ring: 24.6 95% 53.1%;
   --radius: 0.75rem;
+  --canvas: #fcfbf9;
+  --surface: #ffffff;
+  --surface-soft: #f5f1eb;
+  --surface-cool: #eef3f1;
+  --ink: #171512;
+  --ink-muted: #625e57;
+  --brand: #ea580c;
 }
 
 * {
@@ -46,7 +53,7 @@ body {
 }
 
 :where(a, button, input, textarea, select, [tabindex]):focus-visible {
-  outline: 2px solid #2563eb !important;
+  outline: 2px solid #ea580c !important;
   outline-offset: 3px !important;
 }
 
@@ -80,19 +87,68 @@ body {
 }
 
 .glass-panel {
-  @apply border border-stone-200 bg-white/95 backdrop-blur;
+  @apply bg-white/95 shadow-[0_18px_50px_rgba(28,25,23,0.09)] backdrop-blur;
 }
 
 .premium-card {
-  @apply rounded-xl border border-stone-200 bg-white transition-colors hover:border-stone-300;
+  @apply rounded-3xl bg-white shadow-[0_14px_40px_rgba(28,25,23,0.07)] transition-shadow hover:shadow-[0_18px_48px_rgba(28,25,23,0.11)];
 }
 
 .static-card {
-  @apply rounded-xl border border-stone-200 bg-white;
+  @apply rounded-3xl bg-white shadow-[0_12px_36px_rgba(28,25,23,0.065)];
 }
 
 .section-card {
-  @apply rounded-xl border border-stone-200 bg-white;
+  @apply rounded-3xl bg-white shadow-[0_12px_38px_rgba(28,25,23,0.065)];
+}
+
+.field-control {
+  @apply w-full rounded-lg bg-stone-100 px-4 py-3 text-stone-900 outline-none transition-[background-color,box-shadow] placeholder:text-stone-400 focus:bg-white focus:shadow-[inset_0_0_0_1px_rgba(234,88,12,0.55),0_8px_22px_rgba(28,25,23,0.06)] disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-400;
+}
+
+.field-control:focus-visible {
+  outline: none !important;
+  box-shadow: inset 0 0 0 1.5px rgba(234, 88, 12, 0.65), 0 8px 22px rgba(28, 25, 23, 0.06) !important;
+}
+
+.primary-action {
+  @apply inline-flex min-h-11 items-center justify-center rounded-full bg-stone-950 px-6 text-sm font-semibold text-white transition-colors hover:bg-orange-700 disabled:pointer-events-none disabled:opacity-50;
+}
+
+.secondary-action {
+  @apply inline-flex min-h-11 items-center justify-center rounded-full bg-stone-100 px-6 text-sm font-semibold text-stone-700 transition-colors hover:bg-stone-200 hover:text-stone-950 disabled:pointer-events-none disabled:opacity-50;
+}
+
+.soft-section {
+  background: var(--surface-soft);
+}
+
+.legal-document > div {
+  scroll-margin-top: 9rem;
+}
+
+.legal-document h2 {
+  @apply font-display text-2xl font-bold tracking-[-0.015em] text-stone-950 sm:text-3xl;
+}
+
+.legal-document p {
+  @apply mt-3;
+}
+
+.settings-page input,
+.settings-page textarea,
+.settings-page select {
+  border: 0 !important;
+  background: #f5f5f4;
+  color: #1c1917;
+  box-shadow: none;
+}
+
+.settings-page input:focus,
+.settings-page textarea:focus,
+.settings-page select:focus {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(28, 25, 23, 0.16), 0 8px 22px rgba(28, 25, 23, 0.06);
 }
 
 .gradient-text {
@@ -137,6 +193,40 @@ body {
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes auth-panel-shift-left {
+  from {
+    opacity: 0.55;
+    transform: translateX(72px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes auth-panel-shift-right {
+  from {
+    opacity: 0.55;
+    transform: translateX(-72px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (min-width: 1024px) {
+  .auth-panel-shift-left {
+    animation: auth-panel-shift-left 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .auth-panel-shift-right {
+    animation: auth-panel-shift-right 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }
 
@@ -237,7 +327,7 @@ body {
 
 /* Custom Editor Styles */
 .editor-shell .ql-toolbar.ql-snow {
-  @apply border-b border-slate-200 bg-slate-50/50 backdrop-blur px-6 py-4 rounded-t-2xl relative z-30;
+  @apply border-none bg-[#f3efe9] px-6 py-4 relative z-30;
 }
 
 .editor-shell .ql-snow .ql-picker-options {
@@ -260,17 +350,17 @@ body {
 
 /* Rich Content Styling */
 .blog-rich-content {
-  @apply prose prose-slate max-w-none;
+  @apply prose prose-stone max-w-none;
 }
 
 .blog-rich-content h1,
 .blog-rich-content h2,
 .blog-rich-content h3 {
-  @apply font-bold tracking-tight text-slate-900;
+  @apply font-display font-bold tracking-tight text-stone-950;
 }
 
 .blog-rich-content p {
-  @apply text-lg leading-relaxed text-slate-700;
+  @apply text-lg leading-8 text-stone-700;
 }
 
 .blog-rich-content a {
@@ -282,7 +372,7 @@ body {
 }
 
 .blog-rich-content pre {
-  @apply bg-slate-900 text-slate-100 rounded-xl p-6 overflow-x-auto;
+  @apply overflow-x-auto rounded-xl bg-stone-950 p-6 text-stone-100;
 }
 
 /* Custom Scrollbar */

@@ -62,7 +62,8 @@ export default function StatusPage() {
   ];
 
   return (
-    <section className="page-shell py-12 sm:py-20">
+    <section className="bg-[#f7f5f2] py-12 sm:py-20">
+      <div className="page-shell">
       <SectionHeading
         eyebrow="System health"
         title="Operations Status"
@@ -72,7 +73,7 @@ export default function StatusPage() {
       {/* Overall Status banner */}
       <div className="mt-10 mb-12">
         {apiStatus === "online" ? (
-          <div className="flex items-center gap-4 p-6 rounded-3xl bg-emerald-50/40 border border-emerald-200/60 shadow-sm">
+          <div className="flex items-center gap-4 rounded-3xl bg-emerald-100/60 p-6">
             <CheckCircle2 className="h-8 w-8 text-emerald-600 flex-shrink-0 animate-pulse" />
             <div>
               <h3 className="text-lg font-bold text-emerald-950">All Systems Fully Operational</h3>
@@ -80,7 +81,7 @@ export default function StatusPage() {
             </div>
           </div>
         ) : apiStatus === "offline" ? (
-          <div className="flex items-center gap-4 p-6 rounded-3xl bg-rose-50/40 border border-rose-200/60 shadow-sm">
+          <div className="flex items-center gap-4 rounded-3xl bg-rose-100/60 p-6">
             <AlertCircle className="h-8 w-8 text-rose-600 flex-shrink-0" />
             <div>
               <h3 className="text-lg font-bold text-rose-950">Partial Outage Identified</h3>
@@ -88,8 +89,8 @@ export default function StatusPage() {
             </div>
           </div>
         ) : (
-          <div className="p-6 rounded-3xl bg-slate-50/40 border border-slate-200/60 flex items-center gap-3">
-            <div className="h-5 w-5 rounded-full border-2 border-slate-300 border-t-brand animate-spin" />
+          <div className="flex items-center gap-3 rounded-3xl bg-white p-6">
+            <div className="h-5 w-5 animate-spin rounded-full border-2 border-stone-200 border-t-brand" />
             <p className="text-sm font-medium text-slate-600">Polling live telemetry reports...</p>
           </div>
         )}
@@ -103,7 +104,7 @@ export default function StatusPage() {
           const isOutage = comp.status === "Outage";
 
           return (
-            <div key={comp.name} className="static-card p-6 flex items-start gap-5 group hover:border-slate-300/40 transition-colors duration-300">
+            <div key={comp.name} className="static-card group flex items-start gap-5 p-6 transition-transform duration-300 hover:-translate-y-0.5">
               <div className={`p-3 rounded-2xl ${
                 isOperational ? 'bg-emerald-50 text-emerald-600' :
                 isOutage ? 'bg-rose-50 text-rose-600' :
@@ -123,7 +124,7 @@ export default function StatusPage() {
                   </span>
                 </div>
                 <p className="mt-1.5 text-sm text-slate-500 leading-relaxed">{comp.description}</p>
-                <div className="mt-3 pt-3 border-t border-slate-100/60 flex items-center justify-between">
+                <div className="mt-3 flex items-center justify-between rounded-xl bg-[#f7f5f2] px-3 py-2">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Telemetry</span>
                   <span className="text-xs font-medium text-slate-600">{comp.latency}</span>
                 </div>
@@ -131,6 +132,7 @@ export default function StatusPage() {
             </div>
           );
         })}
+      </div>
       </div>
     </section>
   );

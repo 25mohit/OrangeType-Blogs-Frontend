@@ -37,13 +37,13 @@ export default function ProfileLeftSide({ data }: ProfileLeftSideProps) {
   if (!data) return null;
 
   return (
-    <aside className="static-card max-sm:p-0 max-sm:rounded-none max-sm:border-none p-8 lg:sticky lg:top-28 lg:self-start">
-      <div className="flex h-20 w-20 items-center justify-center rounded-full bg-brand/15 font-display text-2xl font-semibold text-brand">
+    <aside className="static-card p-6 sm:p-8 lg:sticky lg:top-28 lg:self-start">
+      <div className="flex h-20 w-20 items-center justify-center rounded-full bg-orange-100 font-display text-2xl font-bold text-orange-800">
         {data.user.name.slice(0, 2).toUpperCase()}
       </div>
-      <h1 className="mt-5 font-display text-4xl font-semibold text-ink">{data.user.name}</h1>
-      <p className="mt-2 text-sm font-medium text-slate-500">Public ID: {data.user.publicId}</p>
-      <p className="mt-4 text-sm leading-relaxed text-slate-600">
+      <h1 className="mt-5 font-display text-4xl font-bold text-stone-950">{data.user.name}</h1>
+      <p className="mt-2 text-sm font-medium text-stone-500">Public ID: {data.user.publicId}</p>
+      <p className="mt-4 text-sm leading-6 text-stone-600">
         {data.user.bio || "Update your bio from account settings."}
       </p>
 
@@ -76,12 +76,12 @@ export default function ProfileLeftSide({ data }: ProfileLeftSideProps) {
           )}
           {data.user.socialLinks.medium && (
             <Link href={data.user.socialLinks.medium} target="_blank" className="text-slate-400 hover:text-brand transition-colors">
-              <div className="h-5 w-5 flex items-center justify-center font-bold text-[10px] border border-slate-400 rounded-sm">M</div>
+              <div className="flex h-5 w-5 items-center justify-center rounded-sm bg-stone-100 text-[10px] font-bold">M</div>
             </Link>
           )}
           {data.user.socialLinks.behance && (
             <Link href={data.user.socialLinks.behance} target="_blank" className="text-slate-400 hover:text-brand transition-colors">
-              <div className="h-5 w-5 flex items-center justify-center font-bold text-[10px] border border-slate-400 rounded-sm">Bē</div>
+              <div className="flex h-5 w-5 items-center justify-center rounded-sm bg-stone-100 text-[10px] font-bold">Bē</div>
             </Link>
           )}
           {data.user.socialLinks.dribbble && (
@@ -107,7 +107,7 @@ export default function ProfileLeftSide({ data }: ProfileLeftSideProps) {
           { label: "Followers", value: (data.stats.followers || 0).toLocaleString() },
           { label: "Following", value: (data.stats.following || 0).toLocaleString() },
         ].map((stat) => (
-          <div key={stat.label} className={`rounded-2xl border border-slate-100 bg-slate-50/50 p-3 ${stat.label === "Following" ? "col-span-2" : ""}`}>
+          <div key={stat.label} className={`rounded-2xl bg-stone-100 p-3 ${stat.label === "Following" ? "col-span-2" : ""}`}>
             <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{stat.label}</p>
             <p className="mt-1 font-display text-base font-bold text-slate-900 leading-none">
               {stat.value}
@@ -125,7 +125,7 @@ export default function ProfileLeftSide({ data }: ProfileLeftSideProps) {
         </Link>
         <Link
           href="/account-settings"
-          className="flex items-center justify-center rounded-full border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand"
+          className="secondary-action flex items-center justify-center"
         >
           Account Settings
         </Link>

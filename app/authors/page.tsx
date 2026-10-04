@@ -16,13 +16,13 @@ export default async function AuthorsPage() {
   const authors = await getAllAuthors();
 
   return (
-    <main className="page-shell py-12 sm:py-16">
-      <SectionHeading eyebrow="Writers" title="Meet the people behind the ideas" description="Follow practitioners sharing what worked, what failed, and what they learned along the way." />
-
+    <main>
+      <div className="bg-[#eef3f1] py-12 sm:py-16"><div className="page-shell"><SectionHeading eyebrow="Writers" title="Meet the people behind the ideas" description="Follow practitioners sharing what worked, what failed, and what they learned along the way." /></div></div>
+      <div className="page-shell py-12 sm:py-16">
       {authors.length ? (
-        <div className="mt-10 grid border-t border-stone-300 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {authors.map((author) => (
-            <article key={author.publicId} className="group border-b border-stone-300 py-7 sm:border-r sm:px-6 sm:[&:nth-child(2n)]:border-r-0 lg:[&:nth-child(2n)]:border-r lg:[&:nth-child(3n)]:border-r-0">
+            <article key={author.publicId} className="group rounded-3xl bg-stone-100 p-6 transition-colors hover:bg-orange-50/70">
               <Link href={`/u/${author.publicId}`} className="block">
                 <div className="flex items-start gap-4">
                   {author.avatar ? (
@@ -44,8 +44,9 @@ export default async function AuthorsPage() {
           ))}
         </div>
       ) : (
-        <div className="mt-10 border-y border-stone-300 py-16 text-center"><p className="font-display text-2xl font-bold text-stone-900">No writers to show yet</p><p className="mt-2 text-sm text-stone-600">The first voices will appear here.</p></div>
+        <div className="rounded-3xl bg-stone-100 py-16 text-center"><p className="font-display text-2xl font-bold text-stone-900">No writers to show yet</p><p className="mt-2 text-sm text-stone-600">The first voices will appear here.</p></div>
       )}
+      </div>
     </main>
   );
 }

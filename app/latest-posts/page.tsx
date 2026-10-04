@@ -28,21 +28,26 @@ export default async function LatestPostsPage({
   const availableCategories = data?.availableCategories || [];
 
   return (
-    <section className="page-shell py-12 sm:py-16">
-      <SectionHeading
-        eyebrow="Discover"
-        title="The latest from OrangeType"
-        description="Fresh stories, practical guides, and lessons from people building, designing, and learning in public."
-      />
-
-      <Suspense fallback={<div className="mt-12 min-h-[400px] animate-pulse rounded-2xl bg-slate-100" />}>
-        <LatestPostsBlogs
-          initialPosts={posts}
-          initialPagination={pagination}
-          availableCategories={availableCategories}
-          initialCategory={requestedCategory}
-        />
-      </Suspense>
+    <section>
+      <div className="bg-[#f5f1eb] py-12 sm:py-16">
+        <div className="page-shell">
+          <SectionHeading
+            eyebrow="Latest stories"
+            title="New ideas from people doing the work"
+            description="Practical guides, considered opinions, and lessons shared by the OrangeType community."
+          />
+        </div>
+      </div>
+      <div className="page-shell py-10 sm:py-14">
+        <Suspense fallback={<div className="min-h-[400px] animate-pulse rounded-3xl bg-stone-100" />}>
+          <LatestPostsBlogs
+            initialPosts={posts}
+            initialPagination={pagination}
+            availableCategories={availableCategories}
+            initialCategory={requestedCategory}
+          />
+        </Suspense>
+      </div>
     </section>
   );
 }

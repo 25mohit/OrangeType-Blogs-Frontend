@@ -64,32 +64,32 @@ export default function ProfileFollowing({
   }
 
   return (
-    <section className="section-card p-8 max-sm:p-4">
+    <section className="section-card p-8 max-sm:p-5">
       <div className="mb-6">
         <h2 className="font-display text-3xl font-semibold text-ink">Following</h2>
-        <p className="mt-2 text-sm leading-7 text-slate-600">People you follow on OrangeType Blogs.</p>
+        <p className="mt-2 text-sm leading-7 text-stone-600">Writers whose newest work appears in your reading circle.</p>
       </div>
       {followingUsers.length === 0 ? (
-        <p className="rounded-2xl bg-slate-50 px-4 py-4 text-sm text-slate-600">You are not following anyone yet.</p>
+        <p className="rounded-2xl bg-[#f7f3ed] px-5 py-5 text-sm text-stone-600">You are not following anyone yet.</p>
       ) : (
         <div className="space-y-4">
           {followingUsers.map((user) => (
             <article
               key={user._id}
-              className="rounded-2xl border border-slate-200 p-5 max-sm:border-0 max-sm:border-y max-sm:border-slate-200 max-sm:rounded-none max-sm:px-0"
+              className="rounded-[1.5rem] bg-[#f7f3ed] p-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <Link href={`/u/${user.publicId}`} className="text-lg font-semibold text-ink transition hover:text-brand">
                     {user.name}
                   </Link>
-                  <p className="mt-1 text-sm text-slate-600">{user.bio || "OrangeType community member"}</p>
+                  <p className="mt-1 text-sm text-stone-600">{user.bio || "OrangeType community member"}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleUnfollow(user.publicId)}
                   disabled={processingFollowPublicId === user.publicId}
-                  className={`rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60 ${buttonClassForSmallScreen || ''}`}
+                  className={`secondary-action disabled:pointer-events-none disabled:opacity-60 ${buttonClassForSmallScreen || ''}`}
                 >
                   {processingFollowPublicId === user.publicId ? "Updating..." : "Unfollow"}
                 </button>

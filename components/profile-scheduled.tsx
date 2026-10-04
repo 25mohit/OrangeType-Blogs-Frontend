@@ -63,31 +63,31 @@ export default function ProfileScheduled({
   }
 
   return (
-    <section className="section-card p-8 max-sm:p-4">
+    <section className="section-card p-8 max-sm:p-5">
       <div className="mb-6">
         <h2 className="font-display text-3xl font-semibold text-ink">Scheduled Blogs</h2>
-        <p className="mt-2 text-sm leading-7 text-slate-600">
-          Review all scheduled blogs and update publish timing from here.
+        <p className="mt-2 text-sm leading-7 text-stone-600">
+          Review your publishing queue and adjust when each story goes live.
         </p>
       </div>
       {posts.length === 0 ? (
-        <p className="rounded-2xl bg-slate-50 px-4 py-4 text-sm text-slate-600">You have no scheduled blogs.</p>
+        <p className="rounded-2xl bg-[#f7f3ed] px-5 py-5 text-sm text-stone-600">You have no scheduled blogs.</p>
       ) : (
-        <div className="divide-y divide-slate-200">
+        <div className="space-y-4">
           {posts.map((post) => (
-            <article key={post._id} className="py-5">
+            <article key={post._id} className="rounded-[1.5rem] bg-[#f7f3ed] p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-sm font-semibold text-brand">{post.category}</p>
-                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
+                <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-amber-800">
                   Scheduled
                 </span>
               </div>
               <Link href={`/preview/${post.slug}`} className="mt-3 block text-xl font-semibold text-ink transition hover:text-brand">
                 {post.title}
               </Link>
-              <p className="mt-2 text-sm leading-7 text-slate-600">{post.excerpt}</p>
-              <p className="mt-3 inline-flex items-center gap-2 text-sm text-slate-500">
-                <Calendar aria-hidden="true" className="h-4 w-4 text-slate-400" />
+              <p className="mt-2 text-sm leading-7 text-stone-600">{post.excerpt}</p>
+              <p className="mt-3 inline-flex items-center gap-2 text-sm text-stone-500">
+                <Calendar aria-hidden="true" className="h-4 w-4 text-orange-500" />
                 <span>
                   Scheduled for {post.scheduledFor ? moment(post.scheduledFor).format("MMMM Do YYYY, h:mm a") : "Not set"}
                 </span>
@@ -112,7 +112,7 @@ export default function ProfileScheduled({
                         }));
                       }}
                       min={moment().format("YYYY-MM-DDTHH:mm")}
-                      className="w-full cursor-pointer rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                      className="field-control w-full cursor-pointer px-4 py-2 text-sm font-medium"
                     />
                   </div>
                 </div>
@@ -120,7 +120,7 @@ export default function ProfileScheduled({
                   type="button"
                   onClick={() => handleReschedule(post)}
                   disabled={processingScheduleSlug === post.slug}
-                  className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60"
+                  className="primary-action disabled:pointer-events-none disabled:opacity-60"
                 >
                   {processingScheduleSlug === post.slug ? "Updating..." : "Reschedule"}
                 </button>

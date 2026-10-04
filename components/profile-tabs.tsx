@@ -72,7 +72,7 @@ export default function ProfileTabs({
 
   return (
     <>
-      <section className="section-card p-5 sm:p-6">
+      <section className="section-card p-4 sm:p-5">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="flex flex-wrap gap-3">
             {(["published", "draft", "scheduled", "inactive"] as BlogTab[]).map((tab) => {
@@ -88,7 +88,7 @@ export default function ProfileTabs({
                   key={tab}
                   type="button"
                   onClick={() => handleTabChange(tab)}
-                  className={`relative rounded-full px-6 py-2.5 text-sm ${buttonClassForSmallScreen} font-semibold transition-colors duration-200 ${isActive ? "text-white" : "text-slate-600 hover:text-brand"
+                  className={`relative rounded-full px-6 py-2.5 text-sm ${buttonClassForSmallScreen} font-semibold transition-colors duration-200 ${isActive ? "text-white" : "bg-stone-100 text-stone-600 hover:bg-orange-50 hover:text-orange-800"
                     }`}
                 >
                   <span className="relative z-10">
@@ -100,9 +100,6 @@ export default function ProfileTabs({
                       className="absolute inset-0 rounded-full bg-ink"
                       transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                     />
-                  )}
-                  {!isActive && (
-                    <div className="absolute inset-0 rounded-full border border-slate-200" />
                   )}
                 </button>
               );
@@ -116,7 +113,7 @@ export default function ProfileTabs({
             <button
               type="button"
               onClick={() => handleCategoryChange("")}
-              className={`relative max-sm:px-2 max-sm:py-1 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${selectedCategory === "" ? "text-white" : "text-slate-600 hover:text-brand"
+              className={`relative rounded-full px-4 py-2 text-xs font-semibold transition-colors duration-200 ${selectedCategory === "" ? "text-white" : "bg-white text-stone-600 shadow-sm hover:text-orange-800"
                 }`}
             >
               <span className="relative z-10">All</span>
@@ -126,9 +123,6 @@ export default function ProfileTabs({
                   className="absolute inset-0 rounded-full bg-ink"
                   transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                 />
-              )}
-              {selectedCategory !== "" && (
-                <div className="absolute inset-0 rounded-full border border-slate-200" />
               )}
             </button>
           )}
@@ -140,7 +134,7 @@ export default function ProfileTabs({
                 key={catName}
                 type="button"
                 onClick={() => handleCategoryChange(catName)}
-                className={`relative max-sm:px-2 max-sm:py-1 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${isActive ? "text-white" : "text-slate-600 hover:text-brand"
+                className={`relative rounded-full px-4 py-2 text-xs font-semibold transition-colors duration-200 ${isActive ? "text-white" : "bg-white text-stone-600 shadow-sm hover:text-orange-800"
                   }`}
               >
                 <span className="relative z-10">{catName}</span>
@@ -150,9 +144,6 @@ export default function ProfileTabs({
                     className="absolute inset-0 rounded-full bg-ink"
                     transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                   />
-                )}
-                {!isActive && (
-                  <div className="absolute inset-0 rounded-full border border-slate-200" />
                 )}
               </button>
             );

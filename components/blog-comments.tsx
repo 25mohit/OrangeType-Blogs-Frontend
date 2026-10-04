@@ -26,15 +26,15 @@ function CommentItem({
   submitDisabled: boolean;
 }) {
   return (
-    <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
+    <div className="space-y-4 rounded-2xl bg-white p-5 shadow-[0_8px_24px_rgba(28,25,23,0.05)]">
       <div className="flex items-center justify-between gap-4">
         <div>
-          <p className="font-semibold text-ink">{comment.author.name}</p>
-          <p className="text-xs uppercase tracking-[0.14em] text-slate-400">Level {comment.depth + 1}</p>
+          <p className="font-semibold text-stone-950">{comment.author.name}</p>
+          <p className="text-xs text-stone-400">Reply level {comment.depth + 1}</p>
         </div>
-        <p className="text-xs text-slate-400">{new Date(comment.createdAt).toLocaleDateString()}</p>
+        <p className="text-xs text-stone-400">{new Date(comment.createdAt).toLocaleDateString()}</p>
       </div>
-      <p className="text-sm leading-7 text-slate-700">{comment.content}</p>
+      <p className="text-sm leading-7 text-stone-700">{comment.content}</p>
       {comment.depth < 19 && (
         <div className="space-y-3">
           <textarea
@@ -46,20 +46,20 @@ function CommentItem({
               }))
             }
             placeholder="Write a reply..."
-            className="min-h-24 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
+            className="field-control min-h-24 resize-y"
           />
           <button
             type="button"
             onClick={() => onReply(comment._id)}
             disabled={submitDisabled || !replyValues[comment._id]?.trim()}
-            className="rounded-full border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700 transition disabled:pointer-events-none disabled:opacity-60 hover:border-brand hover:text-brand"
+            className="secondary-action min-h-10 px-5"
           >
             {replyingTo === comment._id ? "Replying..." : "Reply"}
           </button>
         </div>
       )}
       {comment.replies.length > 0 && (
-        <div className="space-y-4 border-l border-slate-200 pl-4 sm:pl-6">
+        <div className="space-y-4 rounded-2xl bg-stone-100/80 p-3 sm:ml-4 sm:p-4">
           {comment.replies.map((reply) => (
             <CommentItem
               key={reply._id}
@@ -162,26 +162,27 @@ export function BlogComments({ slug }: BlogCommentsProps) {
   }
 
   return (
-    <section className="page-shell max-sm:pb-7 pb-14">
-      <div className="section-card mx-auto max-w-4xl p-4 sm:p-10">
-        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">Comments</p>
-        <h2 className="mt-3 font-display text-3xl font-semibold text-ink">Join the discussion</h2>
+    <section className="bg-[#f5f1eb] py-12 sm:py-16">
+      <div className="page-shell mx-auto max-w-4xl">
+        <p className="text-sm font-semibold text-orange-700">Community discussion</p>
+        <h2 className="mt-2 font-display text-3xl font-bold text-stone-950">Add to the conversation</h2>
+        <p className="mt-2 text-sm leading-6 text-stone-600">Share a useful perspective, question, or experience related to this story.</p>
         <form onSubmit={handleCommentSubmit} className="mt-6 space-y-4">
           <textarea
             value={commentText}
             onChange={(event) => setCommentText(event.target.value)}
-            placeholder="Share your thoughts on this blog..."
-            className="min-h-28 w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
+            placeholder="Write a thoughtful comment…"
+            className="field-control min-h-32 resize-y bg-white"
           />
           <button
             type="submit"
             disabled={isSubmitting || !commentText.trim()}
-            className="rounded-full bg-ink px-6 py-3 text-sm max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60"
+            className="primary-action"
           >
             {isSubmitting && !replyingTo ? "Posting..." : "Post Comment"}
           </button>
         </form>
-        {message && <p className="mt-4 rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-700">{message}</p>}
+        {message && <p className="mt-4 rounded-2xl bg-white px-4 py-3 text-sm text-stone-700">{message}</p>}
         <div className="mt-8 space-y-5">
           {hasComments ? (
             comments.map((comment) => (
@@ -196,7 +197,7 @@ export function BlogComments({ slug }: BlogCommentsProps) {
               />
             ))
           ) : (
-            <div className="rounded-2xl bg-slate-50 px-4 py-4 text-sm text-slate-600">No comments to show.</div>
+            <div className="rounded-2xl bg-white px-5 py-8 text-center text-sm text-stone-600">No comments yet. Start the conversation.</div>
           )}
         </div>
         {totalPages > 1 && (
@@ -205,18 +206,18 @@ export function BlogComments({ slug }: BlogCommentsProps) {
               type="button"
               onClick={() => loadComments(page - 1)}
               disabled={page <= 1}
-              className="rounded-full border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700 transition disabled:pointer-events-none disabled:opacity-60 hover:border-brand hover:text-brand"
+              className="secondary-action min-h-10 px-5"
             >
               Previous
             </button>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-stone-500">
               Page {page} of {totalPages}
             </p>
             <button
               type="button"
               onClick={() => loadComments(page + 1)}
               disabled={page >= totalPages}
-              className="rounded-full border border-slate-300 px-5 py-2 text-sm font-semibold text-slate-700 transition disabled:pointer-events-none disabled:opacity-60 hover:border-brand hover:text-brand"
+              className="secondary-action min-h-10 px-5"
             >
               Next
             </button>

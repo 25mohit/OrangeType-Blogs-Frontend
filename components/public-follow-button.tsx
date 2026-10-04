@@ -69,14 +69,14 @@ export function PublicFollowButton({ publicId, initialFollowers }: PublicFollowB
   }
 
   return (
-    <div className="flex flex-col items-start gap-3 sm:items-end">
-      <p className="text-sm text-slate-600">Followers: {followersCount}</p>
+    <div className="flex flex-col items-start gap-3">
+      <p className="text-sm text-stone-600">{followersCount.toLocaleString()} {followersCount === 1 ? "follower" : "followers"}</p>
       {canFollow && (
         <button
           type="button"
           onClick={handleFollowToggle}
           disabled={isLoading}
-          className="rounded-full bg-ink px-5 py-2 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60"
+          className="primary-action min-h-10 px-5"
         >
           {isLoading ? "Please wait..." : isFollowing ? "Unfollow" : "Follow"}
         </button>

@@ -29,7 +29,8 @@ export default async function SitemapPage() {
   ];
 
   return (
-    <section className="page-shell py-12 sm:py-20">
+    <section className="bg-[#f7f5f2] py-12 sm:py-20">
+      <div className="page-shell">
       <SectionHeading
         eyebrow="Directory"
         title="Platform Sitemap"
@@ -39,7 +40,7 @@ export default async function SitemapPage() {
       <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
         
         {/* Core Architecture */}
-        <div className="static-card p-6 sm:p-8 flex flex-col">
+        <div className="static-card flex flex-col bg-[#fff1e6] p-6 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-600 mb-4">Platform Map</p>
           <div className="flex flex-col gap-3">
             {navigationLinks.map((link) => (
@@ -56,7 +57,7 @@ export default async function SitemapPage() {
         </div>
 
         {/* Deep Categorization */}
-        <div className="static-card p-6 sm:p-8 flex flex-col">
+        <div className="static-card flex flex-col bg-[#edf7f2] p-6 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-600 mb-4">Writing Subjects</p>
           {categories.length > 0 ? (
             <div className="flex flex-col gap-3">
@@ -77,7 +78,7 @@ export default async function SitemapPage() {
         </div>
 
         {/* Content Creators */}
-        <div className="static-card p-6 sm:p-8 flex flex-col">
+        <div className="static-card flex flex-col bg-[#f1efff] p-6 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-600 mb-4">Active Creators</p>
           {authors.length > 0 ? (
             <div className="flex flex-col gap-3">
@@ -118,7 +119,7 @@ export default async function SitemapPage() {
               <Link 
                 key={post._id} 
                 href={`/blog/${post.slug}`}
-                className="group p-3 rounded-xl border border-slate-100 hover:border-brand/20 bg-slate-50/30 hover:bg-white transition-all duration-300 flex flex-col justify-between"
+              className="group flex flex-col justify-between rounded-xl bg-[#f7f5f2] p-4 transition-colors duration-300 hover:bg-[#fff1e6]"
               >
                 <div>
                   <p className="text-xs font-bold text-orange-600 mb-1">{post.category || "Uncategorized"}</p>
@@ -126,7 +127,7 @@ export default async function SitemapPage() {
                     {post.title}
                   </h3>
                 </div>
-                <div className="mt-3 flex items-center gap-2 pt-2 border-t border-slate-100/60">
+                <div className="mt-3 flex items-center gap-2 pt-2">
                   <span className="text-[10px] text-slate-400 font-medium">By {post.author.name}</span>
                 </div>
               </Link>
@@ -145,6 +146,7 @@ export default async function SitemapPage() {
             </Link>
           </div>
         )}
+      </div>
       </div>
     </section>
   );

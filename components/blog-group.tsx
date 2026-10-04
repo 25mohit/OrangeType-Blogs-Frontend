@@ -56,7 +56,7 @@ export default function BlogGroup({
   }
 
   return (
-    <section className="section-card p-8 max-sm:p-4">
+    <section className="section-card p-5 sm:p-8">
       <div className="mb-6">
         <h2 className="font-display text-3xl font-semibold text-ink">{title}</h2>
         <p className="mt-2 text-sm leading-7 text-slate-600">{description}</p>
@@ -72,10 +72,10 @@ export default function BlogGroup({
           {posts.length === 0 ? (
             <p className="rounded-2xl bg-slate-50 px-4 py-4 text-sm text-slate-600">{emptyText}</p>
           ) : (
-            <div className="divide-y divide-slate-200">
+            <div className="space-y-3">
               {posts.map((post) => (
-                <article key={post._id} className="py-5">
-                  <p className="text-sm font-semibold text-brand">{post.category}</p>
+                <article key={post._id} className="rounded-2xl bg-stone-100 p-5">
+                  <p className="text-sm font-semibold text-orange-700">{post.category}</p>
                   <Link
                     href={post.status === "published" ? `/blog/${post.slug}` : `/preview/${post.slug}`}
                     className="mt-3 block text-xl font-semibold text-ink transition hover:text-brand"
@@ -93,20 +93,20 @@ export default function BlogGroup({
                   <div className="mt-5 flex flex-wrap gap-3">
                     <Link
                       href={`/edit/${post.slug}`}
-                      className={`rounded-full bg-ink px-4 py-2 text-sm ${buttonClassForSmallScreen} font-semibold text-white transition hover:bg-slate-800`}>
-                      Edit Blog
+                      className={`rounded-full bg-stone-950 px-4 py-2 text-sm ${buttonClassForSmallScreen} font-semibold text-white transition-colors hover:bg-orange-700`}>
+                      Edit story
                     </Link>
                     <Link
                       href={post.status === "published" ? `/blog/${post.slug}` : `/preview/${post.slug}`}
-                      className={`rounded-full border border-slate-300 px-4 py-2 text-sm ${buttonClassForSmallScreen} font-semibold text-slate-700 transition hover:border-brand hover:text-brand`}>
-                      {post.status === "published" ? "View Blog" : post.status === "draft" ? "Open Draft" : "Open Preview"}
+                      className={`rounded-full bg-white px-4 py-2 text-sm ${buttonClassForSmallScreen} font-semibold text-stone-700 shadow-sm transition-colors hover:text-orange-700`}>
+                      {post.status === "published" ? "View story" : post.status === "draft" ? "Open draft" : "Open preview"}
                     </Link>
                     {post.status === "published" && (
                       <button
                         type="button"
                         onClick={() => handleStatusChange(post.slug, "inactive")}
                         disabled={processingSlug === post.slug}
-                        className={`rounded-full border border-rose-200 bg-white px-4 py-2 text-sm ${buttonClassForSmallScreen} font-semibold text-rose-700 transition hover:bg-rose-50 disabled:pointer-events-none disabled:opacity-60`}>
+                        className={`rounded-full bg-rose-50 px-4 py-2 text-sm ${buttonClassForSmallScreen} font-semibold text-rose-700 transition-colors hover:bg-rose-100 disabled:pointer-events-none disabled:opacity-60`}>
                         {processingSlug === post.slug ? "Updating..." : "Move to Inactive"}
                       </button>
                     )}

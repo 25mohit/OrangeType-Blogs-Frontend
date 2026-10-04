@@ -203,11 +203,11 @@ export default function AccountSettingsPage() {
   const buttonClassForSmallScreen = 'max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit'
 
   return (
-    <section className="page-shell py-14 max-sm:py-7">
-      <div className="mx-auto grid max-w-5xl gap-8">
+    <section className="settings-page bg-[#f7f5f2] py-10 sm:py-14">
+      <div className="page-shell mx-auto grid max-w-5xl gap-8">
         <div className="section-card p-8 max-sm:p-4">
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">Account settings</p>
-          <h1 className="mt-3 font-display text-4xl font-semibold text-ink">Manage your profile and preferences</h1>
+          <p className="text-sm font-semibold text-orange-700">Account settings</p>
+          <h1 className="mt-2 font-display text-4xl font-bold tracking-[-0.025em] text-stone-950">Manage your profile and preferences</h1>
           <div className="mt-8 grid gap-5">
             <label className="block">
               <span className="mb-2 block text-sm font-medium text-slate-700">Display Name</span>
@@ -251,7 +251,7 @@ export default function AccountSettingsPage() {
               />
             </label>
 
-            <div className="mt-4 pt-6 border-t border-slate-100">
+            <div className="mt-4 rounded-3xl bg-stone-100 p-5 sm:p-6">
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400 mb-6">Social Profiles</p>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
@@ -343,13 +343,13 @@ export default function AccountSettingsPage() {
               type="button"
               onClick={handleSaveSettings}
               disabled={isSaving}
-              className={`rounded-full bg-ink px-6 py-3 ${buttonClassForSmallScreen} text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60`}>
+              className={`primary-action ${buttonClassForSmallScreen}`}>
               {isSaving ? "Saving..." : "Save Changes"}
             </button>
             <button
               type="button"
               onClick={handleLogout}
-              className={`rounded-full border border-slate-300 px-6 py-3 ${buttonClassForSmallScreen} text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-orange`}>
+              className={`secondary-action ${buttonClassForSmallScreen}`}>
               Logout
             </button>
           </div>
@@ -357,8 +357,8 @@ export default function AccountSettingsPage() {
         </div>
 
         <div className={`section-card p-8 max-sm:p-4 ${isSocialAccount ? "opacity-80" : ""}`}>
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">Password security</p>
-          <h2 className="mt-3 font-display text-3xl font-semibold text-ink">Change your password</h2>
+          <p className="text-sm font-semibold text-orange-700">Password security</p>
+          <h2 className="mt-2 font-display text-3xl font-bold text-stone-950">Change your password</h2>
           {isSocialAccount && (
             <p className="mt-3 rounded-2xl bg-slate-100 px-4 py-3 text-sm text-slate-600">
               Password change is disabled for {authProvider} login accounts. Please continue using {authProvider} sign-in.
@@ -390,7 +390,7 @@ export default function AccountSettingsPage() {
                 type="button"
                 onClick={handlePasswordStepOne}
                 disabled={isPasswordSubmitting || isSocialAccount}
-                className={`w-fit rounded-full bg-ink px-6 ${buttonClassForSmallScreen} py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60`}>
+                className={`primary-action w-fit ${buttonClassForSmallScreen}`}>
                 {isPasswordSubmitting ? "Sending OTP..." : "Request Password Change"}
               </button>
             ) : (
@@ -408,7 +408,7 @@ export default function AccountSettingsPage() {
                   type="button"
                   onClick={handlePasswordStepTwo}
                   disabled={isPasswordSubmitting || isSocialAccount}
-                  className="w-fit rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
+                  className="primary-action w-fit"
                 >
                   {isPasswordSubmitting ? "Verifying..." : "Verify OTP and Update Password"}
                 </button>

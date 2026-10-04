@@ -92,30 +92,34 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
 
   return (
     <>
-      <section className="page-shell py-10 sm:py-16">
+      <section className="py-10 sm:py-16">
         <article>
-          <header className="mx-auto max-w-4xl">
+          <header className="page-shell mx-auto max-w-5xl">
             <p className="text-sm font-semibold text-orange-700">{post.category}</p>
             <h1 className="mt-4 font-display text-4xl font-bold leading-[1.08] tracking-[-0.035em] text-stone-950 sm:text-6xl">{post.title}</h1>
             <p className="mt-5 text-lg leading-8 text-stone-600">{post.excerpt}</p>
-            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-stone-200 pt-5 text-sm text-stone-500">
-              <Link href={`/u/${post.author.publicId}`} className="font-semibold text-stone-900 transition hover:text-orange-700">{post.author.name}</Link>
-              {showLastUpdated && <span>Updated {updatedDate}</span>}
-              <BlogMeta createdAt={post.createdAt} readTime={post.readTime} views={post.views} />
+            <div className="mt-8 flex flex-col gap-4 rounded-2xl bg-stone-100 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <Link href={`/u/${post.author.publicId}`} className="flex items-center gap-3 font-semibold text-stone-900 transition hover:text-orange-700">
+                {post.author.avatar ? <Image src={post.author.avatar} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover" /> : <span className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-100 text-sm font-bold text-orange-800">{post.author.name.slice(0, 1).toUpperCase()}</span>}
+                <span><span className="block">{post.author.name}</span>{showLastUpdated && <span className="block text-xs font-normal text-stone-500">Updated {updatedDate}</span>}</span>
+              </Link>
+              <BlogMeta createdAt={post.createdAt} readTime={post.readTime} views={post.views} className="text-xs" />
             </div>
           </header>
 
-          <div className="relative mt-10 aspect-[16/8] overflow-hidden rounded-2xl bg-stone-100">
-            <Image 
-              src={coverImage} 
-              alt=""
-              fill
-              priority
-              sizes="(min-width: 1280px) 1216px, 100vw"
-              className="object-cover" 
-            />
+          <div className="page-shell mt-10">
+            <div className="relative aspect-[16/8] overflow-hidden rounded-[2rem] bg-stone-100">
+              <Image
+                src={coverImage}
+                alt=""
+                fill
+                priority
+                sizes="(min-width: 1280px) 1216px, 100vw"
+                className="object-cover"
+              />
+            </div>
           </div>
-          <div className="mx-auto max-w-3xl py-8 sm:py-12">
+          <div className="page-shell mx-auto max-w-3xl py-8 sm:py-12">
             <BlogActions
               slug={post.slug}
               initialLikesCount={post.likesCount || 0}
@@ -125,9 +129,9 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
               className="blog-rich-content mt-10 max-w-none font-display text-lg leading-8 ql-editor"
               dangerouslySetInnerHTML={{ __html: post.content }}
             />
-            <div className="mt-10 flex flex-wrap gap-2 border-t border-stone-200 pt-6">
+            <div className="mt-10 flex flex-wrap gap-2">
               {post.tags.map((tag) => (
-                <span key={tag} className="rounded-full border border-stone-300 px-3 py-1.5 text-sm text-stone-600">
+                <span key={tag} className="rounded-full bg-stone-100 px-3 py-1.5 text-sm text-stone-600">
                   {tag}
                 </span>
               ))}

@@ -142,24 +142,24 @@ export default function ProfilePage() {
   ];
 
   return (
-    <section className="page-shell py-14 max-sm:py-7">
+    <section className="bg-[#f7f5f2] py-10 sm:py-14">
+      <div className="page-shell">
       <div className="grid gap-8 lg:grid-cols-[320px_1fr] lg:items-start">
         <ProfileLeftSide data={data} />
         <div className="space-y-6">
           {error && <div className="section-card p-4 text-sm text-rose-700">{error}</div>}
-          <nav aria-label="Workspace sections" className="flex flex-wrap items-center gap-1 border-b border-stone-300">
+          <nav aria-label="Workspace sections" className="flex flex-wrap items-center gap-1 rounded-2xl bg-stone-200/70 p-1.5">
             {profileSections.map(({ id, label, count, Icon }) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => selectSection(id)}
                 aria-current={activeSection === id ? "page" : undefined}
-                className={`relative flex items-center gap-2.5 px-4 py-4 text-left transition ${activeSection === id ? "text-stone-950" : "text-stone-500 hover:text-stone-900"}`}
+                className={`flex min-h-11 flex-1 items-center justify-center gap-2.5 rounded-xl px-4 text-left transition-colors ${activeSection === id ? "bg-white text-stone-950 shadow-sm" : "text-stone-500 hover:bg-white/50 hover:text-stone-900"}`}
               >
                 <Icon className="h-4 w-4" />
                 <span className="text-sm font-bold">{label}</span>
                 <span className="text-xs font-medium text-stone-400">{count}</span>
-                {activeSection === id && <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-orange-500" />}
               </button>
             ))}
           </nav>
@@ -193,21 +193,21 @@ export default function ProfilePage() {
               </div>
 
               {data.pagination && data.pagination.totalPages > 1 && (
-            <div className="flex items-center justify-center gap-4 mt-8 py-4 bg-white rounded-2xl border border-slate-100 shadow-sm">
+            <div className="mt-8 flex items-center justify-center gap-4 rounded-2xl bg-stone-200/70 py-4">
               <button
                 onClick={() => selectPage(Math.max(1, currentPage - 1))}
                 disabled={currentPage === 1 || loading}
-                className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand disabled:opacity-40 disabled:pointer-events-none"
+                className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-stone-700 shadow-sm transition-colors hover:text-orange-700 disabled:pointer-events-none disabled:opacity-40"
               >
                 Previous
               </button>
-              <span className="text-sm font-semibold text-slate-600">
+              <span className="text-sm font-semibold text-stone-600">
                 Page {currentPage} of {data.pagination.totalPages}
               </span>
               <button
                 onClick={() => selectPage(Math.min(data.pagination!.totalPages, currentPage + 1))}
                 disabled={currentPage === data.pagination.totalPages || loading}
-                className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand disabled:opacity-40 disabled:pointer-events-none"
+                className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-stone-700 shadow-sm transition-colors hover:text-orange-700 disabled:pointer-events-none disabled:opacity-40"
               >
                 Next
               </button>
@@ -219,6 +219,7 @@ export default function ProfilePage() {
           {activeSection === "favorites" && <ProfileFavorites favoritePosts={data.favoritePosts} token={token} setError={setError} setData={setData} buttonClassForSmallScreen={buttonClassForSmallScreen} />}
         </div>
       </div >
+      </div>
       <ProfilePageSrOnlySupplement />
     </section >
   );

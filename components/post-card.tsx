@@ -11,8 +11,8 @@ type PostCardProps = {
 export function PostCard({ post }: PostCardProps) {
   const coverImage = getPostCoverImage(post);
   return (
-    <article className="group flex h-full flex-col border-b border-stone-200 pb-8">
-      <Link href={`/blog/${post.slug}`} aria-label={`Read ${post.title}`} className="relative block aspect-[16/10] overflow-hidden rounded-xl bg-stone-100">
+    <article className="group flex h-full flex-col">
+      <Link href={`/blog/${post.slug}`} aria-label={`Read ${post.title}`} className="relative block aspect-[16/10] overflow-hidden rounded-2xl bg-stone-100 shadow-[0_10px_28px_rgba(28,25,23,0.07)]">
         <Image
           src={coverImage}
           alt=""
@@ -22,11 +22,11 @@ export function PostCard({ post }: PostCardProps) {
         />
       </Link>
 
-      <div className="flex flex-1 flex-col pt-5">
+      <div className="flex flex-1 flex-col px-1 pt-5">
         <p className="text-xs font-semibold text-orange-700">{post.category}</p>
 
         <Link href={`/blog/${post.slug}`} className="mt-2 block">
-          <h3 className="font-display text-2xl font-bold leading-tight tracking-[-0.015em] text-stone-950 transition-colors group-hover:text-orange-700">
+          <h3 className="font-display text-2xl font-bold leading-[1.18] tracking-[-0.015em] text-stone-950 transition-colors group-hover:text-orange-700">
             {post.title}
           </h3>
         </Link>
