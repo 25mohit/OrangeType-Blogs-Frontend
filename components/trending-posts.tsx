@@ -7,6 +7,8 @@ type TrendingPostsProps = {
 };
 
 export function TrendingPosts({ posts }: TrendingPostsProps) {
+  if (posts.length === 0) return null;
+
   return (
     <section className="py-12 border-y border-slate-100">
       <div className="page-shell">

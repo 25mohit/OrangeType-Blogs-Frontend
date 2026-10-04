@@ -10,6 +10,7 @@ import { isProductionSeo } from "@/lib/seo-environment";
 import { getSiteUrl } from "@/lib/site-url";
 import { formatPublishedDate } from "@/lib/format-date";
 import type { Metadata } from "next";
+import { BlogMeta } from "@/components/blog-meta";
 
 function buildSeoTitle(title: string, brand = "OrangeType Blogs") {
   const maxLength = 60;
@@ -86,7 +87,6 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
   }
 
   const coverImage = getPostCoverImage(post);
-  const createdDate = formatPublishedDate(post.createdAt);
   const updatedDate = formatPublishedDate(post.updatedAt);
   const showLastUpdated = new Date(post.updatedAt).getTime() > new Date(post.createdAt).getTime();
 
@@ -110,10 +110,8 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
               <Link href={`/u/${post.author.publicId}`} className="transition hover:text-brand">
                 {post.author.name}
               </Link>
-              <span>Published on {createdDate}</span>
               {showLastUpdated && <span>Last updated on {updatedDate}</span>}
-              <span>{post.readTime}</span>
-              <span>{post.views.toLocaleString()} views</span>
+              <BlogMeta createdAt={post.createdAt} readTime={post.readTime} views={post.views} />
             </div>
             <BlogActions
               slug={post.slug}

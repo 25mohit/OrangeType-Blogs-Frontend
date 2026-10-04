@@ -13,7 +13,7 @@ import Link from "next/link";
 export const metadata: Metadata = buildPageMetadata({
   absoluteDocumentTitle: true,
   title: "OrangeType — Premium Blogging for Tech & Productivity",
-  description: "Modern publishing platform for writers and typists. Share skew-x-[-30deg] tech stories and productivity guides.",
+  description: "Modern publishing platform for writers and typists. Share technology stories, practical tutorials, and productivity guides.",
   path: "/",
 });
 

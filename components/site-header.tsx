@@ -4,19 +4,18 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, ChevronDown, Menu, PlusCircle, Search, User, X } from "lucide-react";
+import { Bell, Menu, PlusCircle, Search, User, X } from "lucide-react";
 import { Logo } from "./branding/logo";
 import { BlogSearch } from "./blog-search";
-import { getNotifications, markNotificationRead } from "@/lib/api";
-import moment from "moment";
+import { getNotifications, logoutUser, markNotificationRead } from "@/lib/api";
 import { NotificationItem } from "@/lib/types";
+import { signOut } from "next-auth/react";
+import { NotificationContent } from "@/components/notification-content";
 
 const guestLinks = [
   { href: "/login", label: "Login" },
   { href: "/register", label: "Sign Up" }
 ];
-
-const userLinks: { href: string; label: string }[] = [];
 
 const menuLinks = [
   { href: "/profile", label: "Profile" },
@@ -32,7 +31,6 @@ export function SiteHeader() {
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
-  const [processingNotificationId, setProcessingNotificationId] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
   const notificationRef = useRef<HTMLDivElement>(null);
 
@@ -128,15 +126,13 @@ export function SiteHeader() {
     return () => window.removeEventListener("keydown", handleEscape);
   }, []);
 
-  const links = isLoggedIn ? userLinks : guestLinks;
   const sidebarLinks = isLoggedIn
     ? [
       { href: "/write", label: "Write a Story" },
       { href: "/notifications", label: `Notifications ${unreadCount > 0 ? `(${unreadCount})` : ""}` },
-      ...userLinks,
       ...menuLinks
     ]
-    : guestLinks;
+    : [{ href: "/write", label: "Write a Story" }, ...guestLinks];
   const sidebarCloseEase = [0.4, 0, 1, 1] as const;
   const sidebarOpenEase = [0.22, 1, 0.36, 1] as const;
   const sidebarVariants = {
@@ -169,22 +165,13 @@ export function SiteHeader() {
     })
   };
 
-  async function handleNotificationClick(notification: NotificationItem) {
+  function handleNotificationClick(notification: NotificationItem) {
     const token = window.localStorage.getItem("orangetype_token");
 
     if (token && !notification.isRead) {
-      setProcessingNotificationId(notification._id);
-      try {
-        await markNotificationRead(notification._id, token);
-        setNotifications((current) =>
-          current.map((item) => (item._id === notification._id ? { ...item, isRead: true } : item))
-        );
-        setUnreadCount((count) => Math.max(0, count - 1));
-      } catch {
-        // Continue navigation even if read state update fails.
-      } finally {
-        setProcessingNotificationId("");
-      }
+      setNotifications((current) => current.map((item) => item._id === notification._id ? { ...item, isRead: true } : item));
+      setUnreadCount((count) => Math.max(0, count - 1));
+      void markNotificationRead(notification._id, token).catch(() => undefined);
     }
 
     setIsNotificationsOpen(false);
@@ -194,6 +181,16 @@ export function SiteHeader() {
     }
 
     router.push(`/u/${notification.actor.publicId}`);
+  }
+
+  async function handleLogout() {
+    await Promise.allSettled([logoutUser(), signOut({ redirect: false })]);
+    window.localStorage.removeItem("orangetype_token");
+    window.dispatchEvent(new Event("orangetype-auth-change"));
+    setIsMenuOpen(false);
+    setIsSidebarOpen(false);
+    router.push("/");
+    router.refresh();
   }
 
   return (
@@ -215,7 +212,7 @@ export function SiteHeader() {
           className={`
             pointer-events-auto flex h-20 w-full items-center justify-between gap-8 glass-panel
             ${isScrolled
-              ? "!shadow-lg border !border-slate-100"
+              ? "!bg-white/95 !shadow-lg border !border-slate-100"
               : "border-none shadow-none !border-0 !shadow-none"
             }
           `}
@@ -228,9 +225,15 @@ export function SiteHeader() {
           </Link>
 
           <div className="flex items-center gap-2">
-            <div className="hidden lg:block">
-              <BlogSearch className="w-64" />
-            </div>
+            <button
+              type="button"
+              onClick={() => setIsSearchModalOpen(true)}
+              className="hidden w-64 items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-left text-sm text-slate-400 transition hover:border-orange-300 hover:shadow-sm lg:flex"
+              aria-label="Open blog search"
+            >
+              <Search className="h-4 w-4 text-slate-500" />
+              Search blogs...
+            </button>
 
             <button
               type="button"
@@ -280,11 +283,14 @@ export function SiteHeader() {
                     type="button"
                     onClick={() => setIsNotificationsOpen((current) => !current)}
                     className="relative px-3 py-2 text-slate-600 transition hover:text-brand md:block hidden"
-                    aria-label="Toggle notifications"
+                    aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+                    aria-expanded={isNotificationsOpen}
                   >
                     <Bell className="h-5 w-5" />
                     {unreadCount > 0 && (
-                      <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-orange-600 ring-2 ring-white" />
+                      <span className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-orange-600 px-1 text-center text-[10px] font-bold leading-5 text-white ring-2 ring-white">
+                        {unreadCount > 9 ? "9+" : unreadCount}
+                      </span>
                     )}
                   </button>
                   <AnimatePresence>
@@ -296,9 +302,10 @@ export function SiteHeader() {
                         transition={{ duration: 0.15, ease: "easeOut" }}
                         className="absolute right-0 top-12 w-[min(24rem,88vw)] origin-top-right rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-2xl backdrop-blur-xl"
                       >
-                        <p className="px-3 pb-2 pt-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                          Notifications
-                        </p>
+                        <div className="flex items-center justify-between px-3 pb-2 pt-2">
+                          <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Notifications</p>
+                          <span className="text-xs text-slate-500">{unreadCount} unread</span>
+                        </div>
                         {notifications.length === 0 ? (
                           <p className="rounded-xl px-3 py-3 text-sm text-slate-600">No notifications yet.</p>
                         ) : (
@@ -308,23 +315,16 @@ export function SiteHeader() {
                                 key={notification._id}
                                 type="button"
                                 onClick={() => handleNotificationClick(notification)}
-                                disabled={processingNotificationId === notification._id}
-                                className="flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-brand/5 disabled:pointer-events-none disabled:opacity-60"
+                                className={`flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-brand/5 ${notification.isRead ? "" : "bg-orange-50/60"}`}
                               >
-                                <span
-                                  className={`mt-2 h-2.5 w-2.5 rounded-full ${notification.isRead ? "bg-transparent" : "bg-rose-500"
-                                    }`}
-                                />
-                                <span className="min-w-0 flex-1">
-                                  <span className="block text-sm font-medium text-slate-800">{notification.message}</span>
-                                  <span className="mt-1 block text-xs text-slate-500">
-                                    {moment(notification.createdAt).fromNow()}
-                                  </span>
-                                </span>
+                                <NotificationContent notification={notification} compact />
                               </button>
                             ))}
                           </div>
                         )}
+                        <Link href="/notifications" onClick={() => setIsNotificationsOpen(false)} className="mt-2 block rounded-xl border border-slate-200 px-3 py-2.5 text-center text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand">
+                          View all notifications
+                        </Link>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -335,6 +335,8 @@ export function SiteHeader() {
                     type="button"
                     onClick={() => setIsMenuOpen((current) => !current)}
                     className="flex items-center gap-2 px-3 py-2 text-slate-600 transition hover:text-brand"
+                    aria-label="Open account menu"
+                    aria-expanded={isMenuOpen}
                   >
                     <span className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-600 text-white shadow-lg shadow-orange-500/20">
                       <User className="h-[18px] w-[18px]" />
@@ -359,6 +361,9 @@ export function SiteHeader() {
                             {link.label}
                           </Link>
                         ))}
+                        <button type="button" onClick={handleLogout} className="block w-full rounded-xl px-4 py-3 text-left text-sm font-medium text-rose-700 transition hover:bg-rose-50">
+                          Log out
+                        </button>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -380,7 +385,7 @@ export function SiteHeader() {
       <AnimatePresence>
         {isSearchModalOpen && (
           <motion.div
-            className="fixed inset-0 z-[130]"
+            className="fixed inset-0 z-[130] flex items-start justify-center p-4 pt-24 sm:items-center sm:pt-4"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -392,14 +397,17 @@ export function SiteHeader() {
               onClick={() => setIsSearchModalOpen(false)}
             />
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="mobile-search-title"
               initial={{ y: -20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -20, opacity: 0 }}
               transition={{ duration: 0.15 }}
-              className="relative mx-4 mt-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_24px_70px_rgba(15,23,42,0.24)]"
+              className="relative w-full max-w-2xl rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_24px_70px_rgba(15,23,42,0.24)] sm:p-6"
             >
               <div className="mb-3 flex items-center justify-between gap-3">
-                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-slate-600">Search Blogs</p>
+                <p id="mobile-search-title" className="text-sm font-semibold uppercase tracking-[0.16em] text-slate-600">Search Blogs</p>
                 <button
                   type="button"
                   className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:border-brand hover:text-brand"
@@ -409,7 +417,7 @@ export function SiteHeader() {
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <BlogSearch className="w-full" />
+              <BlogSearch className="w-full" autoFocus />
             </motion.div>
           </motion.div>
         )}
@@ -434,6 +442,9 @@ export function SiteHeader() {
               onClick={() => setIsSidebarOpen(false)}
             />
             <motion.aside
+              role="dialog"
+              aria-modal="true"
+              aria-label="Navigation menu"
               className="absolute right-0 top-0 flex h-screen w-[min(20rem,82vw)] flex-col overflow-hidden bg-white shadow-[0_24px_80px_rgba(15,23,42,0.24)]"
               variants={sidebarVariants}
               style={{ willChange: "transform" }}
@@ -461,6 +472,17 @@ export function SiteHeader() {
                       </Link>
                     </motion.div>
                   ))}
+                  {isLoggedIn && (
+                    <motion.button
+                      type="button"
+                      custom={sidebarLinks.length}
+                      variants={itemVariants}
+                      onClick={handleLogout}
+                      className="block w-full rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-left text-base font-semibold text-rose-700"
+                    >
+                      Log out
+                    </motion.button>
+                  )}
                 </div>
                 {!isLoggedIn && (
                   <motion.div

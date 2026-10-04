@@ -3,6 +3,8 @@ import { getPostCoverImage } from "@/lib/post-cover";
 import { searchPosts } from "@/lib/api";
 import { SectionHeading } from "@/components/section-heading";
 import type { Metadata } from "next";
+import { BlogMeta } from "@/components/blog-meta";
+import Image from "next/image";
 
 type SearchPageProps = {
   searchParams: Promise<{ q?: string }>;
@@ -64,9 +66,11 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           {results.map((post) => (
             <article key={post._id} className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:shadow-xl">
               <div className="relative aspect-[16/10] overflow-hidden">
-                <img 
+                <Image
                   src={getPostCoverImage(post)} 
                   alt={post.title} 
+                  fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" 
                 />
                 <div className="absolute top-4 left-4">
@@ -76,9 +80,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                 </div>
               </div>
               <div className="flex flex-1 flex-col p-6">
-                <div className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-widest text-slate-400">
-                  <span>{post.readTime}</span>
-                </div>
+                <BlogMeta createdAt={post.createdAt} readTime={post.readTime} views={post.views} className="text-xs" />
                 <Link href={`/blog/${post.slug}`} className="mt-4 block">
                   <h3 className="font-display text-2xl font-bold leading-tight text-slate-900 transition-colors group-hover:text-orange-600">
                     <HighlightText text={post.title} query={query} />

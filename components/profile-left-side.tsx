@@ -37,7 +37,7 @@ export default function ProfileLeftSide({ data }: ProfileLeftSideProps) {
   if (!data) return null;
 
   return (
-    <aside className="static-card max-sm:p-0 max-sm:rounded-none max-sm:border-none p-8 lg:sticky lg:top-24 lg:self-start">
+    <aside className="static-card max-sm:p-0 max-sm:rounded-none max-sm:border-none p-8 lg:sticky lg:top-28 lg:self-start">
       <div className="flex h-20 w-20 items-center justify-center rounded-full bg-brand/15 font-display text-2xl font-semibold text-brand">
         {data.user.name.slice(0, 2).toUpperCase()}
       </div>
@@ -107,8 +107,8 @@ export default function ProfileLeftSide({ data }: ProfileLeftSideProps) {
           { label: "Followers", value: (data.stats.followers || 0).toLocaleString() },
           { label: "Following", value: (data.stats.following || 0).toLocaleString() },
         ].map((stat) => (
-          <div key={stat.label} className="rounded-2xl border border-slate-100 bg-slate-50/50 p-3">
-            <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">{stat.label}</p>
+          <div key={stat.label} className={`rounded-2xl border border-slate-100 bg-slate-50/50 p-3 ${stat.label === "Following" ? "col-span-2" : ""}`}>
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{stat.label}</p>
             <p className="mt-1 font-display text-base font-bold text-slate-900 leading-none">
               {stat.value}
             </p>

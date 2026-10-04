@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createComment, getComments } from "@/lib/api";
 import { BlogComment } from "@/lib/types";
 
@@ -88,16 +88,16 @@ export function BlogComments({ slug }: BlogCommentsProps) {
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const submitLockRef = useRef(false);
 
-  async function loadComments(nextPage: number) {
+  const loadComments = useCallback(async (nextPage: number) => {
     const result = await getComments(slug, nextPage, 30);
     setComments(result.comments);
     setPage(result.page);
     setTotalPages(result.totalPages);
-  }
+  }, [slug]);
 
   useEffect(() => {
     loadComments(1);
-  }, [slug]);
+  }, [loadComments]);
 
   const hasComments = useMemo(() => comments.length > 0, [comments]);
 

@@ -3,6 +3,7 @@ import { SectionHeading } from "@/components/section-heading";
 import Link from "next/link";
 import { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo-metadata";
+import Image from "next/image";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Authors — Meet the Community",
@@ -32,9 +33,11 @@ export default async function AuthorsPage() {
               <div className="premium-card p-8 h-full flex flex-col items-center text-center">
                 <div className="relative mb-6">
                   {author.avatar ? (
-                    <img 
+                    <Image
                       src={author.avatar} 
                       alt={author.name} 
+                      width={96}
+                      height={96}
                       className="h-24 w-24 rounded-3xl object-cover shadow-xl shadow-orange-500/10 group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (

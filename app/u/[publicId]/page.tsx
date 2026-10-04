@@ -7,6 +7,7 @@ import { Dribbble, Github, Gitlab, Globe, Instagram, Linkedin, Twitter } from "l
 import Link from "next/link";
 import { PublicFollowButton } from "@/components/public-follow-button";
 import PublicProfileBlogs from "@/components/public-profile-blogs";
+import { Suspense } from "react";
 
 export async function generateMetadata({
   params,
@@ -33,9 +34,22 @@ export async function generateMetadata({
   });
 }
 
-export default async function PublicProfilePage({ params }: { params: Promise<{ publicId: string }> }) {
+export default async function PublicProfilePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ publicId: string }>;
+  searchParams: Promise<{ page?: string; category?: string }>;
+}) {
   const { publicId } = await params;
-  const profile = await getPublicProfile(publicId);
+  const query = await searchParams;
+  const requestedPage = Math.max(1, Number.parseInt(query.page || "1", 10) || 1);
+  const requestedCategory = String(query.category || "").trim();
+  const profile = await getPublicProfile(publicId, {
+    page: requestedPage,
+    limit: 9,
+    category: requestedCategory || undefined,
+  });
 
   if (!profile) {
     notFound();
@@ -111,13 +125,16 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
         </div>
       </div>
 
-      <PublicProfileBlogs
-        initialPosts={profile.posts}
-        initialPagination={profile.pagination || { page: 1, totalPages: 1, totalPosts: profile.posts.length, limit: 9 }}
-        availableCategories={profile.availableCategories || []}
-        publicId={publicId}
-        writerName={profile.user.name}
-      />
+      <Suspense fallback={<div className="my-12 min-h-[400px] animate-pulse rounded-2xl bg-slate-100" />}>
+        <PublicProfileBlogs
+          initialPosts={profile.posts}
+          initialPagination={profile.pagination || { page: 1, totalPages: 1, totalPosts: profile.posts.length, limit: 9 }}
+          availableCategories={profile.availableCategories || []}
+          publicId={publicId}
+          writerName={profile.user.name}
+          initialCategory={requestedCategory}
+        />
+      </Suspense>
       <PublicWriterProfileSrOnlySupplement writerName={profile.user.name} />
     </section>
   );

@@ -86,9 +86,11 @@ export default function ProfileScheduled({
                 {post.title}
               </Link>
               <p className="mt-2 text-sm leading-7 text-slate-600">{post.excerpt}</p>
-              <p className="mt-3 text-sm text-slate-500">
-                Scheduled for:{" "}
-                {post.scheduledFor ? moment(post.scheduledFor).format("MMMM Do YYYY, h:mm:ss a") : "Not set"}
+              <p className="mt-3 inline-flex items-center gap-2 text-sm text-slate-500">
+                <Calendar aria-hidden="true" className="h-4 w-4 text-slate-400" />
+                <span>
+                  Scheduled for {post.scheduledFor ? moment(post.scheduledFor).format("MMMM Do YYYY, h:mm a") : "Not set"}
+                </span>
               </p>
               <div className="mt-4 flex flex-wrap items-end gap-3">
                 <div className="w-full max-w-[220px]">

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export function Newsletter() {
   return (
     <section className="page-shell my-12 sm:my-24">
@@ -7,29 +9,23 @@ export function Newsletter() {
         
         <div className="relative z-10 mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-extrabold tracking-tight sm:text-5xl">
-            Stay ahead of the curve.
+            Have something useful to share?
           </h2>
           <p className="mt-4 text-base text-white/80 sm:mt-6 sm:text-lg">
-            Join 10,000+ writers and typists. Get the best stories, typing tips, and productivity guides delivered straight to your inbox.
+            Build your writer profile and publish practical guides, software reviews, and lessons from your typing journey.
           </p>
           
-          <form className="mt-8 flex flex-col items-center gap-3 sm:mt-10 sm:flex-row sm:gap-4">
-            <input
-              type="email"
-              placeholder="Enter your email"
-              className="w-full rounded-full border-none bg-white/20 px-6 py-3.5 text-white placeholder:text-white/60 focus:ring-2 focus:ring-white outline-none backdrop-blur-md sm:px-8 sm:py-4"
-              required
-            />
-            <button
-              type="submit"
-              className="w-full shrink-0 rounded-full bg-white px-8 py-3.5 text-sm font-bold text-orange-600 transition-transform hover:scale-105 sm:w-auto sm:py-4"
-            >
-              Subscribe Now
-            </button>
-          </form>
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:mt-10 sm:flex-row sm:gap-4">
+            <Link href="/register" className="w-full rounded-full bg-white px-8 py-3.5 text-center text-sm font-bold text-orange-600 transition hover:bg-orange-50 sm:w-auto sm:py-4">
+              Create your account
+            </Link>
+            <Link href="/latest-posts" className="w-full rounded-full border border-white/40 bg-white/10 px-8 py-3.5 text-center text-sm font-bold text-white transition hover:bg-white/20 sm:w-auto sm:py-4">
+              Explore community stories
+            </Link>
+          </div>
           
           <p className="mt-6 text-sm text-white/60">
-            No spam. Unsubscribe at any time.
+            Free to join. Publish when you are ready.
           </p>
         </div>
       </div>

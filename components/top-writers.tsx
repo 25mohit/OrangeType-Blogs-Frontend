@@ -1,5 +1,6 @@
 import { TopWriter } from "@/lib/types";
 import Link from "next/link";
+import Image from "next/image";
 
 type TopWritersProps = {
   writers: TopWriter[];
@@ -29,9 +30,11 @@ export function TopWriters({ writers }: TopWritersProps) {
             <div className="p-6 rounded-3xl bg-white border border-slate-100 shadow-sm transition-all hover:shadow-xl hover:border-orange-500/20">
               <div className="flex items-center gap-4">
                 {writer.avatar ? (
-                  <img 
+                  <Image
                     src={writer.avatar} 
                     alt={writer.name} 
+                    width={48}
+                    height={48}
                     className="h-12 w-12 rounded-2xl object-cover shadow-lg shadow-orange-500/20 group-hover:scale-110 transition-transform"
                   />
                 ) : (

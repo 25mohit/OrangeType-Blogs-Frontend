@@ -45,6 +45,26 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid rgb(249 115 22 / 0.45) !important;
+  outline-offset: 3px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* Premium Layout Utilities */
 .page-shell {
   @apply mx-auto w-full max-w-7xl px-6 sm:px-8 lg:px-12;

@@ -8,6 +8,7 @@ import { AlertTriangle } from "lucide-react";
 import { getDraftPreview, publishPost, schedulePost } from "@/lib/api";
 import { getPostCoverImage } from "@/lib/post-cover";
 import { BlogPost } from "@/lib/types";
+import { BlogMeta } from "@/components/blog-meta";
 
 export default function PreviewBlogPage() {
   const params = useParams<{ slug: string }>();
@@ -218,7 +219,7 @@ export default function PreviewBlogPage() {
             <Link href={`/u/${post.author.publicId}`} className="transition hover:text-orange">
               {post.author.name}
             </Link>
-            <span>{post.readTime}</span>
+            <BlogMeta createdAt={post.createdAt} readTime={post.readTime} views={post.views} dateLabel="Created" />
             <span className="capitalize">{post.status}</span>
           </div>
           <div

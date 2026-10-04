@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { PostCard } from "@/components/post-card";
 import { BlogPost } from "@/lib/types";
@@ -12,6 +13,7 @@ interface PublicProfileBlogsProps {
   availableCategories: string[];
   publicId: string;
   writerName: string;
+  initialCategory?: string;
 }
 
 export default function PublicProfileBlogs({
@@ -19,10 +21,15 @@ export default function PublicProfileBlogs({
   initialPagination,
   availableCategories,
   publicId,
-  writerName
+  writerName,
+  initialCategory = ""
 }: PublicProfileBlogsProps) {
-  const [selectedCategory, setSelectedCategory] = useState<string>("");
-  const [currentPage, setCurrentPage] = useState<number>(1);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const firstLoadRef = useRef(true);
+  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
+  const [currentPage, setCurrentPage] = useState<number>(initialPagination.page);
   const [posts, setPosts] = useState<BlogPost[]>(initialPosts);
   const [pagination, setPagination] = useState(initialPagination);
   const [loading, setLoading] = useState(false);
@@ -48,14 +55,40 @@ export default function PublicProfileBlogs({
     }
   }, [publicId, currentPage, selectedCategory]);
 
-  // Handle data fetching on page or category change
   useEffect(() => {
-    // Only fetch if it's not the initial state that we already have
-    if (currentPage === 1 && selectedCategory === "" && posts === initialPosts) {
+    if (firstLoadRef.current) {
+      firstLoadRef.current = false;
       return;
     }
     loadData();
-  }, [currentPage, selectedCategory, loadData, initialPosts]);
+  }, [currentPage, selectedCategory, loadData]);
+
+  useEffect(() => {
+    setSelectedCategory(searchParams.get("category") || "");
+    setCurrentPage(Math.max(1, Number.parseInt(searchParams.get("page") || "1", 10) || 1));
+  }, [searchParams]);
+
+  function updateUrl(category: string, page: number) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (category) params.set("category", category);
+    else params.delete("category");
+    if (page > 1) params.set("page", String(page));
+    else params.delete("page");
+    const query = params.toString();
+    router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
+
+  function selectCategory(category: string) {
+    setSelectedCategory(category);
+    setCurrentPage(1);
+    updateUrl(category, 1);
+  }
+
+  function selectPage(page: number) {
+    setCurrentPage(page);
+    updateUrl(selectedCategory, page);
+    document.getElementById("public-profile-posts")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   return (
     <div className="py-8 sm:py-14">
@@ -70,14 +103,11 @@ export default function PublicProfileBlogs({
       </div>
 
       {availableCategories.length > 0 && (
-        <div className="flex flex-wrap max-sm:justify-start items-center justify-end gap-2 mt-8 sm:mt-12">
+        <div role="group" aria-label="Filter stories by category" className="flex flex-wrap max-sm:justify-start items-center justify-end gap-2 mt-8 sm:mt-12">
           {availableCategories.length > 1 && (
             <button
               type="button"
-              onClick={() => {
-                setSelectedCategory("");
-                setCurrentPage(1);
-              }}
+              onClick={() => selectCategory("")}
               className={`relative max-sm:px-2 max-sm:py-1 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${selectedCategory === "" ? "text-white" : "text-slate-600 hover:text-brand"}`}
             >
               <span className="relative z-10">All</span>
@@ -100,10 +130,7 @@ export default function PublicProfileBlogs({
               <button
                 key={catName}
                 type="button"
-                onClick={() => {
-                  setSelectedCategory(catName);
-                  setCurrentPage(1);
-                }}
+                onClick={() => selectCategory(catName)}
                 className={`relative max-sm:px-2 max-sm:py-1 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${isActive ? "text-white" : "text-slate-600 hover:text-brand"}`}
               >
                 <span className="relative z-10">{catName}</span>
@@ -122,7 +149,7 @@ export default function PublicProfileBlogs({
           })}
         </div>
       )}
-      <div className="relative min-h-[400px]">
+      <div id="public-profile-posts" className="relative min-h-[400px] scroll-mt-28">
         <AnimatePresence mode="wait">
           {loading ? (
             <motion.div
@@ -153,12 +180,7 @@ export default function PublicProfileBlogs({
               {pagination.totalPages > 1 && (
                 <div className="mt-12 flex items-center justify-center gap-4">
                   <button
-                    onClick={() => {
-                      setCurrentPage((p) => Math.max(1, p - 1));
-                      if (typeof window !== "undefined") {
-                        window.scrollTo({ top: 0, behavior: "smooth" });
-                      }
-                    }}
+                    onClick={() => selectPage(Math.max(1, currentPage - 1))}
                     disabled={currentPage === 1 || loading}
                     className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand disabled:opacity-40 disabled:pointer-events-none"
                   >
@@ -168,12 +190,7 @@ export default function PublicProfileBlogs({
                     Page {pagination.page} of {pagination.totalPages}
                   </span>
                   <button
-                    onClick={() => {
-                      setCurrentPage((p) => Math.min(pagination.totalPages, p + 1));
-                      if (typeof window !== "undefined") {
-                        window.scrollTo({ top: 0, behavior: "smooth" });
-                      }
-                    }}
+                    onClick={() => selectPage(Math.min(pagination.totalPages, currentPage + 1))}
                     disabled={currentPage === pagination.totalPages || loading}
                     className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand disabled:opacity-40 disabled:pointer-events-none"
                   >

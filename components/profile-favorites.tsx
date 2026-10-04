@@ -3,23 +3,11 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { toggleBlogFavorite } from "@/lib/api";
-
-interface FavoritePost {
-  _id: string;
-  slug: string;
-  title: string;
-  excerpt: string;
-  category: string;
-  views: number;
-  readTime: string;
-  author: {
-    name: string;
-    publicId: string;
-  };
-}
+import { BlogMeta } from "@/components/blog-meta";
+import { BlogPost } from "@/lib/types";
 
 interface ProfileFavoritesProps {
-  favoritePosts: FavoritePost[];
+  favoritePosts: BlogPost[];
   token: string;
   setError: (err: string) => void;
   setData: React.Dispatch<React.SetStateAction<any>>;
@@ -82,10 +70,7 @@ export default function ProfileFavorites({
               key={post._id}
               className="rounded-2xl border border-slate-200 p-5 max-sm:border-0 max-sm:border-y max-sm:border-slate-200 max-sm:rounded-none max-sm:px-0"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm font-semibold text-brand">{post.category}</p>
-                <span className="text-sm text-slate-500">{post.views.toLocaleString()} views</span>
-              </div>
+              <p className="text-sm font-semibold text-brand">{post.category}</p>
               <Link href={`/blog/${post.slug}`} className="mt-3 block text-xl font-semibold text-ink transition hover:text-brand">
                 {post.title}
               </Link>
@@ -94,7 +79,7 @@ export default function ProfileFavorites({
                 <Link href={`/u/${post.author.publicId}`} className="transition hover:text-brand">
                   {post.author.name}
                 </Link>
-                <span>{post.readTime}</span>
+                <BlogMeta createdAt={post.createdAt} readTime={post.readTime} views={post.views} />
               </div>
               <div className="mt-5 flex flex-wrap gap-3">
                 <Link

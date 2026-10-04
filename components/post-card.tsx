@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BlogPost } from "@/lib/types";
 import { getPostCoverImage } from "@/lib/post-cover";
-import { formatPublishedDate } from "@/lib/format-date";
+import { BlogMeta } from "@/components/blog-meta";
 
 type PostCardProps = {
   post: BlogPost;
@@ -10,12 +10,10 @@ type PostCardProps = {
 
 export function PostCard({ post }: PostCardProps) {
   const coverImage = getPostCoverImage(post);
-  const createdDate = formatPublishedDate(post.createdAt);
-
   return (
     <article className="group h-full flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
       {/* Image Container */}
-      <div className="relative aspect-[16/10] overflow-hidden">
+      <Link href={`/blog/${post.slug}`} aria-label={`Read ${post.title}`} className="relative block aspect-[16/10] overflow-hidden">
         <Image
           src={coverImage}
           alt={post.title}
@@ -29,15 +27,11 @@ export function PostCard({ post }: PostCardProps) {
             {post.category}
           </span>
         </div>
-      </div>
+      </Link>
 
       {/* Content */}
       <div className="flex flex-1 flex-col p-6">
-        <div className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-widest text-slate-400">
-          <span>{createdDate}</span>
-          <span className="h-1 w-1 rounded-full bg-slate-300" />
-          <span>{post.readTime}</span>
-        </div>
+        <BlogMeta createdAt={post.createdAt} readTime={post.readTime} showViews={false} className="text-xs font-medium" />
 
         <Link href={`/blog/${post.slug}`} className="mt-4 block">
           <h3 className="font-display text-2xl font-bold leading-tight text-slate-900 transition-colors group-hover:text-orange-600">
@@ -61,16 +55,9 @@ export function PostCard({ post }: PostCardProps) {
               {post.author.name}
             </span>
           </Link>
-          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-400">
-            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-            </svg>
-            {post.views.toLocaleString()}
-          </div>
+          <BlogMeta views={post.views} showDate={false} showReadTime={false} className="text-xs" />
         </div>
       </div>
     </article>
   );
 }
-

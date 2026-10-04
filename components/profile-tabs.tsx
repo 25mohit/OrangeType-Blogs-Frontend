@@ -41,6 +41,7 @@ export default function ProfileTabs({
 
   function handleTabChange(nextTab: BlogTab) {
     setActiveBlogTab(nextTab);
+    setSelectedCategory("");
     setCurrentPage(1);
 
     const params = typeof window === "undefined"
@@ -51,9 +52,22 @@ export default function ProfileTabs({
     } else {
       params.set("tab", nextTab);
     }
+    params.delete("category");
+    params.delete("page");
 
     const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
+
+  function handleCategoryChange(category: string) {
+    setSelectedCategory(category);
+    setCurrentPage(1);
+    const params = new URLSearchParams(window.location.search);
+    if (category) params.set("category", category);
+    else params.delete("category");
+    params.delete("page");
+    const query = params.toString();
+    router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
   }
 
   return (
@@ -97,14 +111,11 @@ export default function ProfileTabs({
         </div>
       </section>
       {currentTabCount > 0 && (
-        <div className="flex max-sm:justify-start justify-end flex-wrap items-center gap-2 w-full">
+        <div role="group" aria-label="Filter blogs by category" className="flex max-sm:justify-start justify-end flex-wrap items-center gap-2 w-full">
           {(data?.availableCategories || []).length > 1 && (
             <button
               type="button"
-              onClick={() => {
-                setSelectedCategory("");
-                setCurrentPage(1);
-              }}
+              onClick={() => handleCategoryChange("")}
               className={`relative max-sm:px-2 max-sm:py-1 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${selectedCategory === "" ? "text-white" : "text-slate-600 hover:text-brand"
                 }`}
             >
@@ -128,10 +139,7 @@ export default function ProfileTabs({
               <button
                 key={catName}
                 type="button"
-                onClick={() => {
-                  setSelectedCategory(catName);
-                  setCurrentPage(1);
-                }}
+                onClick={() => handleCategoryChange(catName)}
                 className={`relative max-sm:px-2 max-sm:py-1 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ${isActive ? "text-white" : "text-slate-600 hover:text-brand"
                   }`}
               >
