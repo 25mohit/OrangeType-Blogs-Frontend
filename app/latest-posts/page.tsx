@@ -28,11 +28,11 @@ export default async function LatestPostsPage({
   const availableCategories = data?.availableCategories || [];
 
   return (
-    <section className="page-shell py-10">
+    <section className="page-shell py-12 sm:py-16">
       <SectionHeading
-        eyebrow="Latest posts"
-        title="All latest blogs"
-        description="Newest writing from contributors across typing, software, productivity, and computer workflows."
+        eyebrow="Discover"
+        title="The latest from OrangeType"
+        description="Fresh stories, practical guides, and lessons from people building, designing, and learning in public."
       />
 
       <Suspense fallback={<div className="mt-12 min-h-[400px] animate-pulse rounded-2xl bg-slate-100" />}>

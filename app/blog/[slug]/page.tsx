@@ -92,39 +92,42 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
 
   return (
     <>
-      <section className="page-shell max-sm:py-7 max-sm:bg-transparent py-14 ">
-        <article className="section-card max-sm:rounded-lg max-sm:bg-transparent max-sm:shadow-none max-sm:border-none overflow-hidden">
-          <div className="relative h-[360px] max-sm:h-56">
+      <section className="page-shell py-10 sm:py-16">
+        <article>
+          <header className="mx-auto max-w-4xl">
+            <p className="text-sm font-semibold text-orange-700">{post.category}</p>
+            <h1 className="mt-4 font-display text-4xl font-bold leading-[1.08] tracking-[-0.035em] text-stone-950 sm:text-6xl">{post.title}</h1>
+            <p className="mt-5 text-lg leading-8 text-stone-600">{post.excerpt}</p>
+            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-stone-200 pt-5 text-sm text-stone-500">
+              <Link href={`/u/${post.author.publicId}`} className="font-semibold text-stone-900 transition hover:text-orange-700">{post.author.name}</Link>
+              {showLastUpdated && <span>Updated {updatedDate}</span>}
+              <BlogMeta createdAt={post.createdAt} readTime={post.readTime} views={post.views} />
+            </div>
+          </header>
+
+          <div className="relative mt-10 aspect-[16/8] overflow-hidden rounded-2xl bg-stone-100">
             <Image 
               src={coverImage} 
-              alt={post.title} 
+              alt=""
               fill
               priority
+              sizes="(min-width: 1280px) 1216px, 100vw"
               className="object-cover" 
             />
           </div>
-          <div className="mx-auto max-w-4xl px-0 py-4 sm:p-10">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">{post.category}</p>
-            <h1 className="mt-4 font-display text-3xl max-sm:leading-normal font-semibold text-ink sm:text-5xl">{post.title}</h1>
-            <div className="mt-5 flex flex-wrap gap-4 text-sm text-slate-500">
-              <Link href={`/u/${post.author.publicId}`} className="transition hover:text-brand">
-                {post.author.name}
-              </Link>
-              {showLastUpdated && <span>Last updated on {updatedDate}</span>}
-              <BlogMeta createdAt={post.createdAt} readTime={post.readTime} views={post.views} />
-            </div>
+          <div className="mx-auto max-w-3xl py-8 sm:py-12">
             <BlogActions
               slug={post.slug}
               initialLikesCount={post.likesCount || 0}
               initialFavoritesCount={post.favoritesCount || 0}
             />
             <div
-              className="blog-rich-content font-display mt-8 max-w-none text-lg leading-8 ql-editor"
+              className="blog-rich-content mt-10 max-w-none font-display text-lg leading-8 ql-editor"
               dangerouslySetInnerHTML={{ __html: post.content }}
             />
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-10 flex flex-wrap gap-2 border-t border-stone-200 pt-6">
               {post.tags.map((tag) => (
-                <span key={tag} className="rounded-full bg-brand/10 px-4 py-2 text-sm font-medium text-brand">
+                <span key={tag} className="rounded-full border border-stone-300 px-3 py-1.5 text-sm text-stone-600">
                   {tag}
                 </span>
               ))}

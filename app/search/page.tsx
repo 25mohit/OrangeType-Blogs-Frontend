@@ -50,45 +50,41 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const results = query ? await searchPosts(query, 50) : [];
 
   return (
-    <section className="page-shell py-10">
+    <section className="page-shell py-12 sm:py-16">
       <SectionHeading
         eyebrow="Search"
-        title={query ? `Results for "${query}"` : "Search blogs"}
-        description="Find relevant posts by title and excerpt. Matching words are highlighted."
+        title={query ? `Results for “${query}”` : "Find a useful story"}
+        description={query ? `${results.length} ${results.length === 1 ? "story" : "stories"} matched your search.` : "Search titles and summaries across the OrangeType archive."}
       />
 
       {!query ? (
-        <div className="mt-12 section-card p-6 text-sm text-slate-600">Enter a search keyword in the top search bar.</div>
+        <div className="mt-10 border-y border-stone-300 py-12 text-sm text-stone-600">Open search from the navigation and enter a topic, title, or keyword.</div>
       ) : results.length === 0 ? (
-        <div className="mt-12 section-card p-6 text-sm text-slate-600">No blogs matched your search.</div>
+        <div className="mt-10 border-y border-stone-300 py-12 text-sm text-stone-600">No stories matched this search. Try a shorter or broader phrase.</div>
       ) : (
-        <div className="mt-8 sm:mt-12 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-10 border-t border-stone-300">
           {results.map((post) => (
-            <article key={post._id} className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:shadow-xl">
-              <div className="relative aspect-[16/10] overflow-hidden">
+            <article key={post._id} className="group grid gap-5 border-b border-stone-300 py-6 sm:grid-cols-[12rem_1fr] sm:items-center">
+              <Link href={`/blog/${post.slug}`} className="relative aspect-[16/10] overflow-hidden rounded-lg bg-stone-100">
                 <Image
                   src={getPostCoverImage(post)} 
-                  alt={post.title} 
+                  alt=""
                   fill
-                  sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" 
+                  sizes="(max-width: 640px) 100vw, 192px"
+                  className="object-cover transition-transform duration-500 group-hover:scale-[1.025]"
                 />
-                <div className="absolute top-4 left-4">
-                  <span className="inline-flex items-center rounded-full bg-white/90 backdrop-blur-md px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-900 shadow-sm">
-                    {post.category}
-                  </span>
-                </div>
-              </div>
-              <div className="flex flex-1 flex-col p-6">
-                <BlogMeta createdAt={post.createdAt} readTime={post.readTime} views={post.views} className="text-xs" />
-                <Link href={`/blog/${post.slug}`} className="mt-4 block">
-                  <h3 className="font-display text-2xl font-bold leading-tight text-slate-900 transition-colors group-hover:text-orange-600">
+              </Link>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-orange-700">{post.category}</p>
+                <Link href={`/blog/${post.slug}`} className="mt-2 block">
+                  <h3 className="font-display text-2xl font-bold leading-tight text-stone-950 transition-colors group-hover:text-orange-700">
                     <HighlightText text={post.title} query={query} />
                   </h3>
                 </Link>
-                <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-slate-600">
+                <p className="mt-2 line-clamp-2 text-sm leading-6 text-stone-600">
                   <HighlightText text={post.excerpt} query={query} />
                 </p>
+                <BlogMeta createdAt={post.createdAt} readTime={post.readTime} views={post.views} className="mt-4 text-xs" />
               </div>
             </article>
           ))}

@@ -136,8 +136,8 @@ export default function ProfilePage() {
       activeBlogTab === "scheduled" ? (data?.stats?.scheduled || 0) :
         (data?.stats?.inactive || 0);
   const profileSections = [
-    { id: "blogs" as const, label: "Blogs", count: (data.stats.published || 0) + (data.stats.drafts || 0) + (data.stats.scheduled || 0) + (data.stats.inactive || 0), Icon: BookOpenText },
-    { id: "favorites" as const, label: "Favorites", count: data.favoritePosts.length, Icon: Heart },
+    { id: "blogs" as const, label: "Stories", count: (data.stats.published || 0) + (data.stats.drafts || 0) + (data.stats.scheduled || 0) + (data.stats.inactive || 0), Icon: BookOpenText },
+    { id: "favorites" as const, label: "Saved", count: data.favoritePosts.length, Icon: Heart },
     { id: "following" as const, label: "Following", count: data.followingUsers.length, Icon: Users },
   ];
 
@@ -147,18 +147,18 @@ export default function ProfilePage() {
         <ProfileLeftSide data={data} />
         <div className="space-y-6">
           {error && <div className="section-card p-4 text-sm text-rose-700">{error}</div>}
-          <nav aria-label="Profile sections" className="flex flex-wrap items-center gap-1 rounded-2xl border border-slate-200 bg-white px-3 shadow-sm">
+          <nav aria-label="Workspace sections" className="flex flex-wrap items-center gap-1 border-b border-stone-300">
             {profileSections.map(({ id, label, count, Icon }) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => selectSection(id)}
                 aria-current={activeSection === id ? "page" : undefined}
-                className={`relative flex items-center gap-2.5 px-4 py-4 text-left transition ${activeSection === id ? "text-orange-700" : "text-slate-500 hover:text-slate-900"}`}
+                className={`relative flex items-center gap-2.5 px-4 py-4 text-left transition ${activeSection === id ? "text-stone-950" : "text-stone-500 hover:text-stone-900"}`}
               >
                 <Icon className="h-4 w-4" />
                 <span className="text-sm font-bold">{label}</span>
-                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${activeSection === id ? "bg-orange-50 text-orange-700" : "bg-slate-100 text-slate-500"}`}>{count}</span>
+                <span className="text-xs font-medium text-stone-400">{count}</span>
                 {activeSection === id && <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-orange-500" />}
               </button>
             ))}

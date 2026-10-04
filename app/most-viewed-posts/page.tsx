@@ -13,14 +13,14 @@ export default async function MostViewedPostsPage() {
   const mostViewedPosts = [...posts].sort((a, b) => b.views - a.views);
 
   return (
-    <section className="page-shell py-10">
+    <section className="page-shell py-12 sm:py-16">
       <SectionHeading
-        eyebrow="Most viewed"
-        title="All most-viewed blogs"
-        description="Reader-favorite posts ranked by view count across the OrangeType platform."
+        eyebrow="Popular"
+        title="Stories readers return to"
+        description="The most-read writing from across the OrangeType community."
       />
       {mostViewedPosts.length > 0 ? (
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className="mt-10 grid gap-x-7 gap-y-10 md:grid-cols-2 xl:grid-cols-3">
           {mostViewedPosts.map((post) => (
             <PostCard key={post._id} post={post} />
           ))}

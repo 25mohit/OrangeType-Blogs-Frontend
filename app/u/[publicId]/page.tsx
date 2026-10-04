@@ -56,13 +56,13 @@ export default async function PublicProfilePage({
   }
 
   return (
-    <section className="page-shell py-14 max-sm:py-7">
-      <div className="static-card max-sm:border-none max-sm:rounded-none max-sm:p-0 p-8 sm:p-10">
-        <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-orange-600">Public Profile</p>
-        <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+    <section className="page-shell py-12 sm:py-16">
+      <div className="border-b border-stone-300 pb-10">
+        <p className="text-sm font-semibold text-orange-700">Writer profile</p>
+        <div className="mt-4 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h1 className="font-display text-4xl font-extrabold tracking-tight text-slate-950 sm:text-5xl">{profile.user.name}</h1>
-            <p className={`mt-4 max-w-2xl text-lg leading-relaxed text-slate-600 ${profile.user.bio ? '' : 'italic'}`}>
+            <h1 className="font-display text-5xl font-bold tracking-[-0.03em] text-stone-950 sm:text-6xl">{profile.user.name}</h1>
+            <p className={`mt-4 max-w-2xl text-lg leading-8 text-stone-600 ${profile.user.bio ? '' : 'italic'}`}>
               {profile.user.bio || "This writer hasn't added a public bio yet."}
             </p>
             {profile.user.socialLinks && (
@@ -115,9 +115,9 @@ export default async function PublicProfilePage({
               </div>
             )}
           </div>
-          <div className="grid min-w-[220px] gap-2 text-sm font-medium text-slate-500 sm:text-right">
-            <p>Published blogs: <span className="text-slate-900">{profile.stats.published}</span></p>
-            <p>Total views: <span className="text-slate-900">{profile.stats.totalViews.toLocaleString()}</span></p>
+          <div className="grid min-w-[180px] grid-cols-2 gap-6 text-sm text-stone-500 sm:text-right">
+            <p><span className="block font-display text-3xl font-bold text-stone-950">{profile.stats.published}</span>Stories</p>
+            <p><span className="block font-display text-3xl font-bold text-stone-950">{profile.stats.totalViews.toLocaleString()}</span>Views</p>
           </div>
           <div className="sm:ml-4">
             <PublicFollowButton publicId={profile.user.publicId} initialFollowers={profile.stats.followers} />
