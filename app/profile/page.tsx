@@ -11,6 +11,7 @@ import ProfileFavorites from "@/components/profile-favorites";
 import ProfileLeftSide from "@/components/profile-left-side";
 import BlogGroup from "@/components/blog-group";
 import ProfileScheduled from "@/components/profile-scheduled";
+import { PaginationControls } from "@/components/pagination-controls";
 import { BookOpenText, Heart, Users } from "lucide-react";
 
 const buttonClassForSmallScreen = 'max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit'
@@ -193,25 +194,13 @@ export default function ProfilePage() {
               </div>
 
               {data.pagination && data.pagination.totalPages > 1 && (
-            <div className="mt-8 flex items-center justify-center gap-4 rounded-2xl bg-stone-200/70 py-4">
-              <button
-                onClick={() => selectPage(Math.max(1, currentPage - 1))}
-                disabled={currentPage === 1 || loading}
-                className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-stone-700 shadow-sm transition-colors hover:text-orange-700 disabled:pointer-events-none disabled:opacity-40"
-              >
-                Previous
-              </button>
-              <span className="text-sm font-semibold text-stone-600">
-                Page {currentPage} of {data.pagination.totalPages}
-              </span>
-              <button
-                onClick={() => selectPage(Math.min(data.pagination!.totalPages, currentPage + 1))}
-                disabled={currentPage === data.pagination.totalPages || loading}
-                className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-stone-700 shadow-sm transition-colors hover:text-orange-700 disabled:pointer-events-none disabled:opacity-40"
-              >
-                Next
-              </button>
-            </div>
+                <PaginationControls
+                  currentPage={currentPage}
+                  totalPages={data.pagination.totalPages}
+                  disabled={loading}
+                  onPageChange={selectPage}
+                  className="mt-8"
+                />
               )}
             </>
           )}

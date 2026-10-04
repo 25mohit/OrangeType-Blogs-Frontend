@@ -335,7 +335,7 @@ body {
 }
 
 .editor-shell .ql-container.ql-snow {
-  @apply border-none bg-white min-h-[400px] rounded-b-2xl;
+  @apply min-h-[400px] rounded-b-xl border-none bg-white;
 }
 
 .editor-shell .ql-editor {
@@ -345,7 +345,7 @@ body {
 .editor-shell .ql-editor.ql-blank::before {
   left: 2rem !important;
   right: 2rem !important;
-  @apply text-slate-400/70 font-normal not-italic;
+  @apply text-base font-normal not-italic text-stone-400;
 }
 
 /* Rich Content Styling */

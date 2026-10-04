@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { PostCard } from "@/components/post-card";
+import { PaginationControls } from "@/components/pagination-controls";
 import { BlogPost } from "@/lib/types";
 import { getPublicProfile } from "@/lib/api";
 
@@ -172,25 +173,13 @@ export default function PublicProfileBlogs({
               </div>
 
               {pagination.totalPages > 1 && (
-                <div className="mt-14 flex items-center justify-center gap-4 rounded-2xl bg-stone-100 px-4 py-4">
-                  <button
-                    onClick={() => selectPage(Math.max(1, currentPage - 1))}
-                    disabled={currentPage === 1 || loading}
-                    className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-stone-700 shadow-sm transition-colors hover:text-orange-700 disabled:pointer-events-none disabled:opacity-40"
-                  >
-                    Previous
-                  </button>
-                  <span className="text-sm font-semibold text-stone-600">
-                    Page {pagination.page} of {pagination.totalPages}
-                  </span>
-                  <button
-                    onClick={() => selectPage(Math.min(pagination.totalPages, currentPage + 1))}
-                    disabled={currentPage === pagination.totalPages || loading}
-                    className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-stone-700 shadow-sm transition-colors hover:text-orange-700 disabled:pointer-events-none disabled:opacity-40"
-                  >
-                    Next
-                  </button>
-                </div>
+                <PaginationControls
+                  currentPage={pagination.page}
+                  totalPages={pagination.totalPages}
+                  disabled={loading}
+                  onPageChange={selectPage}
+                  className="mt-14"
+                />
               )}
             </motion.div>
           ) : (

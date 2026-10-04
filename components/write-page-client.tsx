@@ -195,7 +195,7 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
               maxLength={BLOG_TITLE_MAX_LENGTH}
               onChange={(event) => setTitle(event.target.value)}
               placeholder="A clear, specific headline"
-              className="field-control w-full px-5 py-4 text-lg font-semibold"
+              className="field-control w-full px-5 py-4 text-lg font-semibold placeholder:text-base placeholder:font-normal"
             />
             <p className="mt-2 text-xs text-stone-500">
               Recommended max: {BLOG_TITLE_MAX_LENGTH} characters. {title.length}/{BLOG_TITLE_MAX_LENGTH}
