@@ -120,16 +120,17 @@ export function SiteHeader() {
   return (
     <>
       <div className="h-[76px]" />
-      <header className={`pointer-events-none fixed inset-x-0 top-0 z-[100] transition-colors duration-200 ${isScrolled ? "px-3 sm:px-5" : "border-b border-stone-200 bg-[#fcfbf9]/95 backdrop-blur-md"}`}>
-        <div className={`pointer-events-auto mx-auto flex w-full max-w-7xl items-center justify-between gap-5 py-2 transition-[min-height,border-radius,box-shadow,background-color,padding,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${isScrolled ? "navbar-floating mt-3 min-h-16 rounded-full border border-stone-200 bg-white/95 px-5 shadow-[0_14px_38px_rgba(28,25,23,0.15)] backdrop-blur-md sm:px-8" : "min-h-[76px] px-4 sm:px-6 lg:px-8"}`}>
+      <header className={`pointer-events-none fixed inset-x-0 top-0 z-[100] transition-colors duration-200 ${isScrolled ? "px-3 sm:px-5" : "bg-[#fcfbf9]/95 backdrop-blur-md"}`}>
+        {isScrolled && <div aria-hidden="true" className="navbar-scroll-edge" />}
+        <div className={`pointer-events-auto relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between gap-5 transition-[min-height,border-radius,box-shadow,background-color,padding,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${isScrolled ? "navbar-floating mt-3 min-h-[82px] rounded-full px-5 py-3 sm:px-8" : "min-h-[76px] px-4 py-2 sm:px-6 lg:px-8"}`}>
           <div className="flex min-w-0 items-center gap-7">
             <Link href="/" aria-label="OrangeType home" className="shrink-0">
               <Logo className="h-9 w-auto" />
             </Link>
 
-            <button type="button" onClick={() => setIsSearchOpen(true)} className="hidden h-10 w-64 items-center gap-2.5 rounded-full bg-stone-100 px-4 text-left text-sm text-stone-500 transition-colors hover:bg-stone-200/70 lg:inline-flex" aria-label="Search stories">
+            <button type="button" onClick={() => setIsSearchOpen(true)} className={`hidden h-10 w-64 items-center gap-2.5 rounded-full px-4 text-left text-sm text-stone-600 transition-colors lg:inline-flex ${isScrolled ? "bg-stone-950/[0.055] hover:bg-stone-950/[0.085]" : "bg-stone-100 hover:bg-stone-200/70"}`} aria-label="Search stories">
               <Search aria-hidden="true" className="h-[17px] w-[17px] shrink-0" />
-              <span>Search stories and writers</span>
+              <span>Search stories</span>
             </button>
           </div>
 
@@ -184,11 +185,22 @@ export function SiteHeader() {
       </header>
 
       {isSearchOpen && (
-        <div className="fixed inset-0 z-[130] flex items-start justify-center px-4 pt-[clamp(5.5rem,12vh,9rem)]">
-          <button type="button" className="absolute inset-0 bg-stone-950/55 backdrop-blur-sm" onClick={() => setIsSearchOpen(false)} aria-label="Close search" />
-          <div role="dialog" aria-modal="true" aria-labelledby="search-dialog-title" className="relative w-full max-w-2xl rounded-2xl border border-stone-200 bg-white p-5 shadow-[0_24px_70px_rgba(28,25,23,0.24)] sm:p-6">
-            <div className="mb-4 flex items-center justify-between"><p id="search-dialog-title" className="text-sm font-semibold text-stone-900">Search OrangeType</p><button type="button" onClick={() => setIsSearchOpen(false)} className="flex h-9 w-9 items-center justify-center rounded-lg text-stone-600 hover:bg-stone-100" aria-label="Close search"><X className="h-4 w-4" /></button></div>
-            <BlogSearch className="w-full" autoFocus />
+        <div className="fixed inset-0 z-[130] flex items-start justify-center px-3 pt-[clamp(3.5rem,8vh,6.5rem)] sm:px-5">
+          <button type="button" className="search-overlay-enter absolute inset-0 bg-stone-950/50 backdrop-blur-[7px]" onClick={() => setIsSearchOpen(false)} aria-label="Close search" />
+          <div role="dialog" aria-modal="true" aria-labelledby="search-dialog-title" className="search-dialog-enter relative max-h-[calc(100vh-5rem)] w-full max-w-3xl overflow-y-auto rounded-[1.75rem] bg-[#fcfbf9] shadow-[0_32px_90px_rgba(28,25,23,0.32)]">
+            <div className="flex items-start justify-between gap-5 px-5 pb-5 pt-6 sm:px-8 sm:pb-6 sm:pt-8">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-orange-700">OrangeType discovery</p>
+                <h2 id="search-dialog-title" className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-stone-950 sm:text-3xl">Find your next useful idea.</h2>
+                <p className="mt-2 text-sm leading-6 text-stone-500">Search published stories by title or keyword.</p>
+              </div>
+              <button type="button" onClick={() => setIsSearchOpen(false)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-stone-100 text-stone-600 transition-colors hover:bg-stone-200 hover:text-stone-950" aria-label="Close search"><X aria-hidden="true" className="h-[18px] w-[18px]" /></button>
+            </div>
+            <BlogSearch className="px-5 pb-6 sm:px-8 sm:pb-8" autoFocus onNavigate={() => setIsSearchOpen(false)} />
+            <div className="flex items-center justify-between bg-stone-100/70 px-5 py-3 text-xs text-stone-500 sm:px-8">
+              <span>Use <kbd className="rounded-md bg-white px-1.5 py-1 font-sans text-[11px] text-stone-600 shadow-sm">↑</kbd> <kbd className="rounded-md bg-white px-1.5 py-1 font-sans text-[11px] text-stone-600 shadow-sm">↓</kbd> to navigate and Enter to open</span>
+              <span className="hidden items-center gap-1.5 sm:flex"><kbd className="rounded-md bg-white px-2 py-1 font-sans text-[11px] text-stone-600 shadow-sm">Esc</kbd> to close</span>
+            </div>
           </div>
         </div>
       )}

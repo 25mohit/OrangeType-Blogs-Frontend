@@ -7,7 +7,7 @@ export function TopWriters({ writers }: { writers: TopWriter[] }) {
   if (writers.length === 0) return null;
 
   return (
-    <section aria-labelledby="writers-heading" className="border-y border-stone-200 bg-[#f7f4ef] py-14 sm:py-20">
+    <section aria-labelledby="writers-heading" className="bg-[#eef3f1] py-14 sm:py-20">
       <div className="page-shell">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
@@ -17,7 +17,7 @@ export function TopWriters({ writers }: { writers: TopWriter[] }) {
           <Link href="/authors" className="inline-flex items-center gap-2 text-sm font-semibold text-stone-700 hover:text-orange-700">Browse all writers <ArrowRight aria-hidden="true" className="h-4 w-4" /></Link>
         </div>
 
-        <div className="mt-9 grid gap-px overflow-hidden rounded-2xl border border-stone-200 bg-stone-200 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {writers.slice(0, 4).map((writer) => (
             <article key={writer.publicId} className="bg-white p-6">
               <Link href={`/u/${writer.publicId}`} className="group block">

@@ -7,7 +7,7 @@ import { getPostCoverImage } from "@/lib/post-cover";
 
 export function HomeStoryCard({ post }: { post: BlogPost }) {
   return (
-    <article className="group flex h-full flex-col border-b border-stone-200 pb-8">
+    <article className="group flex h-full flex-col pb-8">
       <Link href={`/blog/${post.slug}`} className="relative block aspect-[16/10] overflow-hidden rounded-xl bg-stone-100">
         <Image src={getPostCoverImage(post)} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.025]" />
       </Link>

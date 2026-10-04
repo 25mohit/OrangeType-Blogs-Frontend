@@ -10,6 +10,17 @@ import { HomePageSrOnlySupplement } from "@/components/seo-sr-only-supplements";
 import { getPaginatedPosts, getTopWriters } from "@/lib/api";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 
+const topicChipStyles = [
+  "bg-orange-50 text-orange-800 hover:bg-orange-100",
+  "bg-sky-50 text-sky-800 hover:bg-sky-100",
+  "bg-emerald-50 text-emerald-800 hover:bg-emerald-100",
+  "bg-violet-50 text-violet-800 hover:bg-violet-100",
+  "bg-amber-50 text-amber-800 hover:bg-amber-100",
+  "bg-rose-50 text-rose-800 hover:bg-rose-100",
+  "bg-indigo-50 text-indigo-800 hover:bg-indigo-100",
+  "bg-teal-50 text-teal-800 hover:bg-teal-100",
+] as const;
+
 export const metadata: Metadata = buildPageMetadata({
   absoluteDocumentTitle: true,
   title: "OrangeType — Practical stories about technology and craft",
@@ -42,15 +53,18 @@ export default async function HomePage() {
       />
 
       {categories.length > 0 && (
-        <nav aria-label="Browse stories by topic" className="border-b border-stone-200 bg-[#fcfbf9]">
-          <div className="page-shell flex items-center gap-3 overflow-x-auto py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <nav aria-label="Browse stories by topic" className="bg-white">
+          <div className="page-shell flex items-center gap-3 overflow-x-auto py-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <span className="shrink-0 text-xs font-semibold uppercase tracking-[0.12em] text-stone-500">Explore topics</span>
-            <span aria-hidden="true" className="h-5 w-px shrink-0 bg-stone-300" />
-            {categories.map((category) => (
+            {categories.map((category, index) => (
               <Link
                 key={category}
                 href={`/latest-posts?category=${encodeURIComponent(category)}`}
-                className="shrink-0 rounded-full border border-stone-300 bg-white px-3.5 py-2 text-sm font-medium text-stone-700 transition-colors hover:border-orange-300 hover:bg-orange-50 hover:text-orange-800"
+                className={`shrink-0 rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${
+                  category.toLowerCase().includes("machine learning") || category.toLowerCase().includes("artificial intelligence")
+                    ? "bg-violet-100 text-violet-900 hover:bg-violet-200"
+                    : topicChipStyles[index % topicChipStyles.length]
+                }`}
               >
                 {category}
               </Link>
@@ -79,7 +93,7 @@ export default async function HomePage() {
               {latestStories.map((post) => <HomeStoryCard key={post._id} post={post} />)}
             </div>
           ) : (
-            <div className="mt-10 rounded-xl border border-dashed border-stone-300 bg-stone-50 px-6 py-12 text-center">
+            <div className="mt-10 rounded-xl bg-stone-50 px-6 py-12 text-center">
               <p className="font-semibold text-stone-900">No more stories yet</p>
               <p className="mt-1 text-sm text-stone-600">Check back soon or share something useful with the community.</p>
             </div>

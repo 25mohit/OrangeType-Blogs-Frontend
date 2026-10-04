@@ -71,7 +71,7 @@ export function SiteFooter() {
   return (
     <footer className="bg-[#f2eee8] text-stone-900">
       <div className="page-shell py-12 sm:py-16">
-        <div className="flex flex-col justify-between gap-8 border-b border-stone-300 pb-10 lg:flex-row lg:items-end">
+        <div className="flex flex-col justify-between gap-8 pb-10 lg:flex-row lg:items-end">
           <div>
             <Link href="/" aria-label="OrangeType Blogs home" className="inline-flex items-center gap-3">
               <Logo className="h-8 w-auto" />
@@ -86,7 +86,7 @@ export function SiteFooter() {
           </p>
         </div>
 
-        <div className="grid gap-10 py-10 sm:grid-cols-2 lg:grid-cols-[1.25fr_repeat(3,0.75fr)] lg:gap-12">
+        <div className="grid gap-10 pb-14 pt-4 sm:grid-cols-2 lg:grid-cols-[1.25fr_repeat(3,0.75fr)] lg:gap-12">
           <div>
             <p className="text-sm font-semibold text-stone-950">Follow OrangeType</p>
             <p className="mt-2 max-w-xs text-sm leading-6 text-stone-600">New stories, writers, and practical ideas from the community.</p>
@@ -109,11 +109,11 @@ export function SiteFooter() {
           ))}
         </div>
 
-        <div className="flex flex-col gap-4 border-t border-stone-300 pt-6 text-xs text-stone-500 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 text-xs text-stone-500 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} OrangeType Blogs</p>
           <p>
             Designed and developed by{" "}
-            <a href={siteConfig.author.website} target="_blank" rel="noopener noreferrer" className="font-semibold text-stone-800 underline decoration-stone-400 underline-offset-4 hover:text-orange-700">
+            <a href={siteConfig.author.website} target="_blank" rel="noopener noreferrer" className="font-semibold text-stone-800 hover:text-orange-700">
               {siteConfig.author.name} ↗
             </a>
           </p>

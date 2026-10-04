@@ -13,7 +13,7 @@ type HeroProps = {
 
 export function Hero({ leadPost, storyCount, writerCount }: HeroProps) {
   return (
-    <section className="border-b border-stone-200 bg-[#fcfbf9]">
+    <section className="bg-[#fcfbf9]">
       <div className="page-shell py-12 sm:py-16 lg:py-20">
         <div className="grid items-center gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
           <div>
@@ -39,14 +39,14 @@ export function Hero({ leadPost, storyCount, writerCount }: HeroProps) {
               </Link>
             </div>
 
-            <div className="mt-9 flex flex-wrap gap-x-7 gap-y-2 border-t border-stone-200 pt-5 text-sm text-stone-500">
+            <div className="mt-9 flex flex-wrap gap-x-7 gap-y-2 text-sm text-stone-500">
               <span><strong className="font-semibold text-stone-900">{storyCount.toLocaleString()}</strong> stories to explore</span>
               <span><strong className="font-semibold text-stone-900">{writerCount.toLocaleString()}</strong> featured writers</span>
             </div>
           </div>
 
           {leadPost ? (
-            <article className="group overflow-hidden rounded-2xl border border-stone-200 bg-white">
+            <article className="group overflow-hidden rounded-2xl bg-white shadow-[0_10px_35px_rgba(28,25,23,0.07)]">
               <Link href={`/blog/${leadPost.slug}`} className="relative block aspect-[16/9] overflow-hidden">
                 <Image src={getPostCoverImage(leadPost)} alt="" fill priority sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
                 <span className="absolute left-5 top-5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-stone-900 shadow-sm backdrop-blur">Editor&apos;s pick</span>
@@ -57,7 +57,7 @@ export function Hero({ leadPost, storyCount, writerCount }: HeroProps) {
                   <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-[-0.02em] text-stone-950 transition-colors group-hover:text-orange-700 sm:text-4xl">{leadPost.title}</h2>
                 </Link>
                 <p className="mt-3 line-clamp-2 max-w-2xl text-base leading-7 text-stone-600">{leadPost.excerpt}</p>
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-stone-100 pt-5">
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-4 pt-2">
                   <Link href={`/u/${leadPost.author.publicId}`} className="flex items-center gap-3 font-semibold text-stone-800 hover:text-orange-700">
                     <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-orange-200 bg-orange-50 text-sm text-orange-700">
                       {leadPost.author.avatar ? <Image src={leadPost.author.avatar} alt="" width={36} height={36} className="h-full w-full object-cover" /> : leadPost.author.name.charAt(0).toUpperCase()}
