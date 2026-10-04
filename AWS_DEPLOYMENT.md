@@ -45,13 +45,13 @@ Use these guided values:
 - `AppBaseUrl`: the final Amplify URL, for example `https://blogs.orangetype.in`
 - `CronSecret`: exactly the same value configured in Amplify
 - Allow SAM to create IAM roles
-- Save arguments to `samconfig.toml`
+- Do not save arguments to `samconfig.toml`, because the deployment parameters include `CronSecret`
 
-Later infrastructure updates require:
+For later infrastructure updates, run the guided deployment again so the secret is entered interactively rather than stored in a project file:
 
 ```bash
 sam build --template-file aws/template.yaml
-sam deploy
+sam deploy --guided
 ```
 
 ## 4. Verify

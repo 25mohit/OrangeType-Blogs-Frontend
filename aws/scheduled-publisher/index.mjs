@@ -5,7 +5,7 @@ export async function handler() {
 
   const response = await fetch(`${baseUrl}/api/cron/publish-scheduled`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${secret}` },
+    headers: { "x-cron-secret": secret },
     signal: AbortSignal.timeout(25_000)
   });
   const result = await response.text();

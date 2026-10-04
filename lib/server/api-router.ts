@@ -589,8 +589,12 @@ async function rss() {
 
 async function scheduledPublisher(request: Request) {
   const expected = process.env.CRON_SECRET;
-  if (!expected) throw new ApiError(503, "CRON_SECRET is not configured");
   const supplied = request.headers.get("x-cron-secret") || request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+  console.info("Scheduled publisher invoked", {
+    cronConfigured: Boolean(expected),
+    credentialProvided: Boolean(supplied)
+  });
+  if (!expected) throw new ApiError(503, "CRON_SECRET is not configured");
   if (!supplied || supplied.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(supplied), Buffer.from(expected))) throw new ApiError(401, "Unauthorized");
   const published = await publishDueScheduledBlogs();
   return json({ message: "Scheduled publishing completed", published });
@@ -611,7 +615,12 @@ export async function handleApiRequest(request: Request, segments: string[]) {
     const [root, second, third, fourth] = segments;
     const method = request.method;
 
-    if (root === "health" && method === "GET") return json({ status: "ok", service: "orangetype-next-api" });
+    if (root === "health" && method === "GET") return json({
+      status: "ok",
+      service: "orangetype-next-api",
+      database: "connected",
+      scheduler: process.env.CRON_SECRET ? "configured" : "not-configured"
+    });
     if (root === "app-auth" && second === "register" && method === "POST") return register(request);
     if (root === "app-auth" && second === "login" && method === "POST") return login(request);
     if (root === "app-auth" && second === "social" && method === "POST") return socialLogin(request);
@@ -655,7 +664,10 @@ export async function handleApiRequest(request: Request, segments: string[]) {
 
     throw new ApiError(404, "API route not found");
   } catch (error) {
-    if (isApiError(error)) return json({ message: error.message }, Number(error.status));
+    if (isApiError(error)) {
+      console.warn("API request rejected", { status: Number(error.status), message: error.message });
+      return json({ message: error.message }, Number(error.status));
+    }
     if ((error as { code?: number }).code === 11000) return json({ message: "A record with this value already exists" }, 409);
     console.error("API request failed", error);
     return json({ message: process.env.NODE_ENV === "development" && error instanceof Error ? error.message : "Server error" }, 500);
