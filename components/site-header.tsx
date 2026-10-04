@@ -385,7 +385,7 @@ export function SiteHeader() {
       <AnimatePresence>
         {isSearchModalOpen && (
           <motion.div
-            className="fixed inset-0 z-[130] flex items-start justify-center p-4 pt-24 sm:items-center sm:pt-4"
+            className="fixed inset-0 z-[130] flex items-start justify-center p-4 pt-20 sm:pt-[12vh]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

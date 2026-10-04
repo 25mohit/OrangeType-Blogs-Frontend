@@ -28,7 +28,7 @@ export function NotificationContent({
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-medium leading-6 text-slate-700">
-          <span className="font-bold text-orange-700">{actorName}</span>
+          <span className="font-bold text-slate-950">{actorName}</span>
           {actionText}
         </span>
         {notification.blog?.title && (

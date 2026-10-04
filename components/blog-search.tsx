@@ -44,7 +44,6 @@ export function BlogSearch({ className = "", autoFocus = false }: { className?: 
   const [results, setResults] = useState<BlogPost[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const [isFocused, setIsFocused] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const shouldSearch = query.trim().length > 1;
@@ -86,6 +85,7 @@ export function BlogSearch({ className = "", autoFocus = false }: { className?: 
     <div ref={containerRef} className={`relative ${className}`}>
       <form
         role="search"
+        autoComplete="off"
         onSubmit={(event) => {
           event.preventDefault();
           if (query.trim()) {
@@ -93,21 +93,15 @@ export function BlogSearch({ className = "", autoFocus = false }: { className?: 
             router.push(searchHref);
           }
         }}
-        className={`relative flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 transition duration-200 ${isFocused
-            ? "scale-[1.02] shadow-[0_16px_52px_rgba(15,23,42,0.14),0_0_72px_rgba(255,181,154,0.34),0_0_98px_rgba(147,197,253,0.28),0_0_120px_rgba(134,239,172,0.24)]"
-            : ""
-          }`}
+        className="relative flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 transition duration-200 focus-within:border-orange-300 focus-within:ring-4 focus-within:ring-orange-100/70"
       >
-        <span
-          aria-hidden="true"
-          className={`pointer-events-none absolute -inset-4 -z-10 rounded-full bg-gradient-to-r from-rose-200/50 via-sky-200/45 to-emerald-200/45 blur-3xl transition-opacity duration-300 ${isFocused ? "opacity-100" : "opacity-0"
-            }`}
-        />
         <Search className="h-4 w-4 text-slate-500" />
         <input
           autoFocus={autoFocus}
           type="search"
           name="q"
+          autoComplete="off"
+          spellCheck={false}
           aria-label="Search blogs"
           role="combobox"
           aria-expanded={isOpen && shouldSearch}
@@ -115,13 +109,11 @@ export function BlogSearch({ className = "", autoFocus = false }: { className?: 
           aria-autocomplete="list"
           value={query}
           onFocus={() => {
-            setIsFocused(true);
             setIsOpen(shouldSearch);
           }}
-          onBlur={() => setIsFocused(false)}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search blogs..."
-          className="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
+          className="blog-search-input w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
         />
       </form>
 

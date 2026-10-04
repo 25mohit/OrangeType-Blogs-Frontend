@@ -147,17 +147,19 @@ export default function ProfilePage() {
         <ProfileLeftSide data={data} />
         <div className="space-y-6">
           {error && <div className="section-card p-4 text-sm text-rose-700">{error}</div>}
-          <nav aria-label="Profile sections" className="grid gap-3 sm:grid-cols-3">
+          <nav aria-label="Profile sections" className="flex flex-wrap items-center gap-1 rounded-2xl border border-slate-200 bg-white px-3 shadow-sm">
             {profileSections.map(({ id, label, count, Icon }) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => selectSection(id)}
                 aria-current={activeSection === id ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${activeSection === id ? "border-orange-600 bg-orange-600 text-white shadow-lg shadow-orange-500/20" : "border-slate-200 bg-white text-slate-700 hover:border-orange-200 hover:bg-orange-50/50"}`}
+                className={`relative flex items-center gap-2.5 px-4 py-4 text-left transition ${activeSection === id ? "text-orange-700" : "text-slate-500 hover:text-slate-900"}`}
               >
-                <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${activeSection === id ? "bg-white/15" : "bg-slate-100 text-slate-500"}`}><Icon className="h-4 w-4" /></span>
-                <span className="min-w-0 flex-1"><span className="block text-sm font-bold">{label}</span><span className={`block text-xs ${activeSection === id ? "text-orange-100" : "text-slate-400"}`}>{count} {count === 1 ? "item" : "items"}</span></span>
+                <Icon className="h-4 w-4" />
+                <span className="text-sm font-bold">{label}</span>
+                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${activeSection === id ? "bg-orange-50 text-orange-700" : "bg-slate-100 text-slate-500"}`}>{count}</span>
+                {activeSection === id && <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-orange-500" />}
               </button>
             ))}
           </nav>
