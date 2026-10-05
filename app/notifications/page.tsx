@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { getNotifications, markNotificationRead } from "@/lib/api";
 import { NotificationItem } from "@/lib/types";
 import { Bell } from "lucide-react";
+import { motion } from "framer-motion";
 import { NotificationContent } from "@/components/notification-content";
 
 export default function NotificationsPage() {
@@ -87,11 +88,30 @@ export default function NotificationsPage() {
 
           <div className="mt-10">
             <div className="mb-6 inline-flex rounded-full bg-stone-100 p-1" aria-label="Notification filters">
-              {(["all", "unread"] as const).map((option) => (
-                <button key={option} type="button" onClick={() => changeFilter(option)} aria-pressed={filter === option} className={`rounded-full px-5 py-2 text-sm font-semibold capitalize transition ${filter === option ? "bg-stone-950 text-white" : "text-stone-500 hover:text-stone-900"}`}>
-                  {option}{option === "unread" ? ` (${unreadCount})` : ""}
-                </button>
-              ))}
+              {(["all", "unread"] as const).map((option) => {
+                const isActive = filter === option;
+
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => changeFilter(option)}
+                    aria-pressed={isActive}
+                    className={`relative min-h-10 shrink-0 rounded-full px-5 text-sm font-semibold capitalize transition-colors ${isActive ? "text-white" : "text-stone-500 hover:text-stone-900"}`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="notification-filter-active"
+                        className="absolute inset-0 rounded-full bg-stone-950"
+                        transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.75 }}
+                      />
+                    )}
+                    <span className="relative z-10">
+                      {option}{option === "unread" ? ` (${unreadCount})` : ""}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
 
             <div className="space-y-2">

@@ -96,9 +96,14 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
         <article>
           <header className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
             <p className="text-sm font-semibold text-orange-700">{post.category}</p>
-            <h1 className="mt-4 font-display text-4xl font-bold leading-[1.08] tracking-[-0.035em] text-stone-950 sm:text-6xl">{post.title}</h1>
+            <h1
+              className="mt-4 pb-2 font-display text-4xl font-bold tracking-[-0.035em] text-stone-950 sm:text-6xl"
+              style={{ lineHeight: 1.22 }}
+            >
+              {post.title}
+            </h1>
             <p className="mt-5 text-lg leading-8 text-stone-600">{post.excerpt}</p>
-            <div className="mt-8 flex flex-col gap-4 rounded-2xl bg-stone-100 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-8 flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between">
               <Link href={`/u/${post.author.publicId}`} className="flex items-center gap-3 font-semibold text-stone-900 transition hover:text-orange-700">
                 {post.author.avatar ? <Image src={post.author.avatar} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover" /> : <span className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-100 text-sm font-bold text-orange-800">{post.author.name.slice(0, 1).toUpperCase()}</span>}
                 <span><span className="block">{post.author.name}</span>{showLastUpdated && <span className="block text-xs font-normal text-stone-500">Updated {updatedDate}</span>}</span>
