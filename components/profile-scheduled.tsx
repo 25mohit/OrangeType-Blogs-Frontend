@@ -2,128 +2,88 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { Calendar } from "lucide-react";
+import { ArrowUpRight, CalendarClock } from "lucide-react";
 import moment from "moment";
-import { BlogPost } from "@/lib/types";
+import type { BlogPost } from "@/lib/types";
 import { schedulePost } from "@/lib/api";
+import { useToast } from "@/components/toast-provider";
 
 interface ProfileScheduledProps {
   posts: BlogPost[];
   token: string;
-  setError: (err: string) => void;
   loadProfileData: () => Promise<void>;
 }
 
-export default function ProfileScheduled({
-  posts,
-  token,
-  setError,
-  loadProfileData
-}: ProfileScheduledProps) {
+export default function ProfileScheduled({ posts, token, loadProfileData }: ProfileScheduledProps) {
   const [scheduleValues, setScheduleValues] = useState<Record<string, Date | null>>({});
-  const [processingScheduleSlug, setProcessingScheduleSlug] = useState("");
-  const scheduleLockRef = useRef(false);
+  const [processingSlug, setProcessingSlug] = useState("");
+  const lockRef = useRef(false);
+  const toast = useToast();
 
-  function toDatePickerValue(dateInput?: string | null) {
-    if (!dateInput) return null;
-    const date = new Date(dateInput);
-    if (Number.isNaN(date.getTime())) return null;
-    return date;
+  function dateValue(input?: string | null) {
+    if (!input) return null;
+    const date = new Date(input);
+    return Number.isNaN(date.getTime()) ? null : date;
   }
 
   async function handleReschedule(post: BlogPost) {
-    if (!token || scheduleLockRef.current) {
+    if (!token || lockRef.current) return;
+    const selectedDate = scheduleValues[post.slug] ?? dateValue(post.scheduledFor);
+    if (!selectedDate) {
+      toast.error("Choose a valid date and time first.");
       return;
     }
-
-    const selectedDate = scheduleValues[post.slug] ?? toDatePickerValue(post.scheduledFor);
-
-    if (!selectedDate || Number.isNaN(selectedDate.getTime())) {
-      setError("Please choose a valid schedule date and time.");
-      return;
-    }
-
-    scheduleLockRef.current = true;
-    setProcessingScheduleSlug(post.slug);
-    setError("");
-
+    lockRef.current = true;
+    setProcessingSlug(post.slug);
     try {
       const result = await schedulePost(post.slug, token, selectedDate.toISOString());
       await loadProfileData();
-      setScheduleValues((current) => ({
-        ...current,
-        [post.slug]: toDatePickerValue(result.blog.scheduledFor)
-      }));
-    } catch (scheduleError) {
-      setError(scheduleError instanceof Error ? scheduleError.message : "Unable to reschedule this blog.");
+      setScheduleValues((current) => ({ ...current, [post.slug]: dateValue(result.blog.scheduledFor) }));
+      toast.success("Publishing time updated.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unable to reschedule this story.");
     } finally {
-      scheduleLockRef.current = false;
-      setProcessingScheduleSlug("");
+      lockRef.current = false;
+      setProcessingSlug("");
     }
   }
 
   return (
-    <section className="section-card p-8 max-sm:p-5">
-      <div className="mb-6">
-        <h2 className="font-display text-3xl font-semibold text-ink">Scheduled Blogs</h2>
-        <p className="mt-2 text-sm leading-7 text-stone-600">
-          Review your publishing queue and adjust when each story goes live.
-        </p>
-      </div>
+    <section>
+      <header className="py-8">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-600">Publishing queue</p>
+        <h2 className="mt-2 font-display text-3xl font-bold text-stone-950 sm:text-4xl">Scheduled stories</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-7 text-stone-500">Review when each story will go live and adjust the publishing time.</p>
+      </header>
       {posts.length === 0 ? (
-        <p className="rounded-2xl bg-[#f7f3ed] px-5 py-5 text-sm text-stone-600">You have no scheduled blogs.</p>
+        <div className="bg-stone-50 px-6 py-16 text-center text-sm text-stone-500">You have no scheduled stories.</div>
       ) : (
-        <div className="space-y-4">
+        <div className="border-y border-stone-200">
           {posts.map((post) => (
-            <article key={post._id} className="rounded-[1.5rem] bg-[#f7f3ed] p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm font-semibold text-brand">{post.category}</p>
-                <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-amber-800">
-                  Scheduled
-                </span>
+            <article key={post._id} className="grid gap-6 border-b border-stone-200 py-7 last:border-b-0 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-center">
+              <div className="min-w-0">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-orange-600">{post.category}</p>
+                <Link href={`/preview/${post.slug}`} className="mt-3 block font-display text-2xl font-bold leading-tight text-stone-950 transition-colors hover:text-orange-700">{post.title}</Link>
+                <p className="mt-2 line-clamp-2 text-sm leading-6 text-stone-500">{post.excerpt}</p>
+                <p className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-stone-500">
+                  <CalendarClock className="h-4 w-4 text-orange-500" />
+                  {post.scheduledFor ? moment(post.scheduledFor).format("D MMM YYYY, h:mm a") : "Publishing time not set"}
+                </p>
               </div>
-              <Link href={`/preview/${post.slug}`} className="mt-3 block text-xl font-semibold text-ink transition hover:text-brand">
-                {post.title}
-              </Link>
-              <p className="mt-2 text-sm leading-7 text-stone-600">{post.excerpt}</p>
-              <p className="mt-3 inline-flex items-center gap-2 text-sm text-stone-500">
-                <Calendar aria-hidden="true" className="h-4 w-4 text-orange-500" />
-                <span>
-                  Scheduled for {post.scheduledFor ? moment(post.scheduledFor).format("MMMM Do YYYY, h:mm a") : "Not set"}
-                </span>
-              </p>
-              <div className="mt-4 flex flex-wrap items-end gap-3">
-                <div className="w-full max-w-[220px]">
-                  <div className="relative w-full">
-                    <input
-                      type="datetime-local"
-                      value={
-                        scheduleValues[post.slug]
-                          ? moment(scheduleValues[post.slug]).format("YYYY-MM-DDTHH:mm")
-                          : post.scheduledFor
-                            ? moment(post.scheduledFor).format("YYYY-MM-DDTHH:mm")
-                            : ""
-                      }
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setScheduleValues((current) => ({
-                          ...current,
-                          [post.slug]: val ? new Date(val) : null
-                        }));
-                      }}
-                      min={moment().format("YYYY-MM-DDTHH:mm")}
-                      className="field-control w-full cursor-pointer px-4 py-2 text-sm font-medium"
-                    />
-                  </div>
+              <div className="flex flex-col gap-3">
+                <input
+                  type="datetime-local"
+                  value={scheduleValues[post.slug] ? moment(scheduleValues[post.slug]).format("YYYY-MM-DDTHH:mm") : post.scheduledFor ? moment(post.scheduledFor).format("YYYY-MM-DDTHH:mm") : ""}
+                  onChange={(event) => setScheduleValues((current) => ({ ...current, [post.slug]: event.target.value ? new Date(event.target.value) : null }))}
+                  min={moment().format("YYYY-MM-DDTHH:mm")}
+                  className="min-h-11 rounded-xl bg-stone-100 px-4 text-sm font-semibold text-stone-700 outline-none focus:ring-2 focus:ring-orange-200"
+                />
+                <div className="flex items-center justify-between gap-4">
+                  <Link href={`/preview/${post.slug}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-stone-500 hover:text-orange-700">Preview <ArrowUpRight className="h-4 w-4" /></Link>
+                  <button type="button" onClick={() => handleReschedule(post)} disabled={processingSlug === post.slug} className="text-sm font-bold text-orange-700 disabled:opacity-50">
+                    {processingSlug === post.slug ? "Updating…" : "Update time"}
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleReschedule(post)}
-                  disabled={processingScheduleSlug === post.slug}
-                  className="primary-action disabled:pointer-events-none disabled:opacity-60"
-                >
-                  {processingScheduleSlug === post.slug ? "Updating..." : "Reschedule"}
-                </button>
               </div>
             </article>
           ))}

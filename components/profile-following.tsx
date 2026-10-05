@@ -1,97 +1,67 @@
 "use client";
 
-import { useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import { useRef, useState } from "react";
+import { ArrowUpRight, UserMinus } from "lucide-react";
 import { toggleFollow } from "@/lib/api";
-
-interface FollowingUser {
-  _id: string;
-  publicId: string;
-  name: string;
-  bio?: string;
-}
+import type { ProfileResponse, PublicUser } from "@/lib/types";
+import { useToast } from "@/components/toast-provider";
 
 interface ProfileFollowingProps {
-  followingUsers: FollowingUser[];
+  followingUsers: PublicUser[];
   token: string;
-  setError: (err: string) => void;
-  setData: React.Dispatch<React.SetStateAction<any>>;
-  buttonClassForSmallScreen?: string;
+  setData: React.Dispatch<React.SetStateAction<ProfileResponse | null>>;
 }
 
-export default function ProfileFollowing({
-  followingUsers,
-  token,
-  setError,
-  setData,
-  buttonClassForSmallScreen
-}: ProfileFollowingProps) {
-  const [processingFollowPublicId, setProcessingFollowPublicId] = useState("");
-  const followLockRef = useRef(false);
+export default function ProfileFollowing({ followingUsers, token, setData }: ProfileFollowingProps) {
+  const [processingId, setProcessingId] = useState("");
+  const lockRef = useRef(false);
+  const toast = useToast();
 
   async function handleUnfollow(publicId: string) {
-    if (!token || followLockRef.current) {
-      return;
-    }
-
-    followLockRef.current = true;
-    setProcessingFollowPublicId(publicId);
-    setError("");
-
+    if (!token || lockRef.current) return;
+    lockRef.current = true;
+    setProcessingId(publicId);
     try {
       const result = await toggleFollow(publicId, token);
-
       if (!result.isFollowing) {
-        setData((current: any) => {
-          if (!current) return current;
-
-          return {
-            ...current,
-            stats: {
-              ...current.stats,
-              following: Math.max(0, (current.stats.following || 0) - 1)
-            },
-            followingUsers: current.followingUsers.filter((user: any) => user.publicId !== publicId)
-          };
-        });
+        setData((current) => current ? {
+          ...current,
+          stats: { ...current.stats, following: Math.max(0, (current.stats.following || 0) - 1) },
+          followingUsers: current.followingUsers.filter((user) => user.publicId !== publicId),
+        } : current);
       }
-    } catch (followError) {
-      setError(followError instanceof Error ? followError.message : "Unable to update follow status.");
+      toast.success("Writer removed from your following list.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unable to update follow status.");
     } finally {
-      followLockRef.current = false;
-      setProcessingFollowPublicId("");
+      lockRef.current = false;
+      setProcessingId("");
     }
   }
 
   return (
-    <section className="section-card p-8 max-sm:p-5">
-      <div className="mb-6">
-        <h2 className="font-display text-3xl font-semibold text-ink">Following</h2>
-        <p className="mt-2 text-sm leading-7 text-stone-600">Writers whose newest work appears in your reading circle.</p>
-      </div>
+    <section>
+      <header className="py-9">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-600">Your network</p>
+        <h2 className="mt-2 font-display text-3xl font-bold text-stone-950 sm:text-4xl">Writers you follow</h2>
+        <p className="mt-2 text-sm leading-7 text-stone-500">Keep up with people whose work you value.</p>
+      </header>
       {followingUsers.length === 0 ? (
-        <p className="rounded-2xl bg-[#f7f3ed] px-5 py-5 text-sm text-stone-600">You are not following anyone yet.</p>
+        <div className="bg-stone-50 px-6 py-16 text-center text-sm text-stone-500">You are not following anyone yet.</div>
       ) : (
-        <div className="space-y-4">
+        <div className="grid border-y border-stone-200 md:grid-cols-2">
           {followingUsers.map((user) => (
-            <article
-              key={user._id}
-              className="rounded-[1.5rem] bg-[#f7f3ed] p-5"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <Link href={`/u/${user.publicId}`} className="text-lg font-semibold text-ink transition hover:text-brand">
-                    {user.name}
-                  </Link>
-                  <p className="mt-1 text-sm text-stone-600">{user.bio || "OrangeType community member"}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleUnfollow(user.publicId)}
-                  disabled={processingFollowPublicId === user.publicId}
-                  className={`secondary-action disabled:pointer-events-none disabled:opacity-60 ${buttonClassForSmallScreen || ''}`}
-                >
-                  {processingFollowPublicId === user.publicId ? "Updating..." : "Unfollow"}
+            <article key={user._id} className="flex items-start gap-4 border-b border-stone-200 py-7 md:odd:pr-8 md:even:pl-8">
+              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-orange-100 text-orange-800">
+                {user.avatar ? <Image src={user.avatar} alt="" fill sizes="56px" className="object-cover" /> : <span className="flex h-full w-full items-center justify-center font-display text-lg font-bold">{user.name.slice(0, 2).toUpperCase()}</span>}
+              </div>
+              <div className="min-w-0 flex-1">
+                <Link href={`/u/${user.publicId}`} className="inline-flex items-center gap-1.5 text-lg font-bold text-stone-950 hover:text-orange-700">{user.name} <ArrowUpRight className="h-4 w-4" /></Link>
+                <p className="mt-1 line-clamp-2 text-sm leading-6 text-stone-500">{user.bio || "OrangeType community writer"}</p>
+                <button type="button" onClick={() => handleUnfollow(user.publicId)} disabled={processingId === user.publicId} className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-stone-400 hover:text-rose-600 disabled:opacity-50">
+                  <UserMinus className="h-4 w-4" /> {processingId === user.publicId ? "Updating…" : "Unfollow"}
                 </button>
               </div>
             </article>

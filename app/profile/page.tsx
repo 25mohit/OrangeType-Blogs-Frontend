@@ -13,8 +13,7 @@ import BlogGroup from "@/components/blog-group";
 import ProfileScheduled from "@/components/profile-scheduled";
 import { PaginationControls } from "@/components/pagination-controls";
 import { BookOpenText, Heart, Users } from "lucide-react";
-
-const buttonClassForSmallScreen = 'max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit'
+import { motion } from "framer-motion";
 type BlogTab = "draft" | "scheduled" | "published" | "inactive";
 type ProfileSection = "blogs" | "following" | "favorites";
 
@@ -118,8 +117,14 @@ export default function ProfilePage() {
 
   if (loading && !data) {
     return (
-      <section className="page-shell py-14 max-sm:py-7">
-        <div className="section-card p-8 text-sm text-slate-600">Loading your profile...</div>
+      <section className="min-h-[70vh] bg-white">
+        <div className="bg-stone-950">
+          <div className="page-shell animate-pulse py-16">
+            <div className="h-4 w-36 rounded bg-stone-700" />
+            <div className="mt-5 h-12 w-72 max-w-full rounded bg-stone-800" />
+            <div className="mt-5 h-5 w-[32rem] max-w-full rounded bg-stone-800" />
+          </div>
+        </div>
       </section>
     );
   }
@@ -132,10 +137,6 @@ export default function ProfilePage() {
     );
   }
 
-  const currentTabCount = activeBlogTab === "published" ? (data?.stats?.published || 0) :
-    activeBlogTab === "draft" ? (data?.stats?.drafts || 0) :
-      activeBlogTab === "scheduled" ? (data?.stats?.scheduled || 0) :
-        (data?.stats?.inactive || 0);
   const profileSections = [
     { id: "blogs" as const, label: "Stories", count: (data.stats.published || 0) + (data.stats.drafts || 0) + (data.stats.scheduled || 0) + (data.stats.inactive || 0), Icon: BookOpenText },
     { id: "favorites" as const, label: "Saved", count: data.favoritePosts.length, Icon: Heart },
@@ -143,24 +144,33 @@ export default function ProfilePage() {
   ];
 
   return (
-    <section className="bg-[#f7f5f2] py-10 sm:py-14">
-      <div className="page-shell">
-      <div className="grid gap-8 lg:grid-cols-[320px_1fr] lg:items-start">
+    <section className="bg-white">
+      <div className="bg-stone-950">
         <ProfileLeftSide data={data} />
-        <div className="space-y-6">
-          {error && <div className="section-card p-4 text-sm text-rose-700">{error}</div>}
-          <nav aria-label="Workspace sections" className="flex flex-wrap items-center gap-1 rounded-2xl bg-stone-200/70 p-1.5">
+      </div>
+
+      <div className="page-shell py-10 sm:py-14">
+        <div>
+          {error && <div className="mb-6 bg-rose-50 px-5 py-4 text-sm text-rose-700">{error}</div>}
+          <nav aria-label="Workspace sections" className="flex w-fit max-w-full items-center gap-1.5 overflow-x-auto">
             {profileSections.map(({ id, label, count, Icon }) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => selectSection(id)}
                 aria-current={activeSection === id ? "page" : undefined}
-                className={`flex min-h-11 flex-1 items-center justify-center gap-2.5 rounded-xl px-4 text-left transition-colors ${activeSection === id ? "bg-white text-stone-950 shadow-sm" : "text-stone-500 hover:bg-white/50 hover:text-stone-900"}`}
+                className={`relative flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-3.5 text-left transition-colors ${activeSection === id ? "text-stone-950" : "text-stone-400 hover:text-stone-700"}`}
               >
-                <Icon className="h-4 w-4" />
-                <span className="text-sm font-bold">{label}</span>
-                <span className="text-xs font-medium text-stone-400">{count}</span>
+                {activeSection === id && (
+                  <motion.span
+                    layoutId="profile-section-active"
+                    className="absolute inset-0 rounded-xl bg-orange-100/80"
+                    transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.75 }}
+                  />
+                )}
+                <Icon className="relative z-10 h-4 w-4" />
+                <span className="relative z-10 text-sm font-bold">{label}</span>
+                <span className={`relative z-10 text-xs font-medium ${activeSection === id ? "text-orange-700" : "text-stone-400"}`}>{count}</span>
               </button>
             ))}
           </nav>
@@ -171,24 +181,21 @@ export default function ProfilePage() {
                 activeBlogTab={activeBlogTab}
                 setActiveBlogTab={setActiveBlogTab}
                 data={data}
-                buttonClassForSmallScreen={buttonClassForSmallScreen}
-                currentTabCount={currentTabCount}
                 selectedCategory={selectedCategory}
                 setSelectedCategory={setSelectedCategory}
                 setCurrentPage={setCurrentPage}
               />
               <div id="profile-blog-results" className={`scroll-mt-28 transition-opacity duration-200 ${loading ? "pointer-events-none opacity-55" : ""}`} aria-busy={loading}>
                 {activeBlogTab === "scheduled" ? (
-                  <ProfileScheduled posts={scheduled} token={token} setError={setError} loadProfileData={loadProfileData} />
+                  <ProfileScheduled posts={scheduled} token={token} loadProfileData={loadProfileData} />
                 ) : (
                   <BlogGroup
-                    title={activeBlogTab === "draft" ? "Draft Blogs" : activeBlogTab === "published" ? "Published Blogs" : "Inactive Blogs"}
-                    description={activeBlogTab === "draft" ? "Continue editing or publish drafts from preview." : activeBlogTab === "published" ? "These blogs are live and visible publicly on the platform." : "These blogs are stored but not currently active on the public site."}
+                    title={activeBlogTab === "draft" ? "Draft stories" : activeBlogTab === "published" ? "Published stories" : "Inactive stories"}
+                    description={activeBlogTab === "draft" ? "Continue writing before these stories meet their readers." : activeBlogTab === "published" ? "Your live work, organized for quick review and management." : "Stories kept off your public profile until you are ready to restore them."}
                     posts={data?.posts || []}
-                    emptyText={activeBlogTab === "draft" ? "You have no draft blogs yet." : activeBlogTab === "published" ? "You have not published any blogs yet." : "You have no inactive blogs."}
+                    emptyText={activeBlogTab === "draft" ? "You have no draft stories yet." : activeBlogTab === "published" ? "You have not published any stories yet." : "You have no inactive stories."}
                     token={token}
                     loadProfileData={loadProfileData}
-                    setError={setError}
                   />
                 )}
               </div>
@@ -204,10 +211,9 @@ export default function ProfilePage() {
               )}
             </>
           )}
-          {activeSection === "following" && <ProfileFollowing followingUsers={data.followingUsers} token={token} setError={setError} setData={setData} buttonClassForSmallScreen={buttonClassForSmallScreen} />}
-          {activeSection === "favorites" && <ProfileFavorites favoritePosts={data.favoritePosts} token={token} setError={setError} setData={setData} buttonClassForSmallScreen={buttonClassForSmallScreen} />}
+          {activeSection === "following" && <ProfileFollowing followingUsers={data.followingUsers} token={token} setData={setData} />}
+          {activeSection === "favorites" && <ProfileFavorites favoritePosts={data.favoritePosts} token={token} setData={setData} />}
         </div>
-      </div >
       </div>
       <ProfilePageSrOnlySupplement />
     </section >
