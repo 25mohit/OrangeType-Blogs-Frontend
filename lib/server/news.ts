@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import { Blog, Category, ProcessedNews, User } from "@/lib/server/models";
 import { ensureDefaultCategories, uniqueSlug } from "@/lib/server/content";
 import { ApiError, cleanText, sanitizeBlogHtml } from "@/lib/server/security";
+import { buildEventEmail, sendEmail } from "@/lib/server/email";
 
 const queries: Record<string, string> = {
   typing: "typing speed OR touch typing OR typing software",
@@ -47,7 +48,8 @@ export async function generateNewsBlog() {
   if (!process.env.GEMINI_API_KEY) throw new ApiError(503, "GEMINI_API_KEY is not configured");
   const authorId = process.env.AI_USER_UUID;
   if (!authorId) throw new ApiError(503, "AI_USER_UUID is not configured");
-  if (!mongoose.isValidObjectId(authorId) || !(await User.exists({ _id: authorId }))) {
+  const author = mongoose.isValidObjectId(authorId) ? await User.findById(authorId).select("name email") : null;
+  if (!author) {
     throw new ApiError(503, "AI_USER_UUID must reference an existing user");
   }
   await ensureDefaultCategories();
@@ -76,6 +78,28 @@ export async function generateNewsBlog() {
     author: authorId, status: "published", publishedAt: new Date()
   });
   await ProcessedNews.create({ url: item.link, title: item.title });
+  if (author.email) {
+    const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.CLIENT_URL || "http://localhost:3000").replace(/\/$/, "");
+    const blogUrl = `${baseUrl}/blog/${blog.slug}`;
+    try {
+      await sendEmail({
+        to: author.email,
+        subject: `AI blog published: ${blog.title}`,
+        text: `Your automated news blog is now live: ${blogUrl}`,
+        html: buildEventEmail({
+          title: "Your AI blog is live",
+          greetingName: author.name,
+          intro: "OrangeType generated and published a new automated news article.",
+          highlightLabel: "Published blog",
+          highlightValue: blog.title,
+          ctaLabel: "View blog",
+          ctaUrl: blogUrl
+        })
+      });
+    } catch (error) {
+      console.error("AI blog notification email failed", error);
+    }
+  }
   return blog;
 }
 
