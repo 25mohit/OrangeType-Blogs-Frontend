@@ -151,17 +151,17 @@ export function SiteHeader() {
             ) : (
               <>
                 <div className="relative hidden md:block" ref={notificationRef}>
-                  <button type="button" onClick={() => setIsNotificationsOpen((open) => !open)} className="relative flex h-10 w-10 items-center justify-center rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-950" aria-label={unreadCount ? `${unreadCount} unread notifications` : "Notifications"} aria-expanded={isNotificationsOpen}>
+                  <button type="button" onClick={() => setIsNotificationsOpen((open) => !open)} className="relative flex h-10 w-10 items-center justify-center rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-950 focus-visible:bg-orange-50 focus-visible:text-orange-700 focus-visible:outline-none" aria-label={unreadCount ? `${unreadCount} unread notifications` : "Notifications"} aria-expanded={isNotificationsOpen}>
                     <Bell aria-hidden="true" className="h-5 w-5" />
                     {unreadCount > 0 && <span className="absolute right-1 top-1 min-w-4 rounded-full bg-orange-600 px-1 text-center text-[9px] font-bold leading-4 text-white">{unreadCount > 9 ? "9+" : unreadCount}</span>}
                   </button>
                   {isNotificationsOpen && (
-                    <div className="absolute right-0 top-12 w-[min(25rem,90vw)] rounded-xl bg-white p-2 shadow-[0_18px_50px_rgba(28,25,23,0.16)]">
-                      <div className="flex items-center justify-between px-3 py-2"><p className="text-sm font-semibold text-stone-900">Notifications</p><span className="text-xs text-stone-500">{unreadCount} unread</span></div>
+                    <div className="absolute right-0 top-12 w-[min(23rem,calc(100vw-2rem))] rounded-xl bg-white p-2.5 shadow-[0_18px_50px_rgba(28,25,23,0.16)]">
+                      <div className="flex items-center justify-between px-2.5 pb-2.5 pt-1.5"><p className="text-sm font-semibold text-stone-900">Notifications</p><span className="text-xs text-stone-500">{unreadCount} unread</span></div>
                       {notifications.length ? (
-                        <div className="max-h-96 space-y-1 overflow-y-auto">{notifications.slice(0, 6).map((notification) => <button key={notification._id} type="button" onClick={() => openNotification(notification)} className={`w-full rounded-lg p-3 text-left hover:bg-stone-50 ${notification.isRead ? "" : "bg-orange-50"}`}><NotificationContent notification={notification} compact /></button>)}</div>
+                        <div className="max-h-[22rem] space-y-1 overflow-y-auto">{notifications.slice(0, 6).map((notification) => <button key={notification._id} type="button" onClick={() => openNotification(notification)} className={`flex w-full items-start gap-3 rounded-lg p-2.5 text-left transition-colors hover:bg-stone-100 ${notification.isRead ? "" : "bg-orange-50"}`}><NotificationContent notification={notification} compact /></button>)}</div>
                       ) : <p className="px-3 py-5 text-sm text-stone-500">No notifications yet.</p>}
-                      <Link href="/notifications" onClick={() => setIsNotificationsOpen(false)} className="mt-2 block rounded-lg bg-orange-50 px-3 py-3 text-center text-sm font-semibold text-orange-700">View all notifications</Link>
+                      <Link href="/notifications" onClick={() => setIsNotificationsOpen(false)} className="mt-2 block rounded-lg bg-orange-50 px-3 py-2.5 text-center text-sm font-semibold text-orange-700 transition-colors hover:bg-orange-100">View all notifications</Link>
                     </div>
                   )}
                 </div>

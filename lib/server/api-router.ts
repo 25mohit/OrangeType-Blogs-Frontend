@@ -329,6 +329,7 @@ function formatComment(comment: any): any {
     createdAt: comment.createdAt,
     author: {
       _id: comment.author?._id,
+      publicId: comment.author?.publicId || "",
       name,
       avatar: comment.author?.avatar || name.split(" ").slice(0, 2).map((part: string) => part[0]).join("").toUpperCase()
     },
@@ -347,7 +348,7 @@ async function comments(request: Request, slug: string) {
     const [total, roots, all] = await Promise.all([
       Comment.countDocuments({ blog: blog._id, parentComment: null }),
       Comment.find({ blog: blog._id, parentComment: null }).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit),
-      Comment.find({ blog: blog._id }).sort({ createdAt: 1 }).populate("author", "name avatar")
+      Comment.find({ blog: blog._id }).sort({ createdAt: 1 }).populate("author", "name avatar publicId")
     ]);
     const rootIds = new Set(roots.map((item: any) => String(item._id)));
     const byId = new Map<string, any>();
@@ -374,13 +375,13 @@ async function comments(request: Request, slug: string) {
     parent = await Comment.findOne({ _id: input.parentCommentId, blog: blog._id });
     if (!parent) throw new ApiError(404, "Parent comment not found");
     depth = parent.depth + 1;
-    if (depth > 19) throw new ApiError(400, "Replies are allowed up to 20 levels only");
+    if (depth > 9) throw new ApiError(400, "Replies are allowed up to 10 levels only");
   }
   const comment = await Comment.create({ blog: blog._id, author: user._id, parentComment: parent?._id || null, content, depth });
   if (String(blog.author) !== String(user._id)) {
     await Notification.create({ recipient: blog.author, actor: user._id, type: "comment", blog: blog._id, comment: comment._id, message: `${user.name} commented on your blog "${blog.title}".` });
   }
-  const populated = await Comment.findById(comment._id).populate("author", "name avatar");
+  const populated = await Comment.findById(comment._id).populate("author", "name avatar publicId");
   return json(formatComment(populated), 201);
 }
 

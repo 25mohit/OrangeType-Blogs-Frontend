@@ -52,6 +52,7 @@ export type Category = {
 
 export type CommentAuthor = {
   _id: string;
+  publicId: string;
   name: string;
   avatar: string;
 };

@@ -94,7 +94,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
     <>
       <section className="py-10 sm:py-16">
         <article>
-          <header className="page-shell mx-auto max-w-5xl">
+          <header className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
             <p className="text-sm font-semibold text-orange-700">{post.category}</p>
             <h1 className="mt-4 font-display text-4xl font-bold leading-[1.08] tracking-[-0.035em] text-stone-950 sm:text-6xl">{post.title}</h1>
             <p className="mt-5 text-lg leading-8 text-stone-600">{post.excerpt}</p>
@@ -107,19 +107,19 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
             </div>
           </header>
 
-          <div className="page-shell mt-10">
-            <div className="relative aspect-[16/8] overflow-hidden rounded-[2rem] bg-stone-100">
+          <div className="mx-auto mt-10 w-full max-w-5xl px-4 sm:px-6 lg:px-8">
+            <div className="relative aspect-[16/7] overflow-hidden rounded-2xl bg-stone-100">
               <Image
                 src={coverImage}
                 alt=""
                 fill
                 priority
-                sizes="(min-width: 1280px) 1216px, 100vw"
+                sizes="(min-width: 1280px) 1024px, 100vw"
                 className="object-cover"
               />
             </div>
           </div>
-          <div className="page-shell mx-auto max-w-3xl py-8 sm:py-12">
+          <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
             <BlogActions
               slug={post.slug}
               initialLikesCount={post.likesCount || 0}
