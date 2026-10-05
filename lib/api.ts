@@ -290,9 +290,11 @@ export async function getComments(
   slug: string,
   page = 1,
   limit = 30,
-  sort: "newest" | "oldest" = "newest"
+  sort: "newest" | "oldest" = "newest",
+  token?: string | null
 ): Promise<CommentsResponse> {
   const response = await fetch(`${API_BASE}/blogs/${slug}/comments?page=${page}&limit=${limit}&sort=${sort}`, {
+    headers: authHeaders(token || undefined),
     cache: "no-store"
   });
 
@@ -321,6 +323,19 @@ export async function createComment(
       ...authHeaders(token)
     },
     body: JSON.stringify(payload)
+  });
+
+  return parseJsonResponse(response);
+}
+
+export async function toggleCommentLike(
+  slug: string,
+  commentId: string,
+  token: string
+): Promise<{ likesCount: number; isLiked: boolean; canLike: boolean }> {
+  const response = await fetch(`${API_BASE}/blogs/${slug}/comments/${commentId}/like`, {
+    method: "POST",
+    headers: authHeaders(token)
   });
 
   return parseJsonResponse(response);

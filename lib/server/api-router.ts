@@ -318,8 +318,9 @@ export async function publishDueScheduledBlogs() {
   return due.length;
 }
 
-function formatComment(comment: any): any {
+function formatComment(comment: any, viewerId?: unknown): any {
   const name = comment.author?.name || "OrangeType User";
+  const viewer = viewerId ? String(viewerId) : "";
   return {
     _id: comment._id,
     blog: comment.blog,
@@ -333,8 +334,20 @@ function formatComment(comment: any): any {
       name,
       avatar: comment.author?.avatar || name.split(" ").slice(0, 2).map((part: string) => part[0]).join("").toUpperCase()
     },
+    likesCount: comment.likedBy?.length || 0,
+    isLiked: Boolean(viewer && comment.likedBy?.some((value: unknown) => String(value) === viewer)),
+    canLike: !viewer || String(comment.author?._id) !== viewer,
     replies: []
   };
+}
+
+async function optionalAuthenticatedUser(request: Request) {
+  try {
+    return await authenticatedUser(request);
+  } catch (error) {
+    if (isApiError(error) && Number(error.status) === 401) return null;
+    throw error;
+  }
 }
 
 async function comments(request: Request, slug: string) {
@@ -342,6 +355,7 @@ async function comments(request: Request, slug: string) {
   if (!blog) throw new ApiError(404, "Blog not found");
 
   if (request.method === "GET") {
+    const viewer = await optionalAuthenticatedUser(request);
     const url = new URL(request.url);
     const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
     const limit = Math.min(30, Math.max(1, Number(url.searchParams.get("limit")) || 30));
@@ -352,7 +366,7 @@ async function comments(request: Request, slug: string) {
       Comment.find({ blog: blog._id }).sort({ createdAt: 1 }).populate("author", "name avatar publicId")
     ]);
     const byId = new Map<string, any>();
-    all.forEach((item: any) => byId.set(String(item._id), formatComment(item)));
+    all.forEach((item: any) => byId.set(String(item._id), formatComment(item, viewer?._id)));
     all.forEach((item: any) => {
       const formatted = byId.get(String(item._id));
       const parentId = item.parentComment ? String(item.parentComment) : "";
@@ -377,11 +391,73 @@ async function comments(request: Request, slug: string) {
     if (depth > 9) throw new ApiError(400, "Replies are allowed up to 10 levels only");
   }
   const comment = await Comment.create({ blog: blog._id, author: user._id, parentComment: parent?._id || null, content, depth });
-  if (String(blog.author) !== String(user._id)) {
-    await Notification.create({ recipient: blog.author, actor: user._id, type: "comment", blog: blog._id, comment: comment._id, message: `${user.name} commented on your blog "${blog.title}".` });
+  const notifications = [];
+  const parentAuthorId = parent ? String(parent.author) : null;
+  const blogAuthorId = String(blog.author);
+  const actorId = String(user._id);
+
+  // Notify the direct parent commenter when this comment is a reply.
+  if (parentAuthorId && parentAuthorId !== actorId) {
+    notifications.push({
+      recipient: parent.author,
+      actor: user._id,
+      type: "comment",
+      blog: blog._id,
+      comment: comment._id,
+      message: `${user.name} replied to your comment on "${blog.title}".`
+    });
+  }
+
+  // Keep the blog owner informed, without creating a duplicate notification
+  // when they are also the parent commenter.
+  if (blogAuthorId !== actorId && blogAuthorId !== parentAuthorId) {
+    notifications.push({
+      recipient: blog.author,
+      actor: user._id,
+      type: "comment",
+      blog: blog._id,
+      comment: comment._id,
+      message: `${user.name} commented on your blog "${blog.title}".`
+    });
+  }
+
+  if (notifications.length > 0) {
+    await Notification.insertMany(notifications);
   }
   const populated = await Comment.findById(comment._id).populate("author", "name avatar publicId");
-  return json(formatComment(populated), 201);
+  return json(formatComment(populated, user._id), 201);
+}
+
+async function commentLike(request: Request, slug: string, commentId: string) {
+  const user = await authenticatedUser(request);
+  if (!mongoose.isValidObjectId(commentId)) throw new ApiError(400, "Invalid comment id");
+
+  const blog = await Blog.findOne({ slug, status: "published" }).select("title");
+  if (!blog) throw new ApiError(404, "Blog not found");
+
+  const comment = await Comment.findOne({ _id: commentId, blog: blog._id }).select("author likedBy");
+  if (!comment) throw new ApiError(404, "Comment not found");
+  if (String(comment.author) === String(user._id)) throw new ApiError(403, "You cannot like your own comment.");
+
+  comment.likedBy ||= [];
+  const existing = comment.likedBy?.findIndex((value: unknown) => String(value) === String(user._id)) ?? -1;
+  const added = existing < 0;
+  if (added) comment.likedBy.push(user._id);
+  else comment.likedBy.splice(existing, 1);
+  await comment.save();
+
+  if (added) {
+    await Notification.create({
+      recipient: comment.author,
+      actor: user._id,
+      type: "commentLike",
+      blog: blog._id,
+      comment: comment._id,
+      message: `${user.name} liked your comment on "${blog.title}".`
+    });
+  }
+
+  return json({ likesCount: comment.likedBy.length, isLiked: added, canLike: true });
 }
 
 function reactionState(blog: any, userId: unknown) {
@@ -524,7 +600,8 @@ async function notifications(request: Request, notificationId?: string) {
   return json({ unreadCount, notifications: records.map((item: any) => ({
     _id: item._id, type: item.type, message: item.message, isRead: Boolean(item.isRead), createdAt: item.createdAt,
     actor: { _id: item.actor?._id || "", name: item.actor?.name || "OrangeType User", publicId: item.actor?.publicId || "", avatar: item.actor?.avatar || "" },
-    blog: item.blog ? { _id: item.blog._id, slug: item.blog.slug, title: item.blog.title } : null
+    blog: item.blog ? { _id: item.blog._id, slug: item.blog.slug, title: item.blog.title } : null,
+    comment: item.comment ? { _id: item.comment } : null
   })) });
 }
 
@@ -612,7 +689,7 @@ async function newsPublisher(request: Request) {
 export async function handleApiRequest(request: Request, segments: string[]) {
   try {
     await connectDatabase();
-    const [root, second, third, fourth] = segments;
+    const [root, second, third, fourth, fifth] = segments;
     const method = request.method;
 
     if (root === "health" && method === "GET") return json({
@@ -641,7 +718,8 @@ export async function handleApiRequest(request: Request, segments: string[]) {
     if (root === "blogs" && second && !third && method === "GET") return getBlog(second);
     if (root === "blogs" && second && !third && method === "PATCH") return updateBlog(request, second);
     if (root === "blogs" && third === "preview" && method === "GET") return ownedBlog(request, second);
-    if (root === "blogs" && third === "comments" && (method === "GET" || method === "POST")) return comments(request, second);
+    if (root === "blogs" && third === "comments" && fourth && fifth === "like" && method === "POST") return commentLike(request, second, fourth);
+    if (root === "blogs" && third === "comments" && !fourth && (method === "GET" || method === "POST")) return comments(request, second);
     if (root === "blogs" && third === "reactions" && method === "GET") return reactions(request, second);
     if (root === "blogs" && third === "like" && method === "POST") return reactions(request, second, "like");
     if (root === "blogs" && third === "favorite" && method === "POST") return reactions(request, second, "favorite");

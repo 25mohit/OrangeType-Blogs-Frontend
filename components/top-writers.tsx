@@ -20,7 +20,7 @@ export function TopWriters({ writers }: { writers: TopWriter[] }) {
 
         <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {writers.slice(0, 4).map((writer) => (
-            <article key={writer.publicId} className="bg-white p-6">
+            <article key={writer.publicId} className="bg-white p-6 rounded-xl">
               <Link href={`/u/${writer.publicId}`} className="group block">
                 <Avatar src={writer.avatar} name={writer.name} className="h-14 w-14" fallbackClassName="bg-orange-50 text-lg text-orange-700" />
                 <h3 className="mt-5 text-base font-bold text-stone-900 transition-colors group-hover:text-orange-700">{writer.name}</h3>

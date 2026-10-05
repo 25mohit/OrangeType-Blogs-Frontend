@@ -58,7 +58,7 @@ export default function ProfileTabs({ activeBlogTab, setActiveBlogTab, data, sel
 
   return (
     <div className="flex flex-col gap-5 py-7 lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex w-fit max-w-full gap-1.5 overflow-x-auto" aria-label="Story status">
+      <div className="no-scrollbar flex w-fit max-w-full gap-1.5 overflow-x-auto" aria-label="Story status">
         {tabs.map((tab) => {
           const isActive = tab.id === activeBlogTab;
           return (

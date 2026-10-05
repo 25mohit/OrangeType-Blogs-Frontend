@@ -11,6 +11,11 @@ const notificationAppearance = {
     containerClass: "bg-rose-100 text-rose-600",
     iconClass: "fill-current"
   },
+  commentLike: {
+    Icon: Heart,
+    containerClass: "bg-rose-100 text-rose-600",
+    iconClass: "fill-current"
+  },
   favorite: {
     Icon: Bookmark,
     containerClass: "bg-amber-100 text-amber-700",

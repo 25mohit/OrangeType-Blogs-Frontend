@@ -45,8 +45,9 @@ export default function NotificationsPage() {
       void markNotificationRead(notification._id, token).catch(() => undefined);
     }
 
-    if ((notification.type === "comment" || notification.type === "like" || notification.type === "favorite") && notification.blog?.slug) {
-      router.push(`/blog/${notification.blog.slug}`);
+    if (notification.blog?.slug && notification.type !== "follow") {
+      const commentHash = notification.comment?._id ? `#comment-${notification.comment._id}` : "";
+      router.push(`/blog/${notification.blog.slug}${commentHash}`);
       return;
     }
 

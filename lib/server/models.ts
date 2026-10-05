@@ -63,13 +63,14 @@ const commentSchema = new Schema({
   author: { type: Schema.Types.ObjectId, ref: "User", required: true },
   parentComment: { type: Schema.Types.ObjectId, ref: "Comment", default: null, index: true },
   content: { type: String, required: true, trim: true, maxlength: 3000 },
-  depth: { type: Number, required: true, min: 0, max: 19, default: 0 }
+  depth: { type: Number, required: true, min: 0, max: 19, default: 0 },
+  likedBy: { type: [Schema.Types.ObjectId], ref: "User", default: [] }
 }, { timestamps: true });
 
 const notificationSchema = new Schema({
   recipient: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
   actor: { type: Schema.Types.ObjectId, ref: "User", required: true },
-  type: { type: String, enum: ["follow", "comment", "like", "favorite"], required: true },
+  type: { type: String, enum: ["follow", "comment", "like", "favorite", "commentLike"], required: true },
   blog: { type: Schema.Types.ObjectId, ref: "Blog", default: null },
   comment: { type: Schema.Types.ObjectId, ref: "Comment", default: null },
   message: { type: String, required: true, trim: true },

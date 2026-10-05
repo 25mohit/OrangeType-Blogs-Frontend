@@ -65,6 +65,9 @@ export type BlogComment = {
   depth: number;
   createdAt: string;
   author: CommentAuthor;
+  likesCount: number;
+  isLiked: boolean;
+  canLike: boolean;
   replies: BlogComment[];
 };
 
@@ -113,7 +116,7 @@ export type TopWriter = {
 
 export type NotificationItem = {
   _id: string;
-  type: "follow" | "comment" | "like" | "favorite";
+  type: "follow" | "comment" | "like" | "favorite" | "commentLike";
   message: string;
   isRead: boolean;
   createdAt: string;
@@ -128,6 +131,7 @@ export type NotificationItem = {
     slug: string;
     title: string;
   } | null;
+  comment: { _id: string } | null;
 };
 
 export type ProfileResponse = {

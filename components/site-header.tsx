@@ -132,7 +132,10 @@ export function SiteHeader() {
       void markNotificationRead(notification._id, token).catch(() => undefined);
     }
     setIsNotificationsOpen(false);
-    if (notification.blog?.slug && notification.type !== "follow") router.push(`/blog/${notification.blog.slug}`);
+    if (notification.blog?.slug && notification.type !== "follow") {
+      const commentHash = notification.comment?._id ? `#comment-${notification.comment._id}` : "";
+      router.push(`/blog/${notification.blog.slug}${commentHash}`);
+    }
     else router.push(`/u/${notification.actor.publicId}`);
   }
 
@@ -292,7 +295,7 @@ export function SiteHeader() {
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="absolute right-0 top-0 flex h-full w-[min(22rem,88vw)] flex-col bg-[#fcfbf9] p-5 shadow-2xl"
           >
-            <div className="flex items-center justify-between pb-5"><span className="font-display text-xl font-bold text-stone-950">Menu</span><button type="button" onClick={() => setIsMobileOpen(false)} className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-stone-100" aria-label="Close menu"><X className="h-5 w-5" /></button></div>
+            <div className="flex items-center justify-end pb-5"><button type="button" onClick={() => setIsMobileOpen(false)} className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-stone-100" aria-label="Close menu"><X className="h-5 w-5" /></button></div>
             <nav className="flex-1 py-6" aria-label="Mobile navigation links">
               {[...publicLinks, { href: "/write", label: "Write a story" }, ...(isLoggedIn ? [{ href: "/profile", label: "Your workspace" }, { href: "/notifications", label: "Notifications" }, { href: "/account-settings", label: "Account settings" }] : [{ href: "/login", label: "Sign in" }, { href: "/register", label: "Join OrangeType" }])].map((link) => <Link key={link.href} href={link.href} onClick={() => setIsMobileOpen(false)} className="mb-1 block rounded-xl px-3 py-3 font-display text-2xl font-bold text-stone-900 hover:bg-stone-100">{link.label}</Link>)}
             </nav>
