@@ -14,12 +14,12 @@ interface ProfileLeftSideProps {
 export default function ProfileLeftSide({ data }: ProfileLeftSideProps) {
   const socialLinks = data.user.socialLinks;
   const stats = [
-    { label: "Published", value: data.stats.published || 0, rawValue: data.stats.published || 0 },
-    { label: "Drafts", value: data.stats.drafts || 0, rawValue: data.stats.drafts || 0 },
-    { label: "Total views", value: (data.stats.totalViews || 0).toLocaleString(), rawValue: data.stats.totalViews || 0 },
-    { label: "Followers", value: (data.stats.followers || 0).toLocaleString(), rawValue: data.stats.followers || 0 },
-    { label: "Following", value: (data.stats.following || 0).toLocaleString(), rawValue: data.stats.following || 0 },
-  ].filter((stat) => stat.rawValue > 0);
+    { label: "Published", value: data.stats.published || 0 },
+    { label: "Drafts", value: data.stats.drafts || 0 },
+    { label: "Total views", value: (data.stats.totalViews || 0).toLocaleString() },
+    { label: "Followers", value: (data.stats.followers || 0).toLocaleString() },
+    { label: "Following", value: (data.stats.following || 0).toLocaleString() },
+  ];
   const socialItems = ([
     { href: socialLinks?.linkedin, label: "LinkedIn", network: "linkedin" },
     { href: socialLinks?.twitter, label: "X", network: "twitter" },
