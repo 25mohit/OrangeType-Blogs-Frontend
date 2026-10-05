@@ -764,23 +764,24 @@ async function rss() {
 }
 
 async function scheduledPublisher(request: Request) {
-  const expected = process.env.CRON_SECRET;
-  const supplied = request.headers.get("x-cron-secret") || request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+  authorizeCron(request);
   console.info("Scheduled publisher invoked", {
-    cronConfigured: Boolean(expected),
-    credentialProvided: Boolean(supplied)
+    cronConfigured: true,
+    credentialProvided: true
   });
-  if (!expected) throw new ApiError(503, "CRON_SECRET is not configured");
-  if (!supplied || supplied.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(supplied), Buffer.from(expected))) throw new ApiError(401, "Unauthorized");
   const published = await publishDueScheduledBlogs();
   return json({ message: "Scheduled publishing completed", published });
 }
 
-async function newsPublisher(request: Request) {
+function authorizeCron(request: Request) {
   const expected = process.env.CRON_SECRET;
   if (!expected) throw new ApiError(503, "CRON_SECRET is not configured");
   const supplied = request.headers.get("x-cron-secret") || request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
   if (!supplied || supplied.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(supplied), Buffer.from(expected))) throw new ApiError(401, "Unauthorized");
+}
+
+async function newsPublisher(request: Request) {
+  authorizeCron(request);
   const blog = await generateNewsBlog();
   return json(blog ? { message: "News blog generated", blog: { id: blog._id, title: blog.title, slug: blog.slug } } : { message: "No unprocessed news was available" }, blog ? 201 : 200);
 }
@@ -795,7 +796,8 @@ export async function handleApiRequest(request: Request, segments: string[]) {
       status: "ok",
       service: "orangetype-next-api",
       database: "connected",
-      scheduler: process.env.CRON_SECRET ? "configured" : "not-configured"
+      scheduler: process.env.CRON_SECRET ? "configured" : "not-configured",
+      aiNews: process.env.GEMINI_API_KEY && process.env.AI_USER_UUID ? "configured" : "not-configured"
     });
     if (root === "app-auth" && second === "register" && method === "POST") return register(request);
     if (root === "app-auth" && second === "login" && method === "POST") return login(request);
@@ -838,6 +840,7 @@ export async function handleApiRequest(request: Request, segments: string[]) {
     if (root === "users" && second === "password" && third === "change" && fourth === "request" && method === "POST") return passwordChange(request, false);
     if (root === "users" && second === "password" && third === "change" && fourth === "verify" && method === "POST") return passwordChange(request, true);
     if (root === "cron" && second === "publish-scheduled" && method === "POST") return scheduledPublisher(request);
+    if (root === "cron" && second === "generate-news" && method === "POST") return newsPublisher(request);
 
     throw new ApiError(404, "API route not found");
   } catch (error) {

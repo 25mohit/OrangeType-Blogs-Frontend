@@ -12,7 +12,7 @@ app/api/[...path]/      Application API entry point
 components/             Client and server UI components
 lib/api.ts              Browser/server API client
 lib/server/             Database, models, auth, email, API and jobs
-aws/                    SAM infrastructure for scheduled publishing
+aws/                    SAM infrastructure for recurring publishing and AI news jobs
 ```
 
 The API preserves the previous endpoint contract under same-origin `/api`, including authentication, blogs, categories, comments, reactions, profiles, notifications, RSS, and scheduled publishing.
@@ -60,6 +60,10 @@ npm start
 Scheduling a post stores `status: scheduled` and `scheduledFor` in MongoDB. In production, EventBridge Scheduler invokes the Lambda in `aws/` every minute. That Lambda securely calls `/api/cron/publish-scheduled`, which publishes due posts and emails their authors.
 
 See [AWS_DEPLOYMENT.md](./AWS_DEPLOYMENT.md) for Amplify and SAM deployment instructions.
+
+## Automated news posts
+
+The SAM stack also invokes `/api/cron/generate-news` once per day at 06:00 UTC. The endpoint fetches an unprocessed technology headline, asks Gemini to create an original article, and publishes it under the user identified by `AI_USER_UUID`. Set `GEMINI_API_KEY` and `AI_USER_UUID` in the Amplify environment; `AI_USER_UUID` must be the MongoDB `_id` of an existing user. The schedule can be changed through the SAM `NewsGenerationSchedule` parameter. `/api/health` reports `aiNews: "configured"` when both variables are available to the deployed server.
 
 ## Security
 

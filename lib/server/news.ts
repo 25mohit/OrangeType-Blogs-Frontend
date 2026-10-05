@@ -1,5 +1,6 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { Blog, Category, ProcessedNews } from "@/lib/server/models";
+import mongoose from "mongoose";
+import { Blog, Category, ProcessedNews, User } from "@/lib/server/models";
 import { ensureDefaultCategories, uniqueSlug } from "@/lib/server/content";
 import { ApiError, cleanText, sanitizeBlogHtml } from "@/lib/server/security";
 
@@ -43,7 +44,12 @@ async function latestNews(query: string) {
 }
 
 export async function generateNewsBlog() {
-  if (!process.env.GEMINI_API_KEY || !process.env.AI_USER_UUID) throw new ApiError(503, "AI news generation is not configured");
+  if (!process.env.GEMINI_API_KEY) throw new ApiError(503, "GEMINI_API_KEY is not configured");
+  const authorId = process.env.AI_USER_UUID;
+  if (!authorId) throw new ApiError(503, "AI_USER_UUID is not configured");
+  if (!mongoose.isValidObjectId(authorId) || !(await User.exists({ _id: authorId }))) {
+    throw new ApiError(503, "AI_USER_UUID must reference an existing user");
+  }
   await ensureDefaultCategories();
   const categories = await Category.find().select("name slug");
   const selected = categories[Math.floor(Math.random() * categories.length)];
@@ -67,7 +73,7 @@ export async function generateNewsBlog() {
     title, slug: await uniqueSlug(title), excerpt, content, category: selected.name,
     coverImage: covers[selected.slug] || covers.software,
     tags: Array.isArray(parsed.tags) ? parsed.tags.map((tag: unknown) => cleanText(tag, 40).toLowerCase()).filter(Boolean).slice(0, 5) : [],
-    author: process.env.AI_USER_UUID, status: "published", publishedAt: new Date()
+    author: authorId, status: "published", publishedAt: new Date()
   });
   await ProcessedNews.create({ url: item.link, title: item.title });
   return blog;
