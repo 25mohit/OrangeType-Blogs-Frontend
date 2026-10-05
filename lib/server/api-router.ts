@@ -16,6 +16,18 @@ import { buildEventEmail, sendEmail } from "@/lib/server/email";
 import { generateNewsBlog } from "@/lib/server/news";
 
 type JsonRecord = Record<string, any>;
+type NotificationEmailType = "follow" | "comment" | "like" | "favorite" | "commentLike";
+
+type NotificationEmailOptions = {
+  recipientId: unknown;
+  actorName: string;
+  type: NotificationEmailType;
+  message: string;
+  blogTitle?: string;
+  blogSlug?: string;
+  commentId?: unknown;
+  actorPublicId?: string;
+};
 
 async function body(request: Request): Promise<JsonRecord> {
   try {
@@ -55,6 +67,53 @@ function logout() {
 
 function siteUrl() {
   return (process.env.NEXT_PUBLIC_SITE_URL || process.env.CLIENT_URL || "http://localhost:3000").replace(/\/$/, "");
+}
+
+async function sendNotificationEmail(options: NotificationEmailOptions) {
+  try {
+    const recipient = await User.findById(options.recipientId).select("name email");
+    if (!recipient?.email) return;
+
+    const base = siteUrl();
+    const commentHash = options.commentId ? `#comment-${options.commentId}` : "";
+    const blogUrl = options.blogSlug ? `${base}/blog/${options.blogSlug}${commentHash}` : "";
+    const actorUrl = options.actorPublicId ? `${base}/u/${options.actorPublicId}` : "";
+    const ctaUrl = blogUrl || actorUrl || base;
+    const ctaLabel = blogUrl ? "Open conversation" : actorUrl ? "View profile" : "Open OrangeType";
+    const subjects: Record<NotificationEmailType, string> = {
+      follow: `${options.actorName} started following you on OrangeType`,
+      comment: `${options.actorName} added to the conversation`,
+      like: `${options.actorName} liked your blog`,
+      favorite: `${options.actorName} saved your blog`,
+      commentLike: `${options.actorName} liked your comment`
+    };
+    const titles: Record<NotificationEmailType, string> = {
+      follow: "You have a new follower",
+      comment: "New activity on your story",
+      like: "Someone liked your blog",
+      favorite: "Someone saved your blog",
+      commentLike: "Someone liked your comment"
+    };
+
+    await sendEmail({
+      to: recipient.email,
+      subject: subjects[options.type],
+      text: `${options.message}${ctaUrl ? `\n\nView it here: ${ctaUrl}` : ""}`,
+      html: buildEventEmail({
+        preheader: options.message,
+        title: titles[options.type],
+        greetingName: recipient.name,
+        intro: options.message,
+        highlightLabel: options.blogTitle ? "Story" : "From",
+        highlightValue: options.blogTitle || options.actorName,
+        ctaLabel,
+        ctaUrl,
+        secondary: "We sent this email because your OrangeType account received a new notification."
+      })
+    });
+  } catch (error) {
+    console.error("Notification email failed", error);
+  }
 }
 
 async function register(request: Request) {
@@ -423,6 +482,16 @@ async function comments(request: Request, slug: string) {
 
   if (notifications.length > 0) {
     await Notification.insertMany(notifications);
+    await Promise.all(notifications.map((notification) => sendNotificationEmail({
+      recipientId: notification.recipient,
+      actorName: user.name,
+      actorPublicId: user.publicId,
+      type: "comment",
+      message: notification.message,
+      blogTitle: blog.title,
+      blogSlug: blog.slug,
+      commentId: comment._id
+    })));
   }
   const populated = await Comment.findById(comment._id).populate("author", "name avatar publicId");
   return json(formatComment(populated, user._id), 201);
@@ -432,7 +501,7 @@ async function commentLike(request: Request, slug: string, commentId: string) {
   const user = await authenticatedUser(request);
   if (!mongoose.isValidObjectId(commentId)) throw new ApiError(400, "Invalid comment id");
 
-  const blog = await Blog.findOne({ slug, status: "published" }).select("title");
+  const blog = await Blog.findOne({ slug, status: "published" }).select("title slug");
   if (!blog) throw new ApiError(404, "Blog not found");
 
   const comment = await Comment.findOne({ _id: commentId, blog: blog._id }).select("author likedBy");
@@ -454,6 +523,16 @@ async function commentLike(request: Request, slug: string, commentId: string) {
       blog: blog._id,
       comment: comment._id,
       message: `${user.name} liked your comment on "${blog.title}".`
+    });
+    await sendNotificationEmail({
+      recipientId: comment.author,
+      actorName: user.name,
+      actorPublicId: user.publicId,
+      type: "commentLike",
+      message: `${user.name} liked your comment on "${blog.title}".`,
+      blogTitle: blog.title,
+      blogSlug: blog.slug,
+      commentId: comment._id
     });
   }
 
@@ -485,7 +564,17 @@ async function reactions(request: Request, slug: string, action?: "like" | "favo
   else blog[field].splice(existing, 1);
   await blog.save();
   if (added) {
-    await Notification.create({ recipient: blog.author, actor: user._id, type: action, blog: blog._id, message: `${user.name} ${action === "like" ? "liked" : "favorited"} your blog.` });
+    const message = `${user.name} ${action === "like" ? "liked" : "favorited"} your blog.`;
+    await Notification.create({ recipient: blog.author, actor: user._id, type: action, blog: blog._id, message });
+    await sendNotificationEmail({
+      recipientId: blog.author,
+      actorName: user.name,
+      actorPublicId: user.publicId,
+      type: action,
+      message,
+      blogTitle: blog.title,
+      blogSlug: slug
+    });
   }
   return json(reactionState(blog, user._id));
 }
@@ -581,7 +670,17 @@ async function follow(request: Request, publicId: string, toggle: boolean) {
     target.followers.push(user._id);
   }
   await Promise.all([user.save(), target.save()]);
-  if (!following) await Notification.create({ recipient: target._id, actor: user._id, type: "follow", message: `${user.name} started following you.` });
+  if (!following) {
+    const message = `${user.name} started following you.`;
+    await Notification.create({ recipient: target._id, actor: user._id, type: "follow", message });
+    await sendNotificationEmail({
+      recipientId: target._id,
+      actorName: user.name,
+      actorPublicId: user.publicId,
+      type: "follow",
+      message
+    });
+  }
   return json({ isFollowing: !following, followersCount: target.followers.length });
 }
 

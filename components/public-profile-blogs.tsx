@@ -10,7 +10,7 @@ import { getPublicProfile } from "@/lib/api";
 
 interface PublicProfileBlogsProps {
   initialPosts: BlogPost[];
-  initialPagination: { page: number; totalPages: number };
+  initialPagination: { page: number; totalPages: number; totalPosts?: number; limit?: number };
   availableCategories: string[];
   publicId: string;
   writerName: string;
@@ -31,6 +31,7 @@ export default function PublicProfileBlogs({
   const firstLoadRef = useRef(true);
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [currentPage, setCurrentPage] = useState<number>(initialPagination.page);
+  const [pageSize, setPageSize] = useState<number>(initialPagination.limit || 9);
   const [posts, setPosts] = useState<BlogPost[]>(initialPosts);
   const [pagination, setPagination] = useState(initialPagination);
   const [loading, setLoading] = useState(false);
@@ -40,7 +41,7 @@ export default function PublicProfileBlogs({
     try {
       const result = await getPublicProfile(publicId, {
         page: currentPage,
-        limit: 9,
+        limit: pageSize,
         category: selectedCategory || undefined
       });
       if (result) {
@@ -54,7 +55,7 @@ export default function PublicProfileBlogs({
     } finally {
       setLoading(false);
     }
-  }, [publicId, currentPage, selectedCategory]);
+  }, [publicId, currentPage, pageSize, selectedCategory]);
 
   useEffect(() => {
     if (firstLoadRef.current) {
@@ -67,14 +68,17 @@ export default function PublicProfileBlogs({
   useEffect(() => {
     setSelectedCategory(searchParams.get("category") || "");
     setCurrentPage(Math.max(1, Number.parseInt(searchParams.get("page") || "1", 10) || 1));
-  }, [searchParams]);
+    setPageSize(Math.min(50, Math.max(1, Number.parseInt(searchParams.get("limit") || String(initialPagination.limit || 9), 10) || initialPagination.limit || 9)));
+  }, [initialPagination.limit, searchParams]);
 
-  function updateUrl(category: string, page: number) {
+  function updateUrl(category: string, page: number, limit: number) {
     const params = new URLSearchParams(searchParams.toString());
     if (category) params.set("category", category);
     else params.delete("category");
     if (page > 1) params.set("page", String(page));
     else params.delete("page");
+    if (limit !== 9) params.set("limit", String(limit));
+    else params.delete("limit");
     const query = params.toString();
     router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
   }
@@ -82,12 +86,19 @@ export default function PublicProfileBlogs({
   function selectCategory(category: string) {
     setSelectedCategory(category);
     setCurrentPage(1);
-    updateUrl(category, 1);
+    updateUrl(category, 1, pageSize);
   }
 
   function selectPage(page: number) {
     setCurrentPage(page);
-    updateUrl(selectedCategory, page);
+    updateUrl(selectedCategory, page, pageSize);
+    document.getElementById("public-profile-posts")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function selectPageSize(nextPageSize: number) {
+    setPageSize(nextPageSize);
+    setCurrentPage(1);
+    updateUrl(selectedCategory, 1, nextPageSize);
     document.getElementById("public-profile-posts")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -172,15 +183,16 @@ export default function PublicProfileBlogs({
                 ))}
               </div>
 
-              {pagination.totalPages > 1 && (
-                <PaginationControls
-                  currentPage={pagination.page}
-                  totalPages={pagination.totalPages}
-                  disabled={loading}
-                  onPageChange={selectPage}
-                  className="mt-14"
-                />
-              )}
+              <PaginationControls
+                currentPage={pagination.page}
+                totalPages={pagination.totalPages}
+                pageSize={pagination.limit || pageSize}
+                totalItems={pagination.totalPosts}
+                disabled={loading}
+                onPageChange={selectPage}
+                onPageSizeChange={selectPageSize}
+                className="mt-14"
+              />
             </motion.div>
           ) : (
             <motion.div

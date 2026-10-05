@@ -36,6 +36,7 @@ export default function ProfilePage() {
   const [activeBlogTab, setActiveBlogTab] = useState<BlogTab>("published");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [currentPage, setCurrentPage] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(10);
   const [activeSection, setActiveSection] = useState<ProfileSection>("blogs");
 
   useEffect(() => {
@@ -58,7 +59,7 @@ export default function ProfilePage() {
         status: activeBlogTab,
         category: selectedCategory || undefined,
         page: currentPage,
-        limit: 10
+        limit: pageSize
       });
       setData(result);
     } catch (loadError) {
@@ -66,7 +67,7 @@ export default function ProfilePage() {
     } finally {
       setLoading(false);
     }
-  }, [token, activeBlogTab, selectedCategory, currentPage]);
+  }, [token, activeBlogTab, selectedCategory, currentPage, pageSize]);
 
   useEffect(() => {
     loadProfileData();
@@ -84,6 +85,7 @@ export default function ProfilePage() {
       setActiveBlogTab(tabFromUrl || "published");
       setSelectedCategory(params.get("category") || "");
       setCurrentPage(Math.max(1, Number.parseInt(params.get("page") || "1", 10) || 1));
+      setPageSize(Math.min(50, Math.max(1, Number.parseInt(params.get("limit") || "10", 10) || 10)));
       setActiveSection(section === "following" || section === "favorites" ? section : "blogs");
     };
 
@@ -110,6 +112,13 @@ export default function ProfilePage() {
   function selectPage(page: number) {
     setCurrentPage(page);
     updateProfileUrl({ page: page > 1 ? String(page) : null });
+    document.getElementById("profile-blog-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function selectPageSize(nextPageSize: number) {
+    setPageSize(nextPageSize);
+    setCurrentPage(1);
+    updateProfileUrl({ page: null, limit: nextPageSize !== 10 ? String(nextPageSize) : null });
     document.getElementById("profile-blog-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -170,7 +179,7 @@ export default function ProfilePage() {
                 )}
                 <Icon className="relative z-10 h-4 w-4" />
                 <span className="relative z-10 text-sm font-bold">{label}</span>
-                <span className={`relative z-10 text-xs font-medium ${activeSection === id ? "text-orange-700" : "text-stone-400"}`}>{count}</span>
+                {count > 0 && <span className={`relative z-10 text-xs font-medium ${activeSection === id ? "text-orange-700" : "text-stone-400"}`}>{count}</span>}
               </button>
             ))}
           </nav>
@@ -200,12 +209,16 @@ export default function ProfilePage() {
                 )}
               </div>
 
-              {data.pagination && data.pagination.totalPages > 1 && (
+              {data.pagination && (
                 <PaginationControls
                   currentPage={currentPage}
                   totalPages={data.pagination.totalPages}
+                  pageSize={data.pagination.limit}
+                  totalItems={data.pagination.totalPosts}
+                  pageSizeOptions={[5, 10, 20, 50]}
                   disabled={loading}
                   onPageChange={selectPage}
+                  onPageSizeChange={selectPageSize}
                   className="mt-8"
                 />
               )}

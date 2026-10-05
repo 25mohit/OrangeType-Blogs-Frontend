@@ -197,7 +197,7 @@ export function SiteHeader() {
                       transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                       className="absolute right-0 top-[calc(100%+0.75rem)] z-40 w-[min(23rem,calc(100vw-2rem))] origin-top-right rounded-xl bg-white p-2.5 shadow-[0_18px_50px_rgba(28,25,23,0.16)]"
                     >
-                      <div className="flex items-center justify-between px-2.5 pb-2.5 pt-1.5"><p className="text-sm font-semibold text-stone-900">Notifications</p><span className="text-xs text-stone-500">{unreadCount} unread</span></div>
+                      <div className="flex items-center justify-between px-2.5 pb-2.5 pt-1.5"><p className="text-sm font-semibold text-stone-900">Notifications</p>{unreadCount > 0 && <span className="text-xs text-stone-500">{unreadCount} unread</span>}</div>
                       {notifications.length ? (
                         <div className="no-scrollbar max-h-[22rem] space-y-1 overflow-y-auto overscroll-contain">{notifications.slice(0, 6).map((notification) => <button key={notification._id} type="button" onClick={() => openNotification(notification)} className={`flex w-full items-start gap-3 rounded-lg p-2.5 text-left transition-colors hover:bg-stone-100 ${notification.isRead ? "" : "bg-orange-50"}`}><NotificationContent notification={notification} compact /></button>)}</div>
                       ) : <p className="px-3 py-5 text-sm text-stone-500">No notifications yet.</p>}

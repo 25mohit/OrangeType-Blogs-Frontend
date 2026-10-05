@@ -40,10 +40,12 @@ export function Hero({ leadPost, storyCount, writerCount }: HeroProps) {
               </Link>
             </div>
 
-            <div className="mt-9 flex flex-wrap gap-x-7 gap-y-2 text-sm text-stone-500">
-              <span><strong className="font-semibold text-stone-900">{storyCount.toLocaleString()}</strong> stories to explore</span>
-              <span><strong className="font-semibold text-stone-900">{writerCount.toLocaleString()}</strong> featured writers</span>
-            </div>
+            {(storyCount > 0 || writerCount > 0) && (
+              <div className="mt-9 flex flex-wrap gap-x-7 gap-y-2 text-sm text-stone-500">
+                {storyCount > 0 && <span><strong className="font-semibold text-stone-900">{storyCount.toLocaleString()}</strong> stories to explore</span>}
+                {writerCount > 0 && <span><strong className="font-semibold text-stone-900">{writerCount.toLocaleString()}</strong> featured writers</span>}
+              </div>
+            )}
           </div>
 
           {leadPost ? (

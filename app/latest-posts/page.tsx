@@ -12,19 +12,20 @@ export const metadata: Metadata = {
 export default async function LatestPostsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; category?: string }>;
+  searchParams: Promise<{ page?: string; category?: string; limit?: string }>;
 }) {
   const params = await searchParams;
   const requestedPage = Math.max(1, Number.parseInt(params.page || "1", 10) || 1);
+  const requestedLimit = Math.min(50, Math.max(1, Number.parseInt(params.limit || "9", 10) || 9));
   const requestedCategory = String(params.category || "").trim();
   const data = await getPaginatedPosts({
     page: requestedPage,
-    limit: 9,
+    limit: requestedLimit,
     category: requestedCategory || undefined,
   });
 
   const posts = data?.posts || [];
-  const pagination = data?.pagination || { page: 1, totalPages: 1, totalPosts: posts.length, limit: 9 };
+  const pagination = data?.pagination || { page: 1, totalPages: 1, totalPosts: posts.length, limit: requestedLimit };
   const availableCategories = data?.availableCategories || [];
 
   return (
