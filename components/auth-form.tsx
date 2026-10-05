@@ -8,6 +8,7 @@ import { getProviders, signIn, signOut, useSession } from "next-auth/react";
 import { loginUser, registerUser, socialLogin } from "@/lib/api";
 import { useToast } from "@/components/toast-provider";
 import { AuthProviderIcon } from "@/components/auth-provider-icon";
+import { PasswordField } from "@/components/password-field";
 
 type AuthFormProps = {
   mode: "login" | "register";
@@ -262,23 +263,18 @@ export function AuthForm({ mode }: AuthFormProps) {
             />
           </label>
 
-          <label className="block">
-            <span className="mb-2 flex items-center justify-between gap-4 text-sm font-semibold text-stone-700">
-              Password
-              {mode === "login" && (
-                <Link href="/forgot-password" className="font-medium text-orange-700 transition-colors hover:text-stone-950">Forgot password?</Link>
-              )}
-            </span>
-            <input
-              type="password"
-              required
-              autoComplete={mode === "login" ? "current-password" : "new-password"}
-              value={formData.password}
-              onChange={(event) => setFormData((current) => ({ ...current, password: event.target.value }))}
-              className="field-control min-h-[52px]"
-              placeholder="Enter your password"
-            />
-          </label>
+          <PasswordField
+            label="Password"
+            labelAction={mode === "login" ? (
+              <Link href="/forgot-password" className="text-sm font-medium text-orange-700 transition-colors hover:text-stone-950">Forgot password?</Link>
+            ) : undefined}
+            required
+            autoComplete={mode === "login" ? "current-password" : "new-password"}
+            value={formData.password}
+            onChange={(event) => setFormData((current) => ({ ...current, password: event.target.value }))}
+            className="min-h-[52px]"
+            placeholder="Enter your password"
+          />
 
           <button type="submit" disabled={isSubmitting} className="group flex min-h-[52px] w-full items-center justify-center gap-2 rounded-lg bg-orange-600 px-6 text-sm font-bold text-white transition-colors hover:bg-orange-700 disabled:pointer-events-none disabled:opacity-60">
             {isSubmitting ? (mode === "login" ? "Signing in..." : "Creating account...") : mode === "login" ? "Continue to workspace" : "Create writer account"}

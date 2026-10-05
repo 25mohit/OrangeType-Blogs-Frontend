@@ -14,6 +14,7 @@ import {
 import { signOut } from "next-auth/react";
 import { useToast } from "@/components/toast-provider";
 import { AuthProviderIcon } from "@/components/auth-provider-icon";
+import { PasswordField } from "@/components/password-field";
 
 export default function AccountSettingsPage() {
   const router = useRouter();
@@ -122,6 +123,7 @@ export default function AccountSettingsPage() {
         socialLinks: formData.socialLinks
       });
 
+      window.dispatchEvent(new Event("orangetype-profile-change"));
       toast.success(result?.name ? "Account settings updated successfully." : result.message || "Update completed.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unable to update settings right now.");
@@ -346,14 +348,18 @@ export default function AccountSettingsPage() {
                 </div>
               ) : (
                 <div className="mt-8 grid gap-5 sm:grid-cols-2">
-                  <label className="block">
-                    <span className="mb-2 block text-sm font-semibold text-stone-700">Current password</span>
-                    <input type="password" value={passwordData.oldPassword} onChange={(event) => setPasswordData((current) => ({ ...current, oldPassword: event.target.value }))} className="field-control" />
-                  </label>
-                  <label className="block">
-                    <span className="mb-2 block text-sm font-semibold text-stone-700">New password</span>
-                    <input type="password" value={passwordData.newPassword} onChange={(event) => setPasswordData((current) => ({ ...current, newPassword: event.target.value }))} className="field-control" />
-                  </label>
+                  <PasswordField
+                    label="Current password"
+                    autoComplete="current-password"
+                    value={passwordData.oldPassword}
+                    onChange={(event) => setPasswordData((current) => ({ ...current, oldPassword: event.target.value }))}
+                  />
+                  <PasswordField
+                    label="New password"
+                    autoComplete="new-password"
+                    value={passwordData.newPassword}
+                    onChange={(event) => setPasswordData((current) => ({ ...current, newPassword: event.target.value }))}
+                  />
                   {requiresOtp && (
                     <label className="block sm:col-span-2">
                       <span className="mb-2 block text-sm font-semibold text-stone-700">Email verification code</span>

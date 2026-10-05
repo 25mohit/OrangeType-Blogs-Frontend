@@ -163,11 +163,11 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
                 onClick={handleLike}
                 disabled={isLiking}
                 className={`${baseButtonClass} ${reactionState.isLiked
-                  ? "bg-orange-100 text-orange-800"
-                  : "bg-stone-100 text-stone-700 hover:bg-orange-50 hover:text-orange-800"
+                  ? "bg-rose-100 text-rose-800"
+                  : "bg-rose-50 text-rose-700 hover:bg-rose-100 hover:text-rose-800"
                   }`}
               >
-                <Heart className={`h-4 w-4 max-sm:h-3 max-sm:w-3 ${reactionState.isLiked ? "fill-orange" : ""}`} />
+                <Heart className={`h-4 w-4 max-sm:h-3 max-sm:w-3 ${reactionState.isLiked ? "fill-current" : ""}`} />
                 {isLiking ? "Updating..." : `Like (${reactionState.likesCount})`}
               </button>
               <button
@@ -175,11 +175,11 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
                 onClick={handleFavorite}
                 disabled={isFavoriting}
                 className={`${baseButtonClass} ${reactionState.isFavorited
-                  ? "bg-amber-100 text-amber-800"
-                  : "bg-stone-100 text-stone-700 hover:bg-amber-50 hover:text-amber-800"
+                  ? "bg-amber-100 text-amber-900"
+                  : "bg-amber-50 text-amber-800 hover:bg-amber-100 hover:text-amber-900"
                   }`}
               >
-                <Star className={`h-4 w-4 max-sm:h-3 max-sm:w-3 ${reactionState.isFavorited ? "fill-orange" : ""}`} />
+                <Star className={`h-4 w-4 max-sm:h-3 max-sm:w-3 ${reactionState.isFavorited ? "fill-current" : ""}`} />
                 {isFavoriting ? "Updating..." : `Favorite (${reactionState.favoritesCount})`}
               </button>
             </>
@@ -189,7 +189,7 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
         <button
           type="button"
           onClick={handleShare}
-          className={`${baseButtonClass} bg-stone-100 text-stone-700 hover:bg-stone-200 hover:text-stone-950`}
+          className={`${baseButtonClass} bg-sky-50 text-sky-800 hover:bg-sky-100 hover:text-sky-900`}
         >
           <Share2 className="h-4 w-4 max-sm:h-3 max-sm:w-3" />
           Share
@@ -197,7 +197,7 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
         <button
           type="button"
           onClick={handleCopyLink}
-          className={`${baseButtonClass} bg-stone-100 text-stone-700 hover:bg-stone-200 hover:text-stone-950`}
+          className={`${baseButtonClass} bg-violet-50 text-violet-800 hover:bg-violet-100 hover:text-violet-900`}
         >
           <Link2 className="h-4 w-4 max-sm:h-3 max-sm:w-3" />
           Copy Link

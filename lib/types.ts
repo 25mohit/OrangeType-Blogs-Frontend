@@ -79,6 +79,7 @@ export type CommentsResponse = {
 export type UserProfile = {
   _id: string;
   publicId: string;
+  createdAt: string;
   name: string;
   email: string;
   authProvider?: "local" | "google" | "github" | "gitlab";
@@ -91,6 +92,7 @@ export type UserProfile = {
 export type PublicUser = {
   _id: string;
   publicId: string;
+  createdAt?: string;
   name: string;
   bio?: string;
   avatar?: string;
@@ -102,6 +104,7 @@ export type PublicUser = {
 export type TopWriter = {
   _id: string;
   publicId: string;
+  createdAt?: string;
   name: string;
   bio: string;
   avatar: string;
@@ -118,6 +121,7 @@ export type NotificationItem = {
     _id: string;
     name: string;
     publicId: string;
+    avatar?: string;
   };
   blog: {
     _id: string;
@@ -150,7 +154,7 @@ export type ProfileResponse = {
 };
 
 export type PublicProfileResponse = {
-  user: Pick<UserProfile, "_id" | "publicId" | "name" | "bio" | "avatar" | "socialLinks">;
+  user: Pick<UserProfile, "_id" | "publicId" | "createdAt" | "name" | "bio" | "avatar" | "socialLinks">;
   stats: {
     published: number;
     totalViews: number;

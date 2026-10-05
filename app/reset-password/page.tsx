@@ -6,6 +6,7 @@ import { FormEvent, Suspense, useMemo, useRef, useState } from "react";
 import { resetPassword } from "@/lib/api";
 import { AuthRecoveryShell } from "@/components/auth-recovery-shell";
 import { useToast } from "@/components/toast-provider";
+import { PasswordField } from "@/components/password-field";
 
 function ResetPasswordContent() {
   const router = useRouter();
@@ -67,30 +68,24 @@ function ResetPasswordContent() {
       formSide="right"
     >
       <form onSubmit={handleSubmit} className="space-y-5">
-        <label className="block">
-          <span className="mb-2 block text-sm font-semibold text-stone-700">New password</span>
-          <input
-            type="password"
-            required
-            autoComplete="new-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            className="field-control min-h-[52px]"
-            placeholder="Create a strong password"
-          />
-        </label>
-        <label className="block">
-          <span className="mb-2 block text-sm font-semibold text-stone-700">Confirm password</span>
-          <input
-            type="password"
-            required
-            autoComplete="new-password"
-            value={confirmPassword}
-            onChange={(event) => setConfirmPassword(event.target.value)}
-            className="field-control min-h-[52px]"
-            placeholder="Repeat your new password"
-          />
-        </label>
+        <PasswordField
+          label="New password"
+          required
+          autoComplete="new-password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          className="min-h-[52px]"
+          placeholder="Create a strong password"
+        />
+        <PasswordField
+          label="Confirm password"
+          required
+          autoComplete="new-password"
+          value={confirmPassword}
+          onChange={(event) => setConfirmPassword(event.target.value)}
+          className="min-h-[52px]"
+          placeholder="Repeat your new password"
+        />
         <button
           type="submit"
           disabled={isSubmitting}

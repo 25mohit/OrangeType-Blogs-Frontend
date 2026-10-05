@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { Bookmark, Heart, MessageCircle, UserPlus } from "lucide-react";
 import moment from "moment";
 import { NotificationItem } from "@/lib/types";
@@ -42,11 +45,18 @@ export function NotificationContent({
     : ` ${notification.message}`;
   const appearance = notificationAppearance[notification.type];
   const Icon = appearance.Icon;
+  const [avatarFailed, setAvatarFailed] = useState(false);
+  const showAvatar = Boolean(notification.actor.avatar) && !avatarFailed;
 
   return (
     <>
-      <span className={`flex shrink-0 items-center justify-center rounded-full ${compact ? "h-8 w-8" : "h-11 w-11"} ${appearance.containerClass} ${notification.isRead ? "opacity-80" : ""}`}>
-        <Icon aria-hidden="true" className={`${compact ? "h-4 w-4" : "h-5 w-5"} ${appearance.iconClass}`} />
+      <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full ${compact ? "h-8 w-8" : "h-11 w-11"} ${showAvatar ? "bg-stone-100" : appearance.containerClass} ${notification.isRead ? "opacity-80" : ""}`}>
+        {showAvatar ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img src={notification.actor.avatar} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" onError={() => setAvatarFailed(true)} />
+        ) : (
+          <Icon aria-hidden="true" className={`${compact ? "h-4 w-4" : "h-5 w-5"} ${appearance.iconClass}`} />
+        )}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-medium leading-6 text-slate-700">

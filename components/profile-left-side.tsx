@@ -2,8 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Dribbble, Github, Gitlab, Globe, Instagram, Linkedin, Settings2, Twitter } from "lucide-react";
+import { ArrowUpRight, Settings2 } from "lucide-react";
 import type { ProfileResponse } from "@/lib/types";
+import { SocialBrandIcon, type SocialNetwork } from "@/components/social-brand-icon";
+import { formatPublishedDate } from "@/lib/format-date";
 
 interface ProfileLeftSideProps {
   data: ProfileResponse;
@@ -18,15 +20,19 @@ export default function ProfileLeftSide({ data }: ProfileLeftSideProps) {
     { label: "Followers", value: (data.stats.followers || 0).toLocaleString() },
     { label: "Following", value: (data.stats.following || 0).toLocaleString() },
   ];
-  const socialItems = [
-    { href: socialLinks?.linkedin, label: "LinkedIn", Icon: Linkedin },
-    { href: socialLinks?.twitter, label: "X / Twitter", Icon: Twitter },
-    { href: socialLinks?.instagram, label: "Instagram", Icon: Instagram },
-    { href: socialLinks?.github, label: "GitHub", Icon: Github },
-    { href: socialLinks?.gitlab, label: "GitLab", Icon: Gitlab },
-    { href: socialLinks?.dribbble, label: "Dribbble", Icon: Dribbble },
-    { href: socialLinks?.website, label: "Website", Icon: Globe },
-  ].filter((item) => Boolean(item.href));
+  const socialItems = ([
+    { href: socialLinks?.linkedin, label: "LinkedIn", network: "linkedin" },
+    { href: socialLinks?.twitter, label: "X", network: "twitter" },
+    { href: socialLinks?.instagram, label: "Instagram", network: "instagram" },
+    { href: socialLinks?.github, label: "GitHub", network: "github" },
+    { href: socialLinks?.gitlab, label: "GitLab", network: "gitlab" },
+    { href: socialLinks?.medium, label: "Medium", network: "medium" },
+    { href: socialLinks?.behance, label: "Behance", network: "behance" },
+    { href: socialLinks?.dribbble, label: "Dribbble", network: "dribbble" },
+    { href: socialLinks?.website, label: "Website", network: "website" },
+  ] satisfies Array<{ href: string | undefined; label: string; network: SocialNetwork }>).filter(
+    (item) => Boolean(item.href),
+  );
 
   return (
     <div className="page-shell py-12 sm:py-16">
@@ -49,11 +55,14 @@ export default function ProfileLeftSide({ data }: ProfileLeftSideProps) {
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 text-sm text-stone-400">
               <span>blogs.orangetype.in/u/{data.user.publicId}</span>
+              <span>
+                Writing since <time dateTime={data.user.createdAt}>{formatPublishedDate(data.user.createdAt)}</time>
+              </span>
               {socialItems.length > 0 && (
                 <span className="flex items-center gap-3">
-                  {socialItems.map(({ href, label, Icon }) => (
-                    <Link key={label} href={href as string} target="_blank" rel="noreferrer" aria-label={label} className="text-stone-400 transition-colors hover:text-orange-400">
-                      <Icon className="h-4 w-4" />
+                  {socialItems.map(({ href, label, network }) => (
+                    <Link key={label} href={href as string} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white transition-opacity hover:opacity-75">
+                      <SocialBrandIcon network={network} className="h-4 w-4" />
                     </Link>
                   ))}
                 </span>

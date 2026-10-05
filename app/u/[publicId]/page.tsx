@@ -3,12 +3,25 @@ import type { Metadata } from "next";
 import { getPublicProfile } from "@/lib/api";
 import { PublicWriterProfileSrOnlySupplement } from "@/components/seo-sr-only-supplements";
 import { buildPublicWriterMetadata } from "@/lib/seo-metadata";
-import { Dribbble, Github, Gitlab, Globe, Instagram, Linkedin, Twitter } from "lucide-react";
 import Link from "next/link";
 import { PublicFollowButton } from "@/components/public-follow-button";
 import PublicProfileBlogs from "@/components/public-profile-blogs";
+import { SocialBrandIcon, type SocialNetwork } from "@/components/social-brand-icon";
 import { Suspense } from "react";
 import Image from "next/image";
+import { formatPublishedDate } from "@/lib/format-date";
+
+const socialNetworks: Array<{ key: SocialNetwork; label: string }> = [
+  { key: "linkedin", label: "LinkedIn" },
+  { key: "twitter", label: "X" },
+  { key: "instagram", label: "Instagram" },
+  { key: "github", label: "GitHub" },
+  { key: "gitlab", label: "GitLab" },
+  { key: "medium", label: "Medium" },
+  { key: "behance", label: "Behance" },
+  { key: "dribbble", label: "Dribbble" },
+  { key: "website", label: "Personal website" },
+];
 
 export async function generateMetadata({
   params,
@@ -68,53 +81,21 @@ export default async function PublicProfilePage({
             <p className={`mt-4 max-w-2xl text-lg leading-8 text-stone-600 ${profile.user.bio ? '' : 'italic'}`}>
               {profile.user.bio || "This writer hasn't added a public bio yet."}
             </p>
+            <p className="mt-3 text-sm font-medium text-stone-500">
+              Writing since <time dateTime={profile.user.createdAt}>{formatPublishedDate(profile.user.createdAt)}</time>
+            </p>
             {profile.user.socialLinks && (
-              <div className="mt-6 flex flex-wrap gap-4">
-                {profile.user.socialLinks.linkedin && (
-                  <Link href={profile.user.socialLinks.linkedin} target="_blank" className="text-slate-400 hover:text-orange-600 transition-colors">
-                    <Linkedin className="h-5 w-5" />
-                  </Link>
-                )}
-                {profile.user.socialLinks.twitter && (
-                  <Link href={profile.user.socialLinks.twitter} target="_blank" className="text-slate-400 hover:text-orange-600 transition-colors">
-                    <Twitter className="h-5 w-5" />
-                  </Link>
-                )}
-                {profile.user.socialLinks.instagram && (
-                  <Link href={profile.user.socialLinks.instagram} target="_blank" className="text-slate-400 hover:text-orange-600 transition-colors">
-                    <Instagram className="h-5 w-5" />
-                  </Link>
-                )}
-                {profile.user.socialLinks.github && (
-                  <Link href={profile.user.socialLinks.github} target="_blank" className="text-slate-400 hover:text-orange-600 transition-colors">
-                    <Github className="h-5 w-5" />
-                  </Link>
-                )}
-                {profile.user.socialLinks.gitlab && (
-                  <Link href={profile.user.socialLinks.gitlab} target="_blank" className="text-slate-400 hover:text-orange-600 transition-colors">
-                    <Gitlab className="h-5 w-5" />
-                  </Link>
-                )}
-                {profile.user.socialLinks.medium && (
-                  <Link href={profile.user.socialLinks.medium} target="_blank" className="text-slate-400 hover:text-orange-600 transition-colors">
-                    <div className="flex h-5 w-5 items-center justify-center text-[10px] font-bold">M</div>
-                  </Link>
-                )}
-                {profile.user.socialLinks.behance && (
-                  <Link href={profile.user.socialLinks.behance} target="_blank" className="text-slate-400 hover:text-orange-600 transition-colors">
-                    <div className="flex h-5 w-5 items-center justify-center text-[10px] font-bold">Bē</div>
-                  </Link>
-                )}
-                {profile.user.socialLinks.dribbble && (
-                  <Link href={profile.user.socialLinks.dribbble} target="_blank" className="text-slate-400 hover:text-orange-600 transition-colors">
-                    <Dribbble className="h-5 w-5" />
-                  </Link>
-                )}
-                {profile.user.socialLinks.website && (
-                  <Link href={profile.user.socialLinks.website} target="_blank" className="text-slate-400 hover:text-orange-600 transition-colors">
-                    <Globe className="h-5 w-5" />
-                  </Link>
-                )}
+              <div className="mt-6 flex flex-wrap items-center gap-4">
+                {socialNetworks.map(({ key, label }) => {
+                  const href = profile.user.socialLinks?.[key];
+                  if (!href) return null;
+
+                  return (
+                    <Link key={key} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className="inline-flex items-center transition-opacity hover:opacity-65">
+                      <SocialBrandIcon network={key} className="h-5 w-5" />
+                    </Link>
+                  );
+                })}
               </div>
             )}
           </div>

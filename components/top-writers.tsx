@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, UserRound } from "lucide-react";
 import type { TopWriter } from "@/lib/types";
+import { formatPublishedDate } from "@/lib/format-date";
 
 export function TopWriters({ writers }: { writers: TopWriter[] }) {
   if (writers.length === 0) return null;
@@ -29,6 +30,11 @@ export function TopWriters({ writers }: { writers: TopWriter[] }) {
                 <h3 className="mt-5 text-base font-bold text-stone-900 transition-colors group-hover:text-orange-700">{writer.name}</h3>
                 {writer.bio && <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-stone-600">{writer.bio}</p>}
                 <p className="mt-4 text-xs font-medium text-stone-500">{writer.blogCount} {writer.blogCount === 1 ? "story" : "stories"}</p>
+                {writer.createdAt && (
+                  <p className="mt-1 text-xs text-stone-400">
+                    Writing since <time dateTime={writer.createdAt}>{formatPublishedDate(writer.createdAt)}</time>
+                  </p>
+                )}
               </Link>
             </article>
           ))}

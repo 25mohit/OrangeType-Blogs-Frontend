@@ -519,11 +519,11 @@ async function notifications(request: Request, notificationId?: string) {
     await notification.save();
     return json({ message: "Notification marked as read." });
   }
-  const records = await Notification.find({ recipient: user._id }).sort({ createdAt: -1 }).limit(50).populate("actor", "name publicId").populate("blog", "slug title");
+  const records = await Notification.find({ recipient: user._id }).sort({ createdAt: -1 }).limit(50).populate("actor", "name publicId avatar").populate("blog", "slug title");
   const unreadCount = await Notification.countDocuments({ recipient: user._id, isRead: false });
   return json({ unreadCount, notifications: records.map((item: any) => ({
     _id: item._id, type: item.type, message: item.message, isRead: Boolean(item.isRead), createdAt: item.createdAt,
-    actor: { _id: item.actor?._id || "", name: item.actor?.name || "OrangeType User", publicId: item.actor?.publicId || "" },
+    actor: { _id: item.actor?._id || "", name: item.actor?.name || "OrangeType User", publicId: item.actor?.publicId || "", avatar: item.actor?.avatar || "" },
     blog: item.blog ? { _id: item.blog._id, slug: item.blog.slug, title: item.blog.title } : null
   })) });
 }
@@ -560,18 +560,18 @@ async function passwordChange(request: Request, verify: boolean) {
 
 async function topWriters() {
   const grouped = await Blog.aggregate([{ $match: { status: "published" } }, { $group: { _id: "$author", count: { $sum: 1 } } }, { $sort: { count: -1 } }, { $limit: 6 }]);
-  const users = await User.find({ _id: { $in: grouped.map((item: any) => item._id) } }).select("name publicId bio avatar");
+  const users = await User.find({ _id: { $in: grouped.map((item: any) => item._id) } }).select("name publicId createdAt bio avatar");
   return json(grouped.map((item: any) => {
     const user = users.find((candidate: any) => String(candidate._id) === String(item._id));
-    return user ? { _id: user._id, publicId: user.publicId, name: user.name, bio: user.bio, avatar: user.avatar || "", blogCount: item.count } : null;
+    return user ? { _id: user._id, publicId: user.publicId, createdAt: user.createdAt, name: user.name, bio: user.bio, avatar: user.avatar || "", blogCount: item.count } : null;
   }).filter(Boolean));
 }
 
 async function authors() {
   const grouped = await Blog.aggregate([{ $match: { status: "published" } }, { $group: { _id: "$author", count: { $sum: 1 } } }]);
-  const users = await User.find({ _id: { $in: grouped.map((item: any) => item._id) } }).select("name publicId bio avatar followers").sort({ name: 1 });
+  const users = await User.find({ _id: { $in: grouped.map((item: any) => item._id) } }).select("name publicId createdAt bio avatar followers").sort({ name: 1 });
   return json(users.map((user: any) => ({
-    _id: user._id, publicId: user.publicId, name: user.name, bio: user.bio, avatar: user.avatar || "",
+    _id: user._id, publicId: user.publicId, createdAt: user.createdAt, name: user.name, bio: user.bio, avatar: user.avatar || "",
     followersCount: user.followers?.length || 0,
     blogCount: grouped.find((item: any) => String(item._id) === String(user._id))?.count || 0
   })));

@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { getAllAuthors } from "@/lib/api";
 import { SectionHeading } from "@/components/section-heading";
 import { buildPageMetadata } from "@/lib/seo-metadata";
+import { formatPublishedDate } from "@/lib/format-date";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Writers — Meet the Community",
@@ -37,6 +38,11 @@ export default async function AuthorsPage() {
                     </div>
                     {author.bio && <p className="mt-2 line-clamp-2 text-sm leading-6 text-stone-600">{author.bio}</p>}
                     <p className="mt-4 text-xs font-medium text-stone-500">{author.blogCount || 0} {(author.blogCount || 0) === 1 ? "story" : "stories"} · {author.followersCount || 0} followers</p>
+                    {author.createdAt && (
+                      <p className="mt-1 text-xs text-stone-400">
+                        Writing since <time dateTime={author.createdAt}>{formatPublishedDate(author.createdAt)}</time>
+                      </p>
+                    )}
                   </div>
                 </div>
               </Link>
