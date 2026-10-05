@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Heart, Link2, Share2, Star } from "lucide-react";
 import { getBlogReactions, toggleBlogFavorite, toggleBlogLike, type BlogReactionState } from "@/lib/api";
+import { useToast } from "@/components/toast-provider";
 
 type BlogActionsProps = {
   slug: string;
@@ -29,7 +30,7 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
     isFavorited: false,
     canReact: true
   });
-  const [message, setMessage] = useState("");
+  const toast = useToast();
   const [isLiking, setIsLiking] = useState(false);
   const [isFavoriting, setIsFavoriting] = useState(false);
   const likeLockRef = useRef(false);
@@ -61,12 +62,12 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
     const token = window.localStorage.getItem("orangetype_token");
 
     if (!token) {
-      setMessage("Please login to like this blog.");
+      toast.info("Please sign in to like this blog.");
       return;
     }
 
     if (reactionState.canReact === false) {
-      setMessage("You cannot like your own blog.");
+      toast.info("You cannot like your own blog.");
       return;
     }
 
@@ -76,13 +77,13 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
 
     likeLockRef.current = true;
     setIsLiking(true);
-    setMessage("");
 
     try {
       const state = await toggleBlogLike(slug, token);
       setReactionState(state);
+      toast.success(state.isLiked ? "Blog liked." : "Like removed.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to update like.");
+      toast.error(error instanceof Error ? error.message : "Unable to update like.");
     } finally {
       likeLockRef.current = false;
       setIsLiking(false);
@@ -93,12 +94,12 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
     const token = window.localStorage.getItem("orangetype_token");
 
     if (!token) {
-      setMessage("Please login to save this blog as favorite.");
+      toast.info("Please sign in to save this blog.");
       return;
     }
 
     if (reactionState.canReact === false) {
-      setMessage("You cannot favorite your own blog.");
+      toast.info("You cannot favorite your own blog.");
       return;
     }
 
@@ -108,13 +109,13 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
 
     favoriteLockRef.current = true;
     setIsFavoriting(true);
-    setMessage("");
 
     try {
       const state = await toggleBlogFavorite(slug, token);
       setReactionState(state);
+      toast.success(state.isFavorited ? "Saved to favorites." : "Removed from favorites.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to update favorite.");
+      toast.error(error instanceof Error ? error.message : "Unable to update favorite.");
     } finally {
       favoriteLockRef.current = false;
       setIsFavoriting(false);
@@ -124,9 +125,9 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
   async function handleCopyLink() {
     try {
       await navigator.clipboard.writeText(shareUrl);
-      setMessage("Blog link copied.");
+      toast.success("Blog link copied.");
     } catch {
-      setMessage("Unable to copy link on this browser.");
+      toast.error("Unable to copy link on this browser.");
     }
   }
 
@@ -141,7 +142,7 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
           title: "OrangeType Blog",
           url: shareUrl
         });
-        setMessage("Shared successfully.");
+        toast.success("Shared successfully.");
         return;
       } catch {
         // If user cancels share, keep silent.
@@ -202,7 +203,6 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
           Copy Link
         </button>
       </div>
-      {message && <p className="mt-3 text-sm text-stone-600">{message}</p>}
     </div>
   );
 }

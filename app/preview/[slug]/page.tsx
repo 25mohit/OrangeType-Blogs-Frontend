@@ -9,12 +9,14 @@ import { getDraftPreview, publishPost, schedulePost } from "@/lib/api";
 import { getPostCoverImage } from "@/lib/post-cover";
 import { BlogPost } from "@/lib/types";
 import { BlogMeta } from "@/components/blog-meta";
+import { useToast } from "@/components/toast-provider";
 
 export default function PreviewBlogPage() {
   const params = useParams<{ slug: string }>();
   const router = useRouter();
+  const toast = useToast();
   const [post, setPost] = useState<BlogPost | null>(null);
-  const [message, setMessage] = useState("");
+  const [loadError, setLoadError] = useState("");
   const [loading, setLoading] = useState(true);
   const [isPublishing, setIsPublishing] = useState(false);
   const [isScheduling, setIsScheduling] = useState(false);
@@ -54,7 +56,7 @@ export default function PreviewBlogPage() {
         setPost(result);
         setScheduleAt(toDateTimeLocalValue(result.scheduledFor));
       } catch (error) {
-        setMessage(error instanceof Error ? error.message : "Unable to load draft preview.");
+        setLoadError(error instanceof Error ? error.message : "Unable to load draft preview.");
       } finally {
         setLoading(false);
       }
@@ -72,18 +74,17 @@ export default function PreviewBlogPage() {
 
     publishLockRef.current = true;
     setIsPublishing(true);
-    setMessage("");
     let keepLocked = false;
 
     try {
       const result = await publishPost(post.slug, token);
-      setMessage(result.message || "Blog published successfully.");
+      toast.success(result.message || "Blog published successfully.");
       keepLocked = true;
       window.setTimeout(() => {
         router.push(`/blog/${post.slug}`);
       }, 700);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to publish this blog.");
+      toast.error(error instanceof Error ? error.message : "Unable to publish this blog.");
     } finally {
       if (!keepLocked) {
         publishLockRef.current = false;
@@ -100,27 +101,26 @@ export default function PreviewBlogPage() {
     }
 
     if (!scheduleAt) {
-      setMessage("Please select a schedule date and time.");
+      toast.info("Please select a schedule date and time.");
       return;
     }
 
     const scheduleDate = new Date(scheduleAt);
     if (Number.isNaN(scheduleDate.getTime()) || scheduleDate.getTime() <= Date.now()) {
-      setMessage("Please select a future schedule time.");
+      toast.info("Please select a future schedule time.");
       return;
     }
 
     scheduleLockRef.current = true;
     setIsScheduling(true);
-    setMessage("");
 
     try {
       const result = await schedulePost(post.slug, token, scheduleDate.toISOString());
       setPost(result.blog);
       setScheduleAt(toDateTimeLocalValue(result.blog?.scheduledFor));
-      setMessage(result.message || "Blog scheduled successfully.");
+      toast.success(result.message || "Blog scheduled successfully.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to schedule this blog.");
+      toast.error(error instanceof Error ? error.message : "Unable to schedule this blog.");
     } finally {
       scheduleLockRef.current = false;
       setIsScheduling(false);
@@ -139,7 +139,7 @@ export default function PreviewBlogPage() {
     return (
       <section className="min-h-[70vh] bg-[#f7f5f2] py-14 max-sm:py-7">
         <div className="page-shell"><div className="section-card mx-auto max-w-4xl p-8 text-sm text-stone-600">
-          {message || "Draft preview not available."}
+          {loadError || "Draft preview not available."}
         </div></div>
       </section>
     );
@@ -201,7 +201,6 @@ export default function PreviewBlogPage() {
               </Link>
             </div>
           </div>
-          {message && <p className="mt-4 rounded-2xl bg-white/70 px-4 py-3 text-sm text-slate-700">{message}</p>}
         </div>
 
         <div className="relative h-[360px] overflow-hidden rounded-[2rem] shadow-[0_22px_65px_rgba(42,31,22,0.12)] sm:h-[520px]">

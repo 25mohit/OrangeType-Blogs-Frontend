@@ -5,10 +5,11 @@ import { FormEvent, useRef, useState } from "react";
 import { ForgotPasswordPageSrOnlySupplement } from "@/components/seo-sr-only-supplements";
 import { AuthRecoveryShell } from "@/components/auth-recovery-shell";
 import { forgotPassword } from "@/lib/api";
+import { useToast } from "@/components/toast-provider";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
+  const toast = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submitLockRef = useRef(false);
 
@@ -21,13 +22,12 @@ export default function ForgotPasswordPage() {
 
     submitLockRef.current = true;
     setIsSubmitting(true);
-    setMessage("");
 
     try {
       const result = await forgotPassword({ email: email.trim() });
-      setMessage(result.message || "If an account exists for this email, a reset link has been sent.");
+      toast.success(result.message || "If an account exists for this email, a reset link has been sent.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to process your request right now.");
+      toast.error(error instanceof Error ? error.message : "Unable to process your request right now.");
     } finally {
       submitLockRef.current = false;
       setIsSubmitting(false);
@@ -62,7 +62,6 @@ export default function ForgotPasswordPage() {
         >
           {isSubmitting ? "Sending..." : "Send Reset Link"}
         </button>
-        {message && <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{message}</p>}
         <p className="pt-2 text-center text-sm text-stone-600">
           Back to{" "}
           <Link href="/login" className="font-bold text-orange-700 transition hover:text-stone-950">

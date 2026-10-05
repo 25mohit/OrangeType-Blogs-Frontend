@@ -3,16 +3,56 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CornerUpLeft, Send } from "lucide-react";
+import { ArrowUpDown, CornerUpLeft, Send } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { createComment, getComments } from "@/lib/api";
 import { BlogComment } from "@/lib/types";
 import { PaginationControls } from "@/components/pagination-controls";
+import { useToast } from "@/components/toast-provider";
 
 type BlogCommentsProps = {
   slug: string;
 };
 
 type ReplyState = Record<string, string>;
+type CommentSort = "newest" | "oldest";
+
+function formatCommentTime(createdAt: string, now: number) {
+  const date = new Date(createdAt);
+  const elapsedMs = Math.max(0, now - date.getTime());
+  const minutes = Math.floor(elapsedMs / 60_000);
+  const hours = Math.floor(elapsedMs / 3_600_000);
+  const days = Math.floor(elapsedMs / 86_400_000);
+  const months = Math.floor(days / 30);
+  const years = Math.floor(days / 365);
+
+  if (Number.isNaN(date.getTime())) return "Recently";
+  if (minutes < 60) {
+    return new Intl.DateTimeFormat("en", {
+      hour: "numeric",
+      minute: "2-digit"
+    }).format(date);
+  }
+  if (hours < 24) return `${hours} ${hours === 1 ? "hr" : "hrs"} ago`;
+  if (days < 2) return "Yesterday";
+  if (days < 7) return `${days} days ago`;
+  if (days < 14) return "Last week";
+  if (days < 30) return `${Math.floor(days / 7)} weeks ago`;
+  if (months < 2) return "Last month";
+  if (months < 12) return `${months} months ago`;
+  if (years < 2) return "Last year";
+  return `${years} years ago`;
+}
+
+function formatExactCommentTime(createdAt: string) {
+  const date = new Date(createdAt);
+  if (Number.isNaN(date.getTime())) return "";
+
+  return new Intl.DateTimeFormat("en", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  }).format(date);
+}
 
 function CommentItem({
   comment,
@@ -23,6 +63,7 @@ function CommentItem({
   onToggleReply,
   replyingTo,
   submitDisabled,
+  now,
   nested = false,
   isLast = false
 }: {
@@ -34,16 +75,14 @@ function CommentItem({
   onToggleReply: (commentId: string | null) => void;
   replyingTo: string | null;
   submitDisabled: boolean;
+  now: number;
   nested?: boolean;
   isLast?: boolean;
 }) {
   const isReplyOpen = activeReplyId === comment._id;
   const profileHref = comment.author.publicId ? `/u/${comment.author.publicId}` : null;
-  const formattedDate = new Intl.DateTimeFormat("en", {
-    day: "numeric",
-    month: "short",
-    year: "numeric"
-  }).format(new Date(comment.createdAt));
+  const formattedDate = formatCommentTime(comment.createdAt, now);
+  const exactDate = formatExactCommentTime(comment.createdAt);
   const avatar = comment.author.avatar ? (
     <Image
       src={comment.author.avatar}
@@ -87,7 +126,7 @@ function CommentItem({
             ) : (
               <p className="font-semibold text-stone-950">{comment.author.name}</p>
             )}
-            <time dateTime={comment.createdAt} className="text-xs text-stone-400">{formattedDate}</time>
+            <time dateTime={comment.createdAt} title={exactDate} className="text-xs text-stone-400">{formattedDate}</time>
           </div>
           <p className="mt-2 whitespace-pre-wrap text-[15px] leading-7 text-stone-700">{comment.content}</p>
 
@@ -105,39 +144,50 @@ function CommentItem({
         </div>
       </div>
 
-      {isReplyOpen && (
-        <div className="ml-[3.35rem] mt-3 rounded-xl bg-stone-50 p-3">
-          <textarea
-            value={replyValues[comment._id] || ""}
-            onChange={(event) =>
-              setReplyValues((current) => ({
-                ...current,
-                [comment._id]: event.target.value
-              }))
-            }
-            placeholder="Write a reply..."
-            autoFocus
-            className="field-control min-h-20 resize-y bg-white text-sm"
-          />
-          <div className="mt-2.5 flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onReply(comment._id)}
-              disabled={submitDisabled || !replyValues[comment._id]?.trim()}
-              className="inline-flex min-h-9 items-center justify-center rounded-lg bg-orange-600 px-4 text-xs font-semibold text-white transition-colors hover:bg-orange-700 disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-stone-400"
-            >
-              {replyingTo === comment._id ? "Posting..." : "Post reply"}
-            </button>
-            <button
-              type="button"
-              onClick={() => onToggleReply(null)}
-              className="min-h-9 px-3 text-xs font-semibold text-stone-500 hover:text-stone-900"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
+      <AnimatePresence initial={false}>
+        {isReplyOpen && (
+          <motion.div
+            key={`reply-composer-${comment._id}`}
+            initial={{ height: 0, opacity: 0, y: -6 }}
+            animate={{ height: "auto", opacity: 1, y: 0 }}
+            exit={{ height: 0, opacity: 0, y: -6 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="ml-[3.35rem] overflow-hidden"
+          >
+            <div className="mt-3 rounded-xl bg-stone-50 p-3">
+              <textarea
+                value={replyValues[comment._id] || ""}
+                onChange={(event) =>
+                  setReplyValues((current) => ({
+                    ...current,
+                    [comment._id]: event.target.value
+                  }))
+                }
+                placeholder="Write a reply..."
+                autoFocus
+                className="field-control min-h-20 resize-y bg-white text-sm"
+              />
+              <div className="mt-2.5 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => onReply(comment._id)}
+                  disabled={submitDisabled || !replyValues[comment._id]?.trim()}
+                  className="inline-flex min-h-9 items-center justify-center rounded-lg bg-orange-600 px-4 text-xs font-semibold text-white transition-colors hover:bg-orange-700 disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-stone-400"
+                >
+                  {replyingTo === comment._id ? "Posting..." : "Post reply"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onToggleReply(null)}
+                  className="min-h-9 px-3 text-xs font-semibold text-stone-500 hover:text-stone-900"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {comment.replies.length > 0 && (
         <div className="ml-11 mt-4 space-y-5">
@@ -152,6 +202,7 @@ function CommentItem({
               onToggleReply={onToggleReply}
               replyingTo={replyingTo}
               submitDisabled={submitDisabled}
+              now={now}
               nested
               isLast={index === comment.replies.length - 1}
             />
@@ -166,24 +217,31 @@ export function BlogComments({ slug }: BlogCommentsProps) {
   const [comments, setComments] = useState<BlogComment[]>([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [message, setMessage] = useState("");
+  const [sortOrder, setSortOrder] = useState<CommentSort>("newest");
+  const toast = useToast();
   const [commentText, setCommentText] = useState("");
   const [replyValues, setReplyValues] = useState<ReplyState>({});
   const [activeReplyId, setActiveReplyId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
+  const [now, setNow] = useState(() => Date.now());
   const submitLockRef = useRef(false);
 
   const loadComments = useCallback(async (nextPage: number) => {
-    const result = await getComments(slug, nextPage, 30);
+    const result = await getComments(slug, nextPage, 30, sortOrder);
     setComments(result.comments);
     setPage(result.page);
     setTotalPages(result.totalPages);
-  }, [slug]);
+  }, [slug, sortOrder]);
 
   useEffect(() => {
     loadComments(1);
   }, [loadComments]);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   const hasComments = useMemo(() => comments.length > 0, [comments]);
 
@@ -192,7 +250,7 @@ export function BlogComments({ slug }: BlogCommentsProps) {
     const token = window.localStorage.getItem("orangetype_token");
 
     if (!token) {
-      setMessage("Login to leave a comment.");
+      toast.info("Sign in to leave a comment.");
       return;
     }
 
@@ -202,14 +260,14 @@ export function BlogComments({ slug }: BlogCommentsProps) {
 
     submitLockRef.current = true;
     setIsSubmitting(true);
-    setMessage("");
 
     try {
       await createComment(slug, token, { content: commentText.trim() });
       setCommentText("");
       await loadComments(1);
+      toast.success("Comment posted.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to add comment.");
+      toast.error(error instanceof Error ? error.message : "Unable to add comment.");
     } finally {
       submitLockRef.current = false;
       setIsSubmitting(false);
@@ -221,7 +279,7 @@ export function BlogComments({ slug }: BlogCommentsProps) {
     const reply = replyValues[commentId];
 
     if (!token) {
-      setMessage("Login to reply.");
+      toast.info("Sign in to reply.");
       return;
     }
 
@@ -232,15 +290,15 @@ export function BlogComments({ slug }: BlogCommentsProps) {
     submitLockRef.current = true;
     setIsSubmitting(true);
     setReplyingTo(commentId);
-    setMessage("");
 
     try {
       await createComment(slug, token, { content: reply.trim(), parentCommentId: commentId });
       setReplyValues((current) => ({ ...current, [commentId]: "" }));
       setActiveReplyId(null);
       await loadComments(page);
+      toast.success("Reply posted.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to add reply.");
+      toast.error(error instanceof Error ? error.message : "Unable to add reply.");
     } finally {
       submitLockRef.current = false;
       setIsSubmitting(false);
@@ -272,8 +330,29 @@ export function BlogComments({ slug }: BlogCommentsProps) {
             </button>
           </div>
         </form>
-        {message && <p className="mt-4 rounded-lg bg-orange-50 px-4 py-3 text-sm text-orange-900">{message}</p>}
-        <div className="mt-10 space-y-8">
+        {hasComments && (
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm font-semibold text-stone-900">Discussion</p>
+            <label className="flex items-center gap-2 rounded-lg bg-stone-100 px-3 py-2 text-sm text-stone-600">
+              <ArrowUpDown aria-hidden="true" className="h-4 w-4 text-orange-600" />
+              <span className="sr-only">Sort comments</span>
+              <select
+                value={sortOrder}
+                onChange={(event) => {
+                  setSortOrder(event.target.value as CommentSort);
+                  setPage(1);
+                  setActiveReplyId(null);
+                }}
+                className="cursor-pointer appearance-none bg-transparent pr-4 text-sm font-semibold text-stone-700 outline-none focus-visible:text-orange-700"
+                aria-label="Sort comments"
+              >
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+              </select>
+            </label>
+          </div>
+        )}
+        <div className={`${hasComments ? "mt-6" : "mt-10"} space-y-8`}>
           {hasComments ? (
             comments.map((comment) => (
               <CommentItem
@@ -286,6 +365,7 @@ export function BlogComments({ slug }: BlogCommentsProps) {
                 onToggleReply={setActiveReplyId}
                 replyingTo={replyingTo}
                 submitDisabled={isSubmitting}
+                now={now}
               />
             ))
           ) : (

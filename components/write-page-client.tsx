@@ -8,6 +8,7 @@ import { BLOG_EXCERPT_MAX_LENGTH, BLOG_TITLE_MAX_LENGTH } from "@/lib/blog-rules
 import { HtmlEditor } from "@/components/editor/html-editor";
 import { WritePageSrOnlySupplement } from "@/components/seo-sr-only-supplements";
 import { Category } from "@/lib/types";
+import { useToast } from "@/components/toast-provider";
 
 type WritePageClientProps = {
   mode?: "create" | "edit";
@@ -16,7 +17,7 @@ type WritePageClientProps = {
 
 export function WritePageClient({ mode = "create", slug = "" }: WritePageClientProps) {
   const router = useRouter();
-  const [message, setMessage] = useState("");
+  const toast = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLoadingPost, setIsLoadingPost] = useState(mode === "edit");
   const submitLockRef = useRef(false);
@@ -67,14 +68,14 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
         setTagsInput((post.tags || []).join(", "));
         setCurrentSlug(post.slug || slug);
       } catch (error) {
-        setMessage(error instanceof Error ? error.message : "Unable to load blog for editing.");
+        toast.error(error instanceof Error ? error.message : "Unable to load blog for editing.");
       } finally {
         setIsLoadingPost(false);
       }
     }
 
     loadOwnedPost();
-  }, [mode, router, slug]);
+  }, [mode, router, slug, toast]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -86,34 +87,33 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
     const token = window.localStorage.getItem("orangetype_token");
 
     if (!token) {
-      setMessage("Login or register first so a token is available in local storage.");
+      toast.info("Please sign in before saving your blog.");
       return;
     }
 
     if (!content || content === "<p><br></p>") {
-      setMessage("Please add blog content before saving.");
+      toast.info("Please add blog content before saving.");
       return;
     }
 
     if (!title.trim()) {
-      setMessage("Please add a title before saving.");
+      toast.info("Please add a title before saving.");
       return;
     }
 
     if (!excerpt.trim()) {
-      setMessage("Please add a short excerpt before saving.");
+      toast.info("Please add a short excerpt before saving.");
       return;
     }
 
     if (!selectedCategory) {
-      setMessage("Please choose a category.");
+      toast.info("Please choose a category.");
       return;
     }
 
     try {
       submitLockRef.current = true;
       setIsSubmitting(true);
-      setMessage("");
 
       const payload = {
         title: title.trim(),
@@ -149,9 +149,9 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
         return;
       }
 
-      setMessage(result.message || "Request completed.");
+      toast.info(result.message || "Request completed.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Backend request failed. Start the API server and try again.");
+      toast.error(error instanceof Error ? error.message : "Unable to save your blog right now.");
     } finally {
       submitLockRef.current = false;
       setIsSubmitting(false);
@@ -261,7 +261,6 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
 
             <p className="mt-2 text-xs text-stone-500">Separate tags with a comma.</p>
           </label>
-          {message && <p className="rounded-2xl bg-[#f7f3ed] px-4 py-3 text-sm text-stone-700">{message}</p>}
           </div>
 
           <aside className="section-card p-6 lg:sticky lg:top-32">

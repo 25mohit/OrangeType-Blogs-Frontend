@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getFollowStatus, toggleFollow } from "@/lib/api";
+import { useToast } from "@/components/toast-provider";
 
 type PublicFollowButtonProps = {
   publicId: string;
@@ -15,7 +16,7 @@ export function PublicFollowButton({ publicId, initialFollowers }: PublicFollowB
   const [isFollowing, setIsFollowing] = useState(false);
   const [canFollow, setCanFollow] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
-  const [message, setMessage] = useState("");
+  const toast = useToast();
   const actionLockRef = useRef(false);
 
   useEffect(() => {
@@ -54,14 +55,14 @@ export function PublicFollowButton({ publicId, initialFollowers }: PublicFollowB
 
     actionLockRef.current = true;
     setIsLoading(true);
-    setMessage("");
 
     try {
       const result = await toggleFollow(publicId, token);
       setIsFollowing(result.isFollowing);
       setFollowersCount(result.followersCount);
+      toast.success(result.isFollowing ? "You are now following this writer." : "Writer unfollowed.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to update follow status.");
+      toast.error(error instanceof Error ? error.message : "Unable to update follow status.");
     } finally {
       actionLockRef.current = false;
       setIsLoading(false);
@@ -81,7 +82,6 @@ export function PublicFollowButton({ publicId, initialFollowers }: PublicFollowB
           {isLoading ? "Please wait..." : isFollowing ? "Unfollow" : "Follow"}
         </button>
       )}
-      {message && <p className="text-sm text-rose-600">{message}</p>}
     </div>
   );
 }

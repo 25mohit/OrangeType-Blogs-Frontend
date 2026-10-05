@@ -6,6 +6,7 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { getProviders, signIn, signOut, useSession } from "next-auth/react";
 import { loginUser, registerUser, socialLogin } from "@/lib/api";
+import { useToast } from "@/components/toast-provider";
 
 type AuthFormProps = {
   mode: "login" | "register";
@@ -56,8 +57,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     email: "",
     password: ""
   });
-  const [submitted, setSubmitted] = useState(false);
-  const [message, setMessage] = useState("");
+  const toast = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [socialLoading, setSocialLoading] = useState<SocialProvider | null>(null);
   const [availableSocialProviders, setAvailableSocialProviders] = useState<SocialProvider[]>([]);
@@ -89,8 +89,6 @@ export function AuthForm({ mode }: AuthFormProps) {
 
       socialExchangeRef.current = true;
       setIsSubmitting(true);
-      setSubmitted(false);
-      setMessage("");
 
       try {
         const result = await socialLogin({
@@ -104,28 +102,25 @@ export function AuthForm({ mode }: AuthFormProps) {
         if (result.authenticated) {
           window.localStorage.setItem("orangetype_token", "cookie");
           window.dispatchEvent(new Event("orangetype-auth-change"));
-          setSubmitted(true);
-          setMessage("Social login successful. Redirecting to homepage...");
+          toast.success("Social login successful. Redirecting…");
           window.setTimeout(() => {
             router.push("/");
           }, 600);
           return;
         }
 
-        setSubmitted(true);
-        setMessage(result.message || "Social login completed.");
+        toast.info(result.message || "Social login completed.");
       } catch (error) {
         await signOut({ redirect: false });
         socialExchangeRef.current = false;
-        setSubmitted(true);
-        setMessage(error instanceof Error ? error.message : "Social login could not be completed.");
+        toast.error(error instanceof Error ? error.message : "Social login could not be completed.");
         setIsSubmitting(false);
         setSocialLoading(null);
       }
     }
 
     exchangeSocialSession();
-  }, [data, router, status]);
+  }, [data, router, status, toast]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -135,21 +130,17 @@ export function AuthForm({ mode }: AuthFormProps) {
     }
 
     if (mode === "register" && !formData.name.trim()) {
-      setSubmitted(true);
-      setMessage("Please enter your full name.");
+      toast.info("Please enter your full name.");
       return;
     }
 
     if (!formData.email.trim() || !formData.password.trim()) {
-      setSubmitted(true);
-      setMessage("Please enter your email and password.");
+      toast.info("Please enter your email and password.");
       return;
     }
 
     submitLockRef.current = true;
     setIsSubmitting(true);
-    setSubmitted(false);
-    setMessage("");
     let keepLocked = false;
 
     try {
@@ -164,8 +155,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 
       if (result.authenticated || result.registered) {
         if (mode === "register" && result.registered) {
-          setSubmitted(true);
-          setMessage("Registration successful. Redirecting to login...");
+          toast.success("Registration successful. Redirecting to sign in…");
           keepLocked = true;
           window.setTimeout(() => {
             router.push("/login");
@@ -173,20 +163,17 @@ export function AuthForm({ mode }: AuthFormProps) {
         } else {
           window.localStorage.setItem("orangetype_token", "cookie");
           window.dispatchEvent(new Event("orangetype-auth-change"));
-          setSubmitted(true);
-          setMessage("Login successful. Redirecting to homepage...");
+          toast.success("Login successful. Redirecting…");
           keepLocked = true;
           window.setTimeout(() => {
             router.push("/");
           }, 700);
         }
       } else {
-        setSubmitted(true);
-        setMessage(result.message || "Request completed.");
+        toast.info(result.message || "Request completed.");
       }
     } catch (error) {
-      setSubmitted(true);
-      setMessage(error instanceof Error ? error.message : "API is not reachable yet. Start the backend server and try again.");
+      toast.error(error instanceof Error ? error.message : "Unable to complete the request right now.");
     } finally {
       if (!keepLocked) {
         submitLockRef.current = false;
@@ -200,13 +187,10 @@ export function AuthForm({ mode }: AuthFormProps) {
       socialExchangeRef.current = false;
       setSocialLoading(provider);
       setIsSubmitting(true);
-      setSubmitted(false);
-      setMessage("");
       await signIn(provider, { redirect: false });
     } catch (error) {
       console.error(error);
-      setSubmitted(true);
-      setMessage("Social login failed");
+      toast.error("Social login failed.");
       setIsSubmitting(false);
       setSocialLoading(null);
     }
@@ -329,10 +313,6 @@ export function AuthForm({ mode }: AuthFormProps) {
             {isSubmitting ? (mode === "login" ? "Signing in..." : "Creating account...") : mode === "login" ? "Continue to workspace" : "Create writer account"}
             {!isSubmitting && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
           </button>
-
-          {submitted && (
-            <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{message}</p>
-          )}
 
           <p className="pt-2 text-center text-sm text-stone-600">
             {mode === "login" ? "New to OrangeType?" : "Already have an account?"}{" "}

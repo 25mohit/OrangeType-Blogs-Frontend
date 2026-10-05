@@ -10,13 +10,13 @@ import {
   verifyPasswordChange
 } from "@/lib/api";
 import { signOut } from "next-auth/react";
+import { useToast } from "@/components/toast-provider";
 
 export default function AccountSettingsPage() {
   const router = useRouter();
+  const toast = useToast();
   const [token, setToken] = useState("");
   const [loading, setLoading] = useState(true);
-  const [message, setMessage] = useState("");
-  const [passwordMessage, setPasswordMessage] = useState("");
   const [requiresOtp, setRequiresOtp] = useState(false);
   const [authProvider, setAuthProvider] = useState<"local" | "google" | "github" | "gitlab">("local");
   const [formData, setFormData] = useState({
@@ -104,7 +104,6 @@ export default function AccountSettingsPage() {
 
     saveLockRef.current = true;
     setIsSaving(true);
-    setMessage("");
 
     try {
       const result = await updateAccountSettings(token, {
@@ -118,9 +117,9 @@ export default function AccountSettingsPage() {
         socialLinks: formData.socialLinks
       });
 
-      setMessage(result?.name ? "Account settings updated successfully." : result.message || "Update completed.");
+      toast.success(result?.name ? "Account settings updated successfully." : result.message || "Update completed.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to update settings right now.");
+      toast.error(error instanceof Error ? error.message : "Unable to update settings right now.");
     } finally {
       saveLockRef.current = false;
       setIsSaving(false);
@@ -133,13 +132,12 @@ export default function AccountSettingsPage() {
     }
 
     if (!passwordData.oldPassword || !passwordData.newPassword) {
-      setPasswordMessage("Please enter both current and new passwords.");
+      toast.info("Please enter both current and new passwords.");
       return;
     }
 
     passwordLockRef.current = true;
     setIsPasswordSubmitting(true);
-    setPasswordMessage("");
 
     try {
       const result = await requestPasswordChange(token, {
@@ -148,9 +146,9 @@ export default function AccountSettingsPage() {
       });
 
       setRequiresOtp(true);
-      setPasswordMessage(result.message || "OTP sent.");
+      toast.success(result.message || "Verification code sent.");
     } catch (error) {
-      setPasswordMessage(error instanceof Error ? error.message : "Unable to request password change right now.");
+      toast.error(error instanceof Error ? error.message : "Unable to request password change right now.");
     } finally {
       passwordLockRef.current = false;
       setIsPasswordSubmitting(false);
@@ -163,21 +161,20 @@ export default function AccountSettingsPage() {
     }
 
     if (!passwordData.otp) {
-      setPasswordMessage("Please enter the OTP sent to your email.");
+      toast.info("Please enter the verification code sent to your email.");
       return;
     }
 
     passwordLockRef.current = true;
     setIsPasswordSubmitting(true);
-    setPasswordMessage("");
 
     try {
       const result = await verifyPasswordChange(token, { otp: passwordData.otp });
-      setPasswordMessage(result.message || "Password updated.");
+      toast.success(result.message || "Password updated.");
       setRequiresOtp(false);
       setPasswordData({ oldPassword: "", newPassword: "", otp: "" });
     } catch (error) {
-      setPasswordMessage(error instanceof Error ? error.message : "Unable to verify OTP right now.");
+      toast.error(error instanceof Error ? error.message : "Unable to verify the code right now.");
     } finally {
       passwordLockRef.current = false;
       setIsPasswordSubmitting(false);
@@ -188,6 +185,7 @@ export default function AccountSettingsPage() {
     await Promise.allSettled([logoutUser(), signOut({ redirect: false })]);
     window.localStorage.removeItem("orangetype_token");
     window.dispatchEvent(new Event("orangetype-auth-change"));
+    toast.success("Signed out successfully.");
     router.push("/");
   }
 
@@ -353,7 +351,6 @@ export default function AccountSettingsPage() {
               Logout
             </button>
           </div>
-          {message && <p className="mt-5 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{message}</p>}
         </div>
 
         <div className={`section-card p-8 max-sm:p-4 ${isSocialAccount ? "opacity-80" : ""}`}>
@@ -415,9 +412,6 @@ export default function AccountSettingsPage() {
               </>
             )}
           </div>
-          {passwordMessage && (
-            <p className="mt-5 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-700">{passwordMessage}</p>
-          )}
         </div>
       </div>
     </section>

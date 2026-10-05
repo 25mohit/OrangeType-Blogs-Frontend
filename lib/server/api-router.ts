@@ -345,21 +345,20 @@ async function comments(request: Request, slug: string) {
     const url = new URL(request.url);
     const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
     const limit = Math.min(30, Math.max(1, Number(url.searchParams.get("limit")) || 30));
+    const sort = url.searchParams.get("sort") === "oldest" ? 1 : -1;
     const [total, roots, all] = await Promise.all([
       Comment.countDocuments({ blog: blog._id, parentComment: null }),
-      Comment.find({ blog: blog._id, parentComment: null }).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit),
+      Comment.find({ blog: blog._id, parentComment: null }).sort({ createdAt: sort }).skip((page - 1) * limit).limit(limit),
       Comment.find({ blog: blog._id }).sort({ createdAt: 1 }).populate("author", "name avatar publicId")
     ]);
-    const rootIds = new Set(roots.map((item: any) => String(item._id)));
     const byId = new Map<string, any>();
     all.forEach((item: any) => byId.set(String(item._id), formatComment(item)));
-    const nested: any[] = [];
     all.forEach((item: any) => {
       const formatted = byId.get(String(item._id));
       const parentId = item.parentComment ? String(item.parentComment) : "";
       if (parentId && byId.has(parentId)) byId.get(parentId).replies.push(formatted);
-      else if (rootIds.has(String(item._id))) nested.push(formatted);
     });
+    const nested = roots.map((item: any) => byId.get(String(item._id))).filter(Boolean);
     return json({ page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)), comments: nested });
   }
 
