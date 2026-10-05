@@ -1,14 +1,14 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpDown, CornerUpLeft, Send } from "lucide-react";
+import { ArrowUpDown, CornerUpLeft, Heart, Send } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
-import { createComment, getComments } from "@/lib/api";
+import { createComment, getComments, toggleCommentLike } from "@/lib/api";
 import { BlogComment } from "@/lib/types";
 import { PaginationControls } from "@/components/pagination-controls";
 import { useToast } from "@/components/toast-provider";
+import { Avatar } from "@/components/avatar";
 
 type BlogCommentsProps = {
   slug: string;
@@ -59,10 +59,12 @@ function CommentItem({
   replyValues,
   setReplyValues,
   onReply,
+  onLike,
   activeReplyId,
   onToggleReply,
   replyingTo,
   submitDisabled,
+  likingCommentId,
   now,
   nested = false,
   isLast = false
@@ -71,10 +73,12 @@ function CommentItem({
   replyValues: ReplyState;
   setReplyValues: React.Dispatch<React.SetStateAction<ReplyState>>;
   onReply: (commentId: string) => void;
+  onLike: (commentId: string) => void;
   activeReplyId: string | null;
   onToggleReply: (commentId: string | null) => void;
   replyingTo: string | null;
   submitDisabled: boolean;
+  likingCommentId: string | null;
   now: number;
   nested?: boolean;
   isLast?: boolean;
@@ -83,22 +87,10 @@ function CommentItem({
   const profileHref = comment.author.publicId ? `/u/${comment.author.publicId}` : null;
   const formattedDate = formatCommentTime(comment.createdAt, now);
   const exactDate = formatExactCommentTime(comment.createdAt);
-  const avatar = comment.author.avatar ? (
-    <Image
-      src={comment.author.avatar}
-      alt=""
-      width={40}
-      height={40}
-      className="h-10 w-10 rounded-full object-cover"
-    />
-  ) : (
-    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-100 text-sm font-bold text-orange-800">
-      {comment.author.name.slice(0, 1).toUpperCase()}
-    </span>
-  );
+  const avatar = <Avatar src={comment.author.avatar} name={comment.author.name} className="h-10 w-10" fallbackClassName="bg-orange-100 text-sm text-orange-800" />;
 
   return (
-    <div className={`relative ${nested ? "before:absolute before:-left-6 before:top-5 before:z-10 before:h-px before:w-6 before:bg-stone-200" : ""} ${nested && isLast ? "after:absolute after:-left-6 after:bottom-0 after:top-5 after:z-10 after:w-px after:bg-white" : ""}`}>
+    <div id={`comment-${comment._id}`} className={`relative scroll-mt-28 ${nested ? "before:absolute before:-left-6 before:top-5 before:z-10 before:h-px before:w-6 before:bg-stone-200" : ""} ${nested && isLast ? "after:absolute after:-left-6 after:bottom-0 after:top-5 after:z-10 after:w-px after:bg-white" : ""}`}>
       {comment.replies.length > 0 && (
         <span aria-hidden="true" className="absolute bottom-0 left-5 top-10 w-px bg-stone-200" />
       )}
@@ -130,17 +122,30 @@ function CommentItem({
           </div>
           <p className="mt-2 whitespace-pre-wrap text-[15px] leading-7 text-stone-700">{comment.content}</p>
 
-          {comment.depth < 9 && (
+          <div className="mt-2 flex items-center gap-4">
             <button
               type="button"
-              onClick={() => onToggleReply(isReplyOpen ? null : comment._id)}
-              className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 transition-colors hover:text-orange-700"
-              aria-expanded={isReplyOpen}
+              onClick={() => onLike(comment._id)}
+              disabled={likingCommentId === comment._id || !comment.canLike}
+              aria-pressed={comment.isLiked}
+              title={!comment.canLike ? "You cannot like your own comment" : undefined}
+              className={`inline-flex items-center gap-1.5 text-xs font-semibold transition-colors disabled:cursor-default ${comment.isLiked ? "text-rose-600" : "text-stone-500 hover:text-rose-600"}`}
             >
-              <CornerUpLeft aria-hidden="true" className="h-3.5 w-3.5" />
-              Reply
+              <Heart aria-hidden="true" className={`h-3.5 w-3.5 ${comment.isLiked ? "fill-current" : ""}`} />
+              {likingCommentId === comment._id ? "Updating…" : `Like (${comment.likesCount})`}
             </button>
-          )}
+            {comment.depth < 9 && (
+              <button
+                type="button"
+                onClick={() => onToggleReply(isReplyOpen ? null : comment._id)}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 transition-colors hover:text-orange-700"
+                aria-expanded={isReplyOpen}
+              >
+                <CornerUpLeft aria-hidden="true" className="h-3.5 w-3.5" />
+                Reply
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -198,10 +203,12 @@ function CommentItem({
               replyValues={replyValues}
               setReplyValues={setReplyValues}
               onReply={onReply}
+              onLike={onLike}
               activeReplyId={activeReplyId}
               onToggleReply={onToggleReply}
               replyingTo={replyingTo}
               submitDisabled={submitDisabled}
+              likingCommentId={likingCommentId}
               now={now}
               nested
               isLast={index === comment.replies.length - 1}
@@ -224,11 +231,14 @@ export function BlogComments({ slug }: BlogCommentsProps) {
   const [activeReplyId, setActiveReplyId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
+  const [likingCommentId, setLikingCommentId] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const submitLockRef = useRef(false);
+  const commentLikeLockRef = useRef(false);
 
   const loadComments = useCallback(async (nextPage: number) => {
-    const result = await getComments(slug, nextPage, 30, sortOrder);
+    const token = window.localStorage.getItem("orangetype_token");
+    const result = await getComments(slug, nextPage, 30, sortOrder, token);
     setComments(result.comments);
     setPage(result.page);
     setTotalPages(result.totalPages);
@@ -242,6 +252,12 @@ export function BlogComments({ slug }: BlogCommentsProps) {
     const interval = window.setInterval(() => setNow(Date.now()), 60_000);
     return () => window.clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    if (!comments.length || !window.location.hash.startsWith("#comment-")) return;
+    const target = document.getElementById(window.location.hash.slice(1));
+    target?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [comments]);
 
   const hasComments = useMemo(() => comments.length > 0, [comments]);
 
@@ -306,6 +322,33 @@ export function BlogComments({ slug }: BlogCommentsProps) {
     }
   }
 
+  function updateCommentLikeState(items: BlogComment[], commentId: string, state: { likesCount: number; isLiked: boolean; canLike: boolean }): BlogComment[] {
+    return items.map((item) => item._id === commentId
+      ? { ...item, ...state }
+      : { ...item, replies: updateCommentLikeState(item.replies, commentId, state) });
+  }
+
+  async function handleLike(commentId: string) {
+    const token = window.localStorage.getItem("orangetype_token");
+    if (!token) {
+      toast.info("Sign in to like this comment.");
+      return;
+    }
+    if (commentLikeLockRef.current) return;
+
+    commentLikeLockRef.current = true;
+    setLikingCommentId(commentId);
+    try {
+      const state = await toggleCommentLike(slug, commentId, token);
+      setComments((current) => updateCommentLikeState(current, commentId, state));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unable to update comment like.");
+    } finally {
+      commentLikeLockRef.current = false;
+      setLikingCommentId(null);
+    }
+  }
+
   return (
     <section className="bg-white py-12 sm:py-16">
       <div className="mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8">
@@ -361,10 +404,12 @@ export function BlogComments({ slug }: BlogCommentsProps) {
                 replyValues={replyValues}
                 setReplyValues={setReplyValues}
                 onReply={handleReply}
+                onLike={handleLike}
                 activeReplyId={activeReplyId}
                 onToggleReply={setActiveReplyId}
                 replyingTo={replyingTo}
                 submitDisabled={isSubmitting}
+                likingCommentId={likingCommentId}
                 now={now}
               />
             ))

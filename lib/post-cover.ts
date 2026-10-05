@@ -37,10 +37,14 @@ function buildFallbackSvg() {
   `;
 }
 
+export function getFallbackPostCoverImage() {
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(buildFallbackSvg())}`;
+}
+
 export function getPostCoverImage(post: Pick<BlogPost, "title" | "category" | "coverImage" | "author">) {
   if (post.coverImage?.trim()) {
     return post.coverImage;
   }
 
-  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(buildFallbackSvg())}`;
+  return getFallbackPostCoverImage();
 }

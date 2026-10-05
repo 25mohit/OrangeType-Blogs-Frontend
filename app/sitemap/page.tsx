@@ -2,7 +2,7 @@ import { getAllAuthors, getPosts } from "@/lib/api";
 import { SectionHeading } from "@/components/section-heading";
 import Link from "next/link";
 import type { Metadata } from "next";
-import Image from "next/image";
+import { Avatar } from "@/components/avatar";
 
 export const metadata: Metadata = {
   title: "Sitemap — Discover OrangeType",
@@ -88,13 +88,7 @@ export default async function SitemapPage() {
                   href={`/u/${author.publicId}`}
                   className="group flex items-center gap-3 text-slate-600 hover:text-brand font-medium transition-colors text-sm"
                 >
-                  {author.avatar ? (
-                    <Image src={author.avatar} alt={author.name} width={20} height={20} className="h-5 w-5 rounded-md object-cover" />
-                  ) : (
-                    <div className="h-5 w-5 rounded-md bg-slate-100 flex items-center justify-center text-[8px] font-bold text-slate-500">
-                      {author.name.slice(0, 1)}
-                    </div>
-                  )}
+                  <Avatar src={author.avatar} name={author.name} alt={author.name} shape="md" className="h-5 w-5" fallbackClassName="bg-slate-100 text-[8px] text-slate-500" />
                   {author.name}
                 </Link>
               ))}

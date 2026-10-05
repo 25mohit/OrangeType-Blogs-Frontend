@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { BlogPost } from "@/lib/types";
-import { getPostCoverImage } from "@/lib/post-cover";
+import { getFallbackPostCoverImage, getPostCoverImage } from "@/lib/post-cover";
+import { PostCoverImage } from "@/components/post-cover-image";
 import { BlogMeta } from "@/components/blog-meta";
 
 type PostCardProps = {
@@ -13,8 +13,9 @@ export function PostCard({ post }: PostCardProps) {
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_10px_32px_rgba(28,25,23,0.1)] transition-shadow duration-300 hover:shadow-[0_16px_42px_rgba(28,25,23,0.14)]">
       <Link href={`/blog/${post.slug}`} aria-label={`Read ${post.title}`} className="relative block aspect-[16/10] overflow-hidden bg-stone-100">
-        <Image
+        <PostCoverImage
           src={coverImage}
+          fallbackSrc={getFallbackPostCoverImage()}
           alt=""
           fill
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"

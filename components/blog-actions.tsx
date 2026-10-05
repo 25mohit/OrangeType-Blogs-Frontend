@@ -155,36 +155,34 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
   return (
     <div className="mt-6">
       <div className="flex flex-wrap items-center gap-3">
-        {
-          reactionState.canReact && (
-            <>
-              <button
-                type="button"
-                onClick={handleLike}
-                disabled={isLiking}
-                className={`${baseButtonClass} ${reactionState.isLiked
-                  ? "bg-rose-100 text-rose-800"
-                  : "bg-rose-50 text-rose-700 hover:bg-rose-100 hover:text-rose-800"
-                  }`}
-              >
-                <Heart className={`h-4 w-4 max-sm:h-3 max-sm:w-3 ${reactionState.isLiked ? "fill-current" : ""}`} />
-                {isLiking ? "Updating..." : `Like (${reactionState.likesCount})`}
-              </button>
-              <button
-                type="button"
-                onClick={handleFavorite}
-                disabled={isFavoriting}
-                className={`${baseButtonClass} ${reactionState.isFavorited
-                  ? "bg-amber-100 text-amber-900"
-                  : "bg-amber-50 text-amber-800 hover:bg-amber-100 hover:text-amber-900"
-                  }`}
-              >
-                <Star className={`h-4 w-4 max-sm:h-3 max-sm:w-3 ${reactionState.isFavorited ? "fill-current" : ""}`} />
-                {isFavoriting ? "Updating..." : `Favorite (${reactionState.favoritesCount})`}
-              </button>
-            </>
-          )
-        }
+        <button
+          type="button"
+          onClick={handleLike}
+          disabled={!reactionState.canReact || isLiking}
+          aria-label={reactionState.canReact ? "Like this blog" : "Like count"}
+          title={reactionState.canReact ? undefined : "Authors cannot like their own blog"}
+          className={`${baseButtonClass} ${reactionState.isLiked
+            ? "bg-rose-100 text-rose-800"
+            : "bg-rose-50 text-rose-700 hover:bg-rose-100 hover:text-rose-800"
+            } ${!reactionState.canReact ? "cursor-default opacity-80 hover:bg-rose-50 hover:text-rose-700" : ""}`}
+        >
+          <Heart className={`h-4 w-4 max-sm:h-3 max-sm:w-3 ${reactionState.isLiked ? "fill-current" : ""}`} />
+          {isLiking ? "Updating..." : `Like (${reactionState.likesCount})`}
+        </button>
+        <button
+          type="button"
+          onClick={handleFavorite}
+          disabled={!reactionState.canReact || isFavoriting}
+          aria-label={reactionState.canReact ? "Favorite this blog" : "Favorite count"}
+          title={reactionState.canReact ? undefined : "Authors cannot favorite their own blog"}
+          className={`${baseButtonClass} ${reactionState.isFavorited
+            ? "bg-amber-100 text-amber-900"
+            : "bg-amber-50 text-amber-800 hover:bg-amber-100 hover:text-amber-900"
+            } ${!reactionState.canReact ? "cursor-default opacity-80 hover:bg-amber-50 hover:text-amber-800" : ""}`}
+        >
+          <Star className={`h-4 w-4 max-sm:h-3 max-sm:w-3 ${reactionState.isFavorited ? "fill-current" : ""}`} />
+          {isFavoriting ? "Updating..." : `Favorite (${reactionState.favoritesCount})`}
+        </button>
 
         <button
           type="button"

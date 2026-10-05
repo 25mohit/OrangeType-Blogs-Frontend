@@ -152,7 +152,7 @@ export default function ProfilePage() {
       <div className="page-shell py-10 sm:py-14">
         <div>
           {error && <div className="mb-6 bg-rose-50 px-5 py-4 text-sm text-rose-700">{error}</div>}
-          <nav aria-label="Workspace sections" className="flex w-fit max-w-full items-center gap-1.5 overflow-x-auto">
+          <nav aria-label="Workspace sections" className="no-scrollbar flex w-fit max-w-full items-center gap-1.5 overflow-x-auto">
             {profileSections.map(({ id, label, count, Icon }) => (
               <button
                 key={id}

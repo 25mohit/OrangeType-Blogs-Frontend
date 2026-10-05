@@ -170,7 +170,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 
   return (
     <div className="mx-auto grid w-full max-w-6xl overflow-hidden rounded-[1.25rem] bg-white shadow-[0_30px_90px_rgba(76,45,22,0.13)] lg:min-h-[690px] lg:grid-cols-[0.94fr_1.06fr]">
-      <aside className={`relative isolate flex min-h-[360px] flex-col justify-between overflow-hidden bg-[linear-gradient(145deg,#ff6a00_0%,#f04a22_45%,#b9365b_100%)] p-7 text-white sm:p-10 lg:min-h-full lg:p-12 ${mode === "register" ? "auth-panel-shift-right lg:order-2" : "auth-panel-shift-left lg:order-1"}`}>
+      <aside className={`relative isolate hidden min-h-[360px] flex-col justify-between overflow-hidden bg-[linear-gradient(145deg,#ff6a00_0%,#f04a22_45%,#b9365b_100%)] p-7 text-white sm:p-10 lg:flex lg:min-h-full lg:p-12 ${mode === "register" ? "auth-panel-shift-right lg:order-2" : "auth-panel-shift-left lg:order-1"}`}>
         <div aria-hidden="true" className="absolute -right-24 -top-20 -z-10 h-72 w-72 rounded-full bg-amber-300/45 blur-2xl" />
         <div aria-hidden="true" className="absolute -bottom-28 -left-20 -z-10 h-80 w-80 rounded-full bg-fuchsia-800/35 blur-3xl" />
         <div aria-hidden="true" className="absolute inset-0 -z-10 opacity-25 [background-image:radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:24px_24px]" />
