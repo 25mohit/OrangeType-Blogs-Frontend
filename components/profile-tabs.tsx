@@ -71,7 +71,7 @@ export default function ProfileTabs({ activeBlogTab, setActiveBlogTab, data, sel
                 />
               )}
               <span className="relative z-10">{tab.label}</span>
-              <span className={`relative z-10 ml-2 text-xs ${isActive ? "text-orange-700" : "text-stone-400"}`}>{tab.count}</span>
+              {tab.count > 0 && <span className={`relative z-10 ml-2 text-xs ${isActive ? "text-orange-700" : "text-stone-400"}`}>{tab.count}</span>}
             </button>
           );
         })}

@@ -58,6 +58,9 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
 
   const shareUrl = useMemo(() => getBlogUrl(slug), [slug]);
 
+  const likeLabel = reactionState.likesCount > 0 ? `Like (${reactionState.likesCount})` : "Like";
+  const favoriteLabel = reactionState.favoritesCount > 0 ? `Favorite (${reactionState.favoritesCount})` : "Favorite";
+
   async function handleLike() {
     const token = window.localStorage.getItem("orangetype_token");
 
@@ -167,7 +170,7 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
             } ${!reactionState.canReact ? "cursor-default opacity-80 hover:bg-rose-50 hover:text-rose-700" : ""}`}
         >
           <Heart className={`h-4 w-4 max-sm:h-3 max-sm:w-3 ${reactionState.isLiked ? "fill-current" : ""}`} />
-          {isLiking ? "Updating..." : `Like (${reactionState.likesCount})`}
+          {isLiking ? "Updating..." : likeLabel}
         </button>
         <button
           type="button"
@@ -181,7 +184,7 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
             } ${!reactionState.canReact ? "cursor-default opacity-80 hover:bg-amber-50 hover:text-amber-800" : ""}`}
         >
           <Star className={`h-4 w-4 max-sm:h-3 max-sm:w-3 ${reactionState.isFavorited ? "fill-current" : ""}`} />
-          {isFavoriting ? "Updating..." : `Favorite (${reactionState.favoritesCount})`}
+          {isFavoriting ? "Updating..." : favoriteLabel}
         </button>
 
         <button

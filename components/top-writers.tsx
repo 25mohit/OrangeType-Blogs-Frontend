@@ -25,7 +25,7 @@ export function TopWriters({ writers }: { writers: TopWriter[] }) {
                 <Avatar src={writer.avatar} name={writer.name} className="h-14 w-14" fallbackClassName="bg-orange-50 text-lg text-orange-700" />
                 <h3 className="mt-5 text-base font-bold text-stone-900 transition-colors group-hover:text-orange-700">{writer.name}</h3>
                 {writer.bio && <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-stone-600">{writer.bio}</p>}
-                <p className="mt-4 text-xs font-medium text-stone-500">{writer.blogCount} {writer.blogCount === 1 ? "story" : "stories"}</p>
+                {writer.blogCount > 0 && <p className="mt-4 text-xs font-medium text-stone-500">{writer.blogCount} {writer.blogCount === 1 ? "story" : "stories"}</p>}
                 {writer.createdAt && (
                   <p className="mt-1 text-xs text-stone-400">
                     Writing since <time dateTime={writer.createdAt}>{formatPublishedDate(writer.createdAt)}</time>

@@ -71,7 +71,7 @@ export function PublicFollowButton({ publicId, initialFollowers }: PublicFollowB
 
   return (
     <div className="flex flex-col items-start gap-3">
-      <p className="text-sm text-stone-600">{followersCount.toLocaleString()} {followersCount === 1 ? "follower" : "followers"}</p>
+      {followersCount > 0 && <p className="text-sm text-stone-600">{followersCount.toLocaleString()} {followersCount === 1 ? "follower" : "followers"}</p>}
       {canFollow && (
         <button
           type="button"

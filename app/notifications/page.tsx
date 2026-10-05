@@ -81,10 +81,12 @@ export default function NotificationsPage() {
               <h1 className="mt-2 font-display text-4xl font-bold tracking-[-0.03em] text-stone-950 sm:text-5xl">Notifications</h1>
               <p className="mt-3 text-base text-stone-600">Updates about your stories and the people you follow.</p>
             </div>
-            <div className="flex items-center gap-3 rounded-2xl bg-orange-50 px-4 py-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-100 text-orange-700"><Bell className="h-4 w-4" /></span>
-              <div><p className="text-lg font-bold text-stone-950">{unreadCount}</p><p className="text-xs text-stone-500">Unread</p></div>
-            </div>
+            {unreadCount > 0 && (
+              <div className="flex items-center gap-3 rounded-2xl bg-orange-50 px-4 py-3">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-100 text-orange-700"><Bell className="h-4 w-4" /></span>
+                <div><p className="text-lg font-bold text-stone-950">{unreadCount}</p><p className="text-xs text-stone-500">Unread</p></div>
+              </div>
+            )}
           </div>
 
           <div className="mt-10">
@@ -108,7 +110,7 @@ export default function NotificationsPage() {
                       />
                     )}
                     <span className="relative z-10">
-                      {option}{option === "unread" ? ` (${unreadCount})` : ""}
+                      {option}{option === "unread" && unreadCount > 0 ? ` (${unreadCount})` : ""}
                     </span>
                   </button>
                 );

@@ -132,7 +132,7 @@ function CommentItem({
               className={`inline-flex items-center gap-1.5 text-xs font-semibold transition-colors disabled:cursor-default ${comment.isLiked ? "text-rose-600" : "text-stone-500 hover:text-rose-600"}`}
             >
               <Heart aria-hidden="true" className={`h-3.5 w-3.5 ${comment.isLiked ? "fill-current" : ""}`} />
-              {likingCommentId === comment._id ? "Updating…" : `Like (${comment.likesCount})`}
+              {likingCommentId === comment._id ? "Updating..." : `Like${comment.likesCount > 0 ? ` (${comment.likesCount})` : ""}`}
             </button>
             {comment.depth < 9 && (
               <button
@@ -223,6 +223,8 @@ function CommentItem({
 export function BlogComments({ slug }: BlogCommentsProps) {
   const [comments, setComments] = useState<BlogComment[]>([]);
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(30);
+  const [totalComments, setTotalComments] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [sortOrder, setSortOrder] = useState<CommentSort>("newest");
   const toast = useToast();
@@ -238,11 +240,13 @@ export function BlogComments({ slug }: BlogCommentsProps) {
 
   const loadComments = useCallback(async (nextPage: number) => {
     const token = window.localStorage.getItem("orangetype_token");
-    const result = await getComments(slug, nextPage, 30, sortOrder, token);
+    const result = await getComments(slug, nextPage, pageSize, sortOrder, token);
     setComments(result.comments);
     setPage(result.page);
+    setPageSize(result.limit);
+    setTotalComments(result.total);
     setTotalPages(result.totalPages);
-  }, [slug, sortOrder]);
+  }, [pageSize, slug, sortOrder]);
 
   useEffect(() => {
     loadComments(1);
@@ -260,6 +264,12 @@ export function BlogComments({ slug }: BlogCommentsProps) {
   }, [comments]);
 
   const hasComments = useMemo(() => comments.length > 0, [comments]);
+
+  function selectCommentPageSize(nextPageSize: number) {
+    setPageSize(nextPageSize);
+    setPage(1);
+    setActiveReplyId(null);
+  }
 
   async function handleCommentSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -417,9 +427,16 @@ export function BlogComments({ slug }: BlogCommentsProps) {
             <div className="rounded-xl bg-stone-50 px-5 py-8 text-center text-sm text-stone-600">No comments yet. Start the conversation.</div>
           )}
         </div>
-        {totalPages > 1 && (
-          <PaginationControls currentPage={page} totalPages={totalPages} onPageChange={loadComments} className="mt-10" />
-        )}
+        <PaginationControls
+          currentPage={page}
+          totalPages={totalPages}
+          pageSize={pageSize}
+          totalItems={totalComments}
+          pageSizeOptions={[10, 20, 30]}
+          onPageChange={loadComments}
+          onPageSizeChange={selectCommentPageSize}
+          className="mt-10"
+        />
       </div>
     </section>
   );

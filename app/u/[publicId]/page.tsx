@@ -53,21 +53,27 @@ export default async function PublicProfilePage({
   searchParams,
 }: {
   params: Promise<{ publicId: string }>;
-  searchParams: Promise<{ page?: string; category?: string }>;
+  searchParams: Promise<{ page?: string; category?: string; limit?: string }>;
 }) {
   const { publicId } = await params;
   const query = await searchParams;
   const requestedPage = Math.max(1, Number.parseInt(query.page || "1", 10) || 1);
+  const requestedLimit = Math.min(50, Math.max(1, Number.parseInt(query.limit || "9", 10) || 9));
   const requestedCategory = String(query.category || "").trim();
   const profile = await getPublicProfile(publicId, {
     page: requestedPage,
-    limit: 9,
+    limit: requestedLimit,
     category: requestedCategory || undefined,
   });
 
   if (!profile) {
     notFound();
   }
+
+  const profileStats = [
+    { label: "Stories", value: profile.stats.published, formattedValue: String(profile.stats.published) },
+    { label: "Views", value: profile.stats.totalViews, formattedValue: profile.stats.totalViews.toLocaleString() }
+  ].filter((stat) => stat.value > 0);
 
   return (
     <section>
@@ -100,11 +106,12 @@ export default async function PublicProfilePage({
             )}
           </div>
           <div className="rounded-3xl bg-white/70 p-5 shadow-[0_12px_34px_rgba(28,25,23,0.07)]">
-            <div className="grid min-w-[220px] grid-cols-2 gap-6 text-sm text-stone-500">
-              <p><span className="block font-display text-3xl font-bold text-stone-950">{profile.stats.published}</span>Stories</p>
-              <p><span className="block font-display text-3xl font-bold text-stone-950">{profile.stats.totalViews.toLocaleString()}</span>Views</p>
-            </div>
-            <div className="mt-5">
+            {profileStats.length > 0 && (
+              <div className="grid min-w-[220px] grid-cols-2 gap-6 text-sm text-stone-500">
+                {profileStats.map((stat) => <p key={stat.label}><span className="block font-display text-3xl font-bold text-stone-950">{stat.formattedValue}</span>{stat.label}</p>)}
+              </div>
+            )}
+            <div className={profileStats.length > 0 ? "mt-5" : ""}>
             <PublicFollowButton publicId={profile.user.publicId} initialFollowers={profile.stats.followers} />
             </div>
           </div>
@@ -115,7 +122,7 @@ export default async function PublicProfilePage({
       <div className="page-shell"><Suspense fallback={<div className="my-12 min-h-[400px] animate-pulse rounded-3xl bg-stone-100" />}>
         <PublicProfileBlogs
           initialPosts={profile.posts}
-          initialPagination={profile.pagination || { page: 1, totalPages: 1, totalPosts: profile.posts.length, limit: 9 }}
+          initialPagination={profile.pagination || { page: 1, totalPages: 1, totalPosts: profile.posts.length, limit: requestedLimit }}
           availableCategories={profile.availableCategories || []}
           publicId={publicId}
           writerName={profile.user.name}
