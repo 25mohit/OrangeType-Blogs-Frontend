@@ -2,6 +2,7 @@ import { getAllAuthors, getPosts } from "@/lib/api";
 import { SectionHeading } from "@/components/section-heading";
 import Link from "next/link";
 import type { Metadata } from "next";
+import Image from "next/image";
 
 export const metadata: Metadata = {
   title: "Sitemap — Discover OrangeType",
@@ -28,7 +29,8 @@ export default async function SitemapPage() {
   ];
 
   return (
-    <section className="page-shell py-12 sm:py-20">
+    <section className="bg-[#f7f5f2] py-12 sm:py-20">
+      <div className="page-shell">
       <SectionHeading
         eyebrow="Directory"
         title="Platform Sitemap"
@@ -38,7 +40,7 @@ export default async function SitemapPage() {
       <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
         
         {/* Core Architecture */}
-        <div className="static-card p-6 sm:p-8 flex flex-col">
+        <div className="static-card flex flex-col bg-[#fff1e6] p-6 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-600 mb-4">Platform Map</p>
           <div className="flex flex-col gap-3">
             {navigationLinks.map((link) => (
@@ -55,7 +57,7 @@ export default async function SitemapPage() {
         </div>
 
         {/* Deep Categorization */}
-        <div className="static-card p-6 sm:p-8 flex flex-col">
+        <div className="static-card flex flex-col bg-[#edf7f2] p-6 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-600 mb-4">Writing Subjects</p>
           {categories.length > 0 ? (
             <div className="flex flex-col gap-3">
@@ -76,7 +78,7 @@ export default async function SitemapPage() {
         </div>
 
         {/* Content Creators */}
-        <div className="static-card p-6 sm:p-8 flex flex-col">
+        <div className="static-card flex flex-col bg-[#f1efff] p-6 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-600 mb-4">Active Creators</p>
           {authors.length > 0 ? (
             <div className="flex flex-col gap-3">
@@ -87,7 +89,7 @@ export default async function SitemapPage() {
                   className="group flex items-center gap-3 text-slate-600 hover:text-brand font-medium transition-colors text-sm"
                 >
                   {author.avatar ? (
-                    <img src={author.avatar} alt={author.name} className="h-5 w-5 rounded-md object-cover" />
+                    <Image src={author.avatar} alt={author.name} width={20} height={20} className="h-5 w-5 rounded-md object-cover" />
                   ) : (
                     <div className="h-5 w-5 rounded-md bg-slate-100 flex items-center justify-center text-[8px] font-bold text-slate-500">
                       {author.name.slice(0, 1)}
@@ -117,7 +119,7 @@ export default async function SitemapPage() {
               <Link 
                 key={post._id} 
                 href={`/blog/${post.slug}`}
-                className="group p-3 rounded-xl border border-slate-100 hover:border-brand/20 bg-slate-50/30 hover:bg-white transition-all duration-300 flex flex-col justify-between"
+              className="group flex flex-col justify-between rounded-xl bg-[#f7f5f2] p-4 transition-colors duration-300 hover:bg-[#fff1e6]"
               >
                 <div>
                   <p className="text-xs font-bold text-orange-600 mb-1">{post.category || "Uncategorized"}</p>
@@ -125,7 +127,7 @@ export default async function SitemapPage() {
                     {post.title}
                   </h3>
                 </div>
-                <div className="mt-3 flex items-center gap-2 pt-2 border-t border-slate-100/60">
+                <div className="mt-3 flex items-center gap-2 pt-2">
                   <span className="text-[10px] text-slate-400 font-medium">By {post.author.name}</span>
                 </div>
               </Link>
@@ -144,6 +146,7 @@ export default async function SitemapPage() {
             </Link>
           </div>
         )}
+      </div>
       </div>
     </section>
   );

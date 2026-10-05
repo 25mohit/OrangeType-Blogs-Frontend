@@ -286,8 +286,13 @@ export async function schedulePost(slug: string, token: string, publishAt: strin
   return parseJsonResponse(response);
 }
 
-export async function getComments(slug: string, page = 1, limit = 30): Promise<CommentsResponse> {
-  const response = await fetch(`${API_BASE}/blogs/${slug}/comments?page=${page}&limit=${limit}`, {
+export async function getComments(
+  slug: string,
+  page = 1,
+  limit = 30,
+  sort: "newest" | "oldest" = "newest"
+): Promise<CommentsResponse> {
+  const response = await fetch(`${API_BASE}/blogs/${slug}/comments?page=${page}&limit=${limit}&sort=${sort}`, {
     cache: "no-store"
   });
 

@@ -2,32 +2,52 @@ import { SectionHeading } from "@/components/section-heading";
 import { getPaginatedPosts } from "@/lib/api";
 import type { Metadata } from "next";
 import LatestPostsBlogs from "@/components/latest-posts-blogs";
+import { Suspense } from "react";
 
 export const metadata: Metadata = {
   title: "Latest Posts",
   description: "Browse all latest blogs from the OrangeType community."
 };
 
-export default async function LatestPostsPage() {
-  const data = await getPaginatedPosts({ page: 1, limit: 9 });
+export default async function LatestPostsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string; category?: string }>;
+}) {
+  const params = await searchParams;
+  const requestedPage = Math.max(1, Number.parseInt(params.page || "1", 10) || 1);
+  const requestedCategory = String(params.category || "").trim();
+  const data = await getPaginatedPosts({
+    page: requestedPage,
+    limit: 9,
+    category: requestedCategory || undefined,
+  });
 
   const posts = data?.posts || [];
   const pagination = data?.pagination || { page: 1, totalPages: 1, totalPosts: posts.length, limit: 9 };
   const availableCategories = data?.availableCategories || [];
 
   return (
-    <section className="page-shell py-10">
-      <SectionHeading
-        eyebrow="Latest posts"
-        title="All latest blogs"
-        description="Newest writing from contributors across typing, software, productivity, and computer workflows."
-      />
-
-      <LatestPostsBlogs
-        initialPosts={posts}
-        initialPagination={pagination}
-        availableCategories={availableCategories}
-      />
+    <section>
+      <div className="bg-[#f5f1eb] py-12 sm:py-16">
+        <div className="page-shell">
+          <SectionHeading
+            eyebrow="Latest stories"
+            title="New ideas from people doing the work"
+            description="Practical guides, considered opinions, and lessons shared by the OrangeType community."
+          />
+        </div>
+      </div>
+      <div className="page-shell py-10 sm:py-14">
+        <Suspense fallback={<div className="min-h-[400px] animate-pulse rounded-3xl bg-stone-100" />}>
+          <LatestPostsBlogs
+            initialPosts={posts}
+            initialPagination={pagination}
+            availableCategories={availableCategories}
+            initialCategory={requestedCategory}
+          />
+        </Suspense>
+      </div>
     </section>
   );
 }

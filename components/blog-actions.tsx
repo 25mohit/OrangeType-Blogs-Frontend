@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Heart, Link2, Share2, Star } from "lucide-react";
 import { getBlogReactions, toggleBlogFavorite, toggleBlogLike, type BlogReactionState } from "@/lib/api";
+import { useToast } from "@/components/toast-provider";
 
 type BlogActionsProps = {
   slug: string;
@@ -11,7 +12,7 @@ type BlogActionsProps = {
 };
 
 const baseButtonClass =
-  "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm max-sm:text-xs max-sm:gap-1 max-sm:py-1.5 max-sm:px-3 font-semibold transition disabled:pointer-events-none disabled:opacity-60";
+  "inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm max-sm:text-xs max-sm:gap-1 max-sm:px-3 font-semibold transition-colors disabled:pointer-events-none disabled:opacity-60";
 
 function getBlogUrl(slug: string) {
   if (typeof window === "undefined") {
@@ -29,7 +30,7 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
     isFavorited: false,
     canReact: true
   });
-  const [message, setMessage] = useState("");
+  const toast = useToast();
   const [isLiking, setIsLiking] = useState(false);
   const [isFavoriting, setIsFavoriting] = useState(false);
   const likeLockRef = useRef(false);
@@ -61,12 +62,12 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
     const token = window.localStorage.getItem("orangetype_token");
 
     if (!token) {
-      setMessage("Please login to like this blog.");
+      toast.info("Please sign in to like this blog.");
       return;
     }
 
     if (reactionState.canReact === false) {
-      setMessage("You cannot like your own blog.");
+      toast.info("You cannot like your own blog.");
       return;
     }
 
@@ -76,13 +77,13 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
 
     likeLockRef.current = true;
     setIsLiking(true);
-    setMessage("");
 
     try {
       const state = await toggleBlogLike(slug, token);
       setReactionState(state);
+      toast.success(state.isLiked ? "Blog liked." : "Like removed.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to update like.");
+      toast.error(error instanceof Error ? error.message : "Unable to update like.");
     } finally {
       likeLockRef.current = false;
       setIsLiking(false);
@@ -93,12 +94,12 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
     const token = window.localStorage.getItem("orangetype_token");
 
     if (!token) {
-      setMessage("Please login to save this blog as favorite.");
+      toast.info("Please sign in to save this blog.");
       return;
     }
 
     if (reactionState.canReact === false) {
-      setMessage("You cannot favorite your own blog.");
+      toast.info("You cannot favorite your own blog.");
       return;
     }
 
@@ -108,13 +109,13 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
 
     favoriteLockRef.current = true;
     setIsFavoriting(true);
-    setMessage("");
 
     try {
       const state = await toggleBlogFavorite(slug, token);
       setReactionState(state);
+      toast.success(state.isFavorited ? "Saved to favorites." : "Removed from favorites.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to update favorite.");
+      toast.error(error instanceof Error ? error.message : "Unable to update favorite.");
     } finally {
       favoriteLockRef.current = false;
       setIsFavoriting(false);
@@ -124,9 +125,9 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
   async function handleCopyLink() {
     try {
       await navigator.clipboard.writeText(shareUrl);
-      setMessage("Blog link copied.");
+      toast.success("Blog link copied.");
     } catch {
-      setMessage("Unable to copy link on this browser.");
+      toast.error("Unable to copy link on this browser.");
     }
   }
 
@@ -141,7 +142,7 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
           title: "OrangeType Blog",
           url: shareUrl
         });
-        setMessage("Shared successfully.");
+        toast.success("Shared successfully.");
         return;
       } catch {
         // If user cancels share, keep silent.
@@ -162,11 +163,11 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
                 onClick={handleLike}
                 disabled={isLiking}
                 className={`${baseButtonClass} ${reactionState.isLiked
-                  ? "border-brand bg-brand/10 text-brand"
-                  : "border-slate-300 bg-white text-slate-700 hover:border-brand hover:text-brand"
+                  ? "bg-rose-100 text-rose-800"
+                  : "bg-rose-50 text-rose-700 hover:bg-rose-100 hover:text-rose-800"
                   }`}
               >
-                <Heart className={`h-4 w-4 max-sm:h-3 max-sm:w-3 ${reactionState.isLiked ? "fill-orange" : ""}`} />
+                <Heart className={`h-4 w-4 max-sm:h-3 max-sm:w-3 ${reactionState.isLiked ? "fill-current" : ""}`} />
                 {isLiking ? "Updating..." : `Like (${reactionState.likesCount})`}
               </button>
               <button
@@ -174,11 +175,11 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
                 onClick={handleFavorite}
                 disabled={isFavoriting}
                 className={`${baseButtonClass} ${reactionState.isFavorited
-                  ? "border-brand bg-brand/10 text-brand"
-                  : "border-slate-300 bg-white text-slate-700 hover:border-brand hover:text-brand"
+                  ? "bg-amber-100 text-amber-900"
+                  : "bg-amber-50 text-amber-800 hover:bg-amber-100 hover:text-amber-900"
                   }`}
               >
-                <Star className={`h-4 w-4 max-sm:h-3 max-sm:w-3 ${reactionState.isFavorited ? "fill-orange" : ""}`} />
+                <Star className={`h-4 w-4 max-sm:h-3 max-sm:w-3 ${reactionState.isFavorited ? "fill-current" : ""}`} />
                 {isFavoriting ? "Updating..." : `Favorite (${reactionState.favoritesCount})`}
               </button>
             </>
@@ -188,7 +189,7 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
         <button
           type="button"
           onClick={handleShare}
-          className={`${baseButtonClass} border-slate-300 bg-white text-slate-700 hover:border-brand hover:text-orange`}
+          className={`${baseButtonClass} bg-sky-50 text-sky-800 hover:bg-sky-100 hover:text-sky-900`}
         >
           <Share2 className="h-4 w-4 max-sm:h-3 max-sm:w-3" />
           Share
@@ -196,13 +197,12 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
         <button
           type="button"
           onClick={handleCopyLink}
-          className={`${baseButtonClass} border-slate-300 bg-white text-slate-700 hover:border-brand hover:text-orange`}
+          className={`${baseButtonClass} bg-violet-50 text-violet-800 hover:bg-violet-100 hover:text-violet-900`}
         >
           <Link2 className="h-4 w-4 max-sm:h-3 max-sm:w-3" />
           Copy Link
         </button>
       </div>
-      {message && <p className="mt-3 text-sm text-slate-600">{message}</p>}
     </div>
   );
 }

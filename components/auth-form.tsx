@@ -3,9 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { Chrome, Github, Gitlab } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { getProviders, signIn, signOut, useSession } from "next-auth/react";
 import { loginUser, registerUser, socialLogin } from "@/lib/api";
+import { useToast } from "@/components/toast-provider";
+import { AuthProviderIcon } from "@/components/auth-provider-icon";
+import { PasswordField } from "@/components/password-field";
 
 type AuthFormProps = {
   mode: "login" | "register";
@@ -14,9 +17,9 @@ type AuthFormProps = {
 type SocialProvider = "google" | "github" | "gitlab";
 
 const socialProviderOptions = [
-  { id: "google" as const, label: "Google", Icon: Chrome },
-  { id: "github" as const, label: "GitHub", Icon: Github },
-  { id: "gitlab" as const, label: "GitLab", Icon: Gitlab }
+  { id: "google" as const, label: "Google", Icon: AuthProviderIcon },
+  { id: "github" as const, label: "GitHub", Icon: AuthProviderIcon },
+  { id: "gitlab" as const, label: "GitLab", Icon: AuthProviderIcon }
 ];
 
 export function AuthForm({ mode }: AuthFormProps) {
@@ -26,8 +29,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     email: "",
     password: ""
   });
-  const [submitted, setSubmitted] = useState(false);
-  const [message, setMessage] = useState("");
+  const toast = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [socialLoading, setSocialLoading] = useState<SocialProvider | null>(null);
   const [availableSocialProviders, setAvailableSocialProviders] = useState<SocialProvider[]>([]);
@@ -59,8 +61,6 @@ export function AuthForm({ mode }: AuthFormProps) {
 
       socialExchangeRef.current = true;
       setIsSubmitting(true);
-      setSubmitted(false);
-      setMessage("");
 
       try {
         const result = await socialLogin({
@@ -74,28 +74,25 @@ export function AuthForm({ mode }: AuthFormProps) {
         if (result.authenticated) {
           window.localStorage.setItem("orangetype_token", "cookie");
           window.dispatchEvent(new Event("orangetype-auth-change"));
-          setSubmitted(true);
-          setMessage("Social login successful. Redirecting to homepage...");
+          toast.success("Social login successful. Redirecting…");
           window.setTimeout(() => {
             router.push("/");
           }, 600);
           return;
         }
 
-        setSubmitted(true);
-        setMessage(result.message || "Social login completed.");
+        toast.info(result.message || "Social login completed.");
       } catch (error) {
         await signOut({ redirect: false });
         socialExchangeRef.current = false;
-        setSubmitted(true);
-        setMessage(error instanceof Error ? error.message : "Social login could not be completed.");
+        toast.error(error instanceof Error ? error.message : "Social login could not be completed.");
         setIsSubmitting(false);
         setSocialLoading(null);
       }
     }
 
     exchangeSocialSession();
-  }, [data, router, status]);
+  }, [data, router, status, toast]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -105,21 +102,17 @@ export function AuthForm({ mode }: AuthFormProps) {
     }
 
     if (mode === "register" && !formData.name.trim()) {
-      setSubmitted(true);
-      setMessage("Please enter your full name.");
+      toast.info("Please enter your full name.");
       return;
     }
 
     if (!formData.email.trim() || !formData.password.trim()) {
-      setSubmitted(true);
-      setMessage("Please enter your email and password.");
+      toast.info("Please enter your email and password.");
       return;
     }
 
     submitLockRef.current = true;
     setIsSubmitting(true);
-    setSubmitted(false);
-    setMessage("");
     let keepLocked = false;
 
     try {
@@ -134,8 +127,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 
       if (result.authenticated || result.registered) {
         if (mode === "register" && result.registered) {
-          setSubmitted(true);
-          setMessage("Registration successful. Redirecting to login...");
+          toast.success("Registration successful. Redirecting to sign in…");
           keepLocked = true;
           window.setTimeout(() => {
             router.push("/login");
@@ -143,20 +135,17 @@ export function AuthForm({ mode }: AuthFormProps) {
         } else {
           window.localStorage.setItem("orangetype_token", "cookie");
           window.dispatchEvent(new Event("orangetype-auth-change"));
-          setSubmitted(true);
-          setMessage("Login successful. Redirecting to homepage...");
+          toast.success("Login successful. Redirecting…");
           keepLocked = true;
           window.setTimeout(() => {
             router.push("/");
           }, 700);
         }
       } else {
-        setSubmitted(true);
-        setMessage(result.message || "Request completed.");
+        toast.info(result.message || "Request completed.");
       }
     } catch (error) {
-      setSubmitted(true);
-      setMessage(error instanceof Error ? error.message : "API is not reachable yet. Start the backend server and try again.");
+      toast.error(error instanceof Error ? error.message : "Unable to complete the request right now.");
     } finally {
       if (!keepLocked) {
         submitLockRef.current = false;
@@ -170,111 +159,136 @@ export function AuthForm({ mode }: AuthFormProps) {
       socialExchangeRef.current = false;
       setSocialLoading(provider);
       setIsSubmitting(true);
-      setSubmitted(false);
-      setMessage("");
       await signIn(provider, { redirect: false });
     } catch (error) {
       console.error(error);
-      setSubmitted(true);
-      setMessage("Social login failed");
+      toast.error("Social login failed.");
       setIsSubmitting(false);
       setSocialLoading(null);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="section-card mx-auto max-w-xl space-y-5 p-8">
-      <div>
-        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-brand">
-          {mode === "login" ? "Welcome back" : "Join the community"}
-        </p>
-        <h1 className="mt-3 font-display text-4xl font-semibold text-ink">
-          {mode === "login" ? "Login to OrangeType Blogs" : "Create your account"}
-        </h1>
-      </div>
-      {availableSocialProviders.length > 0 && (
-        <div className="grid gap-3 sm:grid-cols-3">
-          {socialProviderOptions
-            .filter(({ id }) => availableSocialProviders.includes(id))
-            .map(({ id, label, Icon }) => (
-              <button
-                key={id}
-                type="button"
-                disabled={isSubmitting}
-                onClick={() => handleSocialLogin(id)}
-                className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand disabled:pointer-events-none disabled:opacity-60"
-              >
-                <Icon className="h-4 w-4" />
-                {socialLoading === id ? "Opening..." : label}
-              </button>
-            ))}
+    <div className="mx-auto grid w-full max-w-6xl overflow-hidden rounded-[1.25rem] bg-white shadow-[0_30px_90px_rgba(76,45,22,0.13)] lg:min-h-[690px] lg:grid-cols-[0.94fr_1.06fr]">
+      <aside className={`relative isolate flex min-h-[360px] flex-col justify-between overflow-hidden bg-[linear-gradient(145deg,#ff6a00_0%,#f04a22_45%,#b9365b_100%)] p-7 text-white sm:p-10 lg:min-h-full lg:p-12 ${mode === "register" ? "auth-panel-shift-right lg:order-2" : "auth-panel-shift-left lg:order-1"}`}>
+        <div aria-hidden="true" className="absolute -right-24 -top-20 -z-10 h-72 w-72 rounded-full bg-amber-300/45 blur-2xl" />
+        <div aria-hidden="true" className="absolute -bottom-28 -left-20 -z-10 h-80 w-80 rounded-full bg-fuchsia-800/35 blur-3xl" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 opacity-25 [background-image:radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:24px_24px]" />
+
+        <p className="text-xs font-bold uppercase tracking-[0.24em] text-white/75">OrangeType · Writer workspace</p>
+
+        <div className="my-10 max-w-md lg:my-14">
+          <p className="text-xs font-bold uppercase tracking-[0.24em] text-orange-100">A home for useful ideas</p>
+          <h2 className="mt-5 font-display text-[2.75rem] font-bold leading-[0.98] tracking-[-0.04em] text-white sm:text-5xl lg:text-[3.5rem]">
+            {mode === "login" ? "Pick up where your writing left off." : "Turn what you know into something useful."}
+          </h2>
+          <p className="mt-6 max-w-sm text-base leading-7 text-orange-50/90">
+            {mode === "login"
+              ? "Your drafts, published stories, readers, and writing workspace are ready for you."
+              : "Publish thoughtful stories, build a writer profile, and meet readers who care about practical work."}
+          </p>
         </div>
-      )}
-      <div className="flex items-center gap-4">
-        <div className="h-px flex-1 bg-slate-200" />
-        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">or continue with email</span>
-        <div className="h-px flex-1 bg-slate-200" />
-      </div>
-      {mode === "register" && (
-        <label className="block">
-          <span className="mb-2 block text-sm font-medium text-slate-700">Full Name</span>
-          <input
+
+        <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-white/90">
+          {['Focused editor', 'Public profile', 'Reader insights'].map((item) => (
+            <span key={item} className="inline-flex items-center gap-2">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/[0.18]"><Check className="h-3 w-3" /></span>
+              {item}
+            </span>
+          ))}
+        </div>
+      </aside>
+
+      <div className={`flex items-center bg-white px-6 py-10 sm:px-12 lg:px-16 lg:py-14 ${mode === "register" ? "auth-panel-shift-left lg:order-1" : "auth-panel-shift-right lg:order-2"}`}>
+        <form onSubmit={handleSubmit} className="mx-auto w-full max-w-md space-y-5">
+          <div className="mb-8">
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-600">
+              {mode === "login" ? "Writer access" : "New writer"}
+            </p>
+            <h1 className="mt-3 font-display text-4xl font-bold tracking-[-0.035em] text-stone-950 sm:text-5xl">
+              {mode === "login" ? "Welcome back." : "Create your account."}
+            </h1>
+            <p className="mt-3 text-sm leading-6 text-stone-500">
+              {mode === "login" ? "Sign in to continue to your OrangeType workspace." : "It takes less than a minute to start your writing space."}
+            </p>
+          </div>
+
+          {availableSocialProviders.length > 0 && (
+            <div className="grid gap-3 sm:grid-cols-3">
+              {socialProviderOptions
+                .filter(({ id }) => availableSocialProviders.includes(id))
+                .map(({ id, label, Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={() => handleSocialLogin(id)}
+                    className="flex min-h-12 items-center justify-center gap-2 rounded-lg bg-stone-100 px-3 text-sm font-semibold text-stone-700 transition-colors hover:bg-orange-50 hover:text-orange-800 disabled:pointer-events-none disabled:opacity-60"
+                  >
+                    <Icon provider={id} className="h-[18px] w-[18px]" />
+                    {socialLoading === id ? "Opening..." : label}
+                  </button>
+                ))}
+            </div>
+          )}
+
+          {availableSocialProviders.length > 0 && (
+            <p className="text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-400">or use your email</p>
+          )}
+
+          {mode === "register" && (
+            <label className="block">
+              <span className="mb-2 block text-sm font-semibold text-stone-700">Full name</span>
+              <input
+                required
+                autoComplete="name"
+                value={formData.name}
+                onChange={(event) => setFormData((current) => ({ ...current, name: event.target.value }))}
+                className="field-control min-h-[52px]"
+                placeholder="How readers will know you"
+              />
+            </label>
+          )}
+
+          <label className="block">
+            <span className="mb-2 block text-sm font-semibold text-stone-700">Email address</span>
+            <input
+              type="email"
+              required
+              autoComplete="email"
+              value={formData.email}
+              onChange={(event) => setFormData((current) => ({ ...current, email: event.target.value }))}
+              className="field-control min-h-[52px]"
+              placeholder="you@example.com"
+            />
+          </label>
+
+          <PasswordField
+            label="Password"
+            labelAction={mode === "login" ? (
+              <Link href="/forgot-password" className="text-sm font-medium text-orange-700 transition-colors hover:text-stone-950">Forgot password?</Link>
+            ) : undefined}
             required
-            value={formData.name}
-            onChange={(event) => setFormData((current) => ({ ...current, name: event.target.value }))}
-            className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
+            autoComplete={mode === "login" ? "current-password" : "new-password"}
+            value={formData.password}
+            onChange={(event) => setFormData((current) => ({ ...current, password: event.target.value }))}
+            className="min-h-[52px]"
+            placeholder="Enter your password"
           />
-        </label>
-      )}
-      <label className="block">
-        <span className="mb-2 block text-sm font-medium text-slate-700">Email</span>
-        <input
-          type="email"
-          required
-          value={formData.email}
-          onChange={(event) => setFormData((current) => ({ ...current, email: event.target.value }))}
-          className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
-        />
-      </label>
-      <label className="block">
-        <span className="mb-2 block text-sm font-medium text-slate-700">Password</span>
-        <input
-          type="password"
-          required
-          value={formData.password}
-          onChange={(event) => setFormData((current) => ({ ...current, password: event.target.value }))}
-          className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none focus:border-brand"
-        />
-      </label>
-      {mode === "login" && (
-        <p className="text-right text-sm text-slate-600">
-          Forgot your password?{" "}
-          <Link href="/forgot-password" className="font-semibold text-brand transition hover:text-ink">
-            Reset it
-          </Link>
-        </p>
-      )}
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        className="w-full rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {isSubmitting ? (mode === "login" ? "Logging in..." : "Registering...") : mode === "login" ? "Login" : "Register"}
-      </button>
-      {submitted && (
-        <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-          {message}
-        </p>
-      )}
-      <p className="text-center text-sm text-slate-600">
-        {mode === "login" ? "Don't have an account?" : "Already have an account?"}{" "}
-        <Link
-          href={mode === "login" ? "/register" : "/login"}
-          className="font-semibold text-brand transition hover:text-ink"
-        >
-          {mode === "login" ? "Register" : "Login"}
-        </Link>
-      </p>
-    </form>
+
+          <button type="submit" disabled={isSubmitting} className="group flex min-h-[52px] w-full items-center justify-center gap-2 rounded-lg bg-orange-600 px-6 text-sm font-bold text-white transition-colors hover:bg-orange-700 disabled:pointer-events-none disabled:opacity-60">
+            {isSubmitting ? (mode === "login" ? "Signing in..." : "Creating account...") : mode === "login" ? "Continue to workspace" : "Create writer account"}
+            {!isSubmitting && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
+          </button>
+
+          <p className="pt-2 text-center text-sm text-stone-600">
+            {mode === "login" ? "New to OrangeType?" : "Already have an account?"}{" "}
+            <Link href={mode === "login" ? "/register" : "/login"} className="font-bold text-orange-700 transition hover:text-stone-950">
+              {mode === "login" ? "Create an account" : "Sign in"}
+            </Link>
+          </p>
+        </form>
+      </div>
+    </div>
   );
 }

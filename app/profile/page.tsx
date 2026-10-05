@@ -1,23 +1,21 @@
 "use client";
 
-import Link from "next/link";
-import { Dribbble, Github, Gitlab, Globe, Instagram, Linkedin, Twitter } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
-import moment from "moment";
 import { ProfilePageSrOnlySupplement } from "@/components/seo-sr-only-supplements";
-import { getCategories, getProfile, schedulePost, toggleBlogFavorite, toggleFollow, updateBlogStatus } from "@/lib/api";
-import { BlogPost, Category, ProfileResponse } from "@/lib/types";
+import { getProfile } from "@/lib/api";
+import { ProfileResponse } from "@/lib/types";
 import ProfileTabs from "@/components/profile-tabs";
 import ProfileFollowing from "@/components/profile-following";
 import ProfileFavorites from "@/components/profile-favorites";
 import ProfileLeftSide from "@/components/profile-left-side";
 import BlogGroup from "@/components/blog-group";
 import ProfileScheduled from "@/components/profile-scheduled";
-
-const buttonClassForSmallScreen = 'max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit'
+import { PaginationControls } from "@/components/pagination-controls";
+import { BookOpenText, Heart, Users } from "lucide-react";
+import { motion } from "framer-motion";
 type BlogTab = "draft" | "scheduled" | "published" | "inactive";
+type ProfileSection = "blogs" | "following" | "favorites";
 
 function getTabFromParam(value: string | null): BlogTab | null {
   if (value === "draft" || value === "scheduled" || value === "published" || value === "inactive") {
@@ -38,6 +36,7 @@ export default function ProfilePage() {
   const [activeBlogTab, setActiveBlogTab] = useState<BlogTab>("published");
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [currentPage, setCurrentPage] = useState<number>(1);
+  const [activeSection, setActiveSection] = useState<ProfileSection>("blogs");
 
   useEffect(() => {
     const storedToken = window.localStorage.getItem("orangetype_token");
@@ -78,19 +77,54 @@ export default function ProfilePage() {
       return;
     }
 
-    const tabFromUrl = getTabFromParam(new URLSearchParams(window.location.search).get("tab"));
+    const syncFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      const tabFromUrl = getTabFromParam(params.get("tab"));
+      const section = params.get("section");
+      setActiveBlogTab(tabFromUrl || "published");
+      setSelectedCategory(params.get("category") || "");
+      setCurrentPage(Math.max(1, Number.parseInt(params.get("page") || "1", 10) || 1));
+      setActiveSection(section === "following" || section === "favorites" ? section : "blogs");
+    };
 
-    if (tabFromUrl) {
-      setActiveBlogTab(tabFromUrl);
-    }
+    syncFromUrl();
+    window.addEventListener("popstate", syncFromUrl);
+    return () => window.removeEventListener("popstate", syncFromUrl);
   }, []);
+
+  function updateProfileUrl(updates: Record<string, string | null>) {
+    const params = new URLSearchParams(window.location.search);
+    Object.entries(updates).forEach(([key, value]) => {
+      if (value) params.set(key, value);
+      else params.delete(key);
+    });
+    const query = params.toString();
+    router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
+
+  function selectSection(section: ProfileSection) {
+    setActiveSection(section);
+    updateProfileUrl({ section: section === "blogs" ? null : section });
+  }
+
+  function selectPage(page: number) {
+    setCurrentPage(page);
+    updateProfileUrl({ page: page > 1 ? String(page) : null });
+    document.getElementById("profile-blog-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   const scheduled = useMemo(() => data?.posts.filter((post) => post.status === "scheduled") || [], [data]);
 
   if (loading && !data) {
     return (
-      <section className="page-shell py-14 max-sm:py-7">
-        <div className="section-card p-8 text-sm text-slate-600">Loading your profile...</div>
+      <section className="min-h-[70vh] bg-white">
+        <div className="bg-stone-950">
+          <div className="page-shell animate-pulse py-16">
+            <div className="h-4 w-36 rounded bg-stone-700" />
+            <div className="mt-5 h-12 w-72 max-w-full rounded bg-stone-800" />
+            <div className="mt-5 h-5 w-[32rem] max-w-full rounded bg-stone-800" />
+          </div>
+        </div>
       </section>
     );
   }
@@ -103,105 +137,84 @@ export default function ProfilePage() {
     );
   }
 
-  const currentTabCount = activeBlogTab === "published" ? (data?.stats?.published || 0) :
-    activeBlogTab === "draft" ? (data?.stats?.drafts || 0) :
-      activeBlogTab === "scheduled" ? (data?.stats?.scheduled || 0) :
-        (data?.stats?.inactive || 0);
+  const profileSections = [
+    { id: "blogs" as const, label: "Stories", count: (data.stats.published || 0) + (data.stats.drafts || 0) + (data.stats.scheduled || 0) + (data.stats.inactive || 0), Icon: BookOpenText },
+    { id: "favorites" as const, label: "Saved", count: data.favoritePosts.length, Icon: Heart },
+    { id: "following" as const, label: "Following", count: data.followingUsers.length, Icon: Users },
+  ];
 
   return (
-    <section className="page-shell py-14 max-sm:py-7">
-      <div className="grid gap-8 lg:grid-cols-[320px_1fr] lg:items-start">
+    <section className="bg-white">
+      <div className="bg-stone-950">
         <ProfileLeftSide data={data} />
-        <div className={`space-y-6 transition-opacity duration-300 ${loading ? "opacity-50 pointer-events-none" : ""}`}>
-          {error && <div className="section-card p-4 text-sm text-rose-700">{error}</div>}
-          <ProfileTabs
-            activeBlogTab={activeBlogTab}
-            setActiveBlogTab={setActiveBlogTab}
-            data={data}
-            buttonClassForSmallScreen={buttonClassForSmallScreen}
-            currentTabCount={currentTabCount}
-            selectedCategory={selectedCategory}
-            setSelectedCategory={setSelectedCategory}
-            setCurrentPage={setCurrentPage}
-          />
-          {activeBlogTab === "scheduled" ? (
-            <ProfileScheduled
-              posts={scheduled}
-              token={token}
-              setError={setError}
-              loadProfileData={loadProfileData}
-            />
-          ) : (
-            <BlogGroup
-              title={activeBlogTab === "draft" ? "Draft Blogs" : activeBlogTab === "published" ? "Published Blogs" : "Inactive Blogs"}
-              description={
-                activeBlogTab === "draft"
-                  ? "Continue editing or publish drafts from preview."
-                  : activeBlogTab === "published"
-                    ? "These blogs are live and visible publicly on the platform."
-                    : "These blogs are stored but not currently active on the public site."
-              }
-              posts={data?.posts || []}
-              emptyText={
-                activeBlogTab === "draft"
-                  ? "You have no draft blogs yet."
-                  : activeBlogTab === "published"
-                    ? "You have not published any blogs yet."
-                    : "You have no inactive blogs."
-              }
-              token={token}
-              loadProfileData={loadProfileData}
-              setError={setError}
-            />
-          )}
+      </div>
 
-          {data.pagination && data.pagination.totalPages > 1 && (
-            <div className="flex items-center justify-center gap-4 mt-8 py-4 bg-white rounded-2xl border border-slate-100 shadow-sm">
+      <div className="page-shell py-10 sm:py-14">
+        <div>
+          {error && <div className="mb-6 bg-rose-50 px-5 py-4 text-sm text-rose-700">{error}</div>}
+          <nav aria-label="Workspace sections" className="flex w-fit max-w-full items-center gap-1.5 overflow-x-auto">
+            {profileSections.map(({ id, label, count, Icon }) => (
               <button
-                onClick={() => {
-                  setCurrentPage((p) => Math.max(1, p - 1));
-                  if (typeof window !== "undefined") {
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }
-                }}
-                disabled={currentPage === 1}
-                className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand disabled:opacity-40 disabled:pointer-events-none"
+                key={id}
+                type="button"
+                onClick={() => selectSection(id)}
+                aria-current={activeSection === id ? "page" : undefined}
+                className={`relative flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-3.5 text-left transition-colors ${activeSection === id ? "text-stone-950" : "text-stone-400 hover:text-stone-700"}`}
               >
-                Previous
+                {activeSection === id && (
+                  <motion.span
+                    layoutId="profile-section-active"
+                    className="absolute inset-0 rounded-xl bg-orange-100/80"
+                    transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.75 }}
+                  />
+                )}
+                <Icon className="relative z-10 h-4 w-4" />
+                <span className="relative z-10 text-sm font-bold">{label}</span>
+                <span className={`relative z-10 text-xs font-medium ${activeSection === id ? "text-orange-700" : "text-stone-400"}`}>{count}</span>
               </button>
-              <span className="text-sm font-semibold text-slate-600">
-                Page {currentPage} of {data.pagination.totalPages}
-              </span>
-              <button
-                onClick={() => {
-                  setCurrentPage((p) => Math.min(data.pagination!.totalPages, p + 1));
-                  if (typeof window !== "undefined") {
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }
-                }}
-                disabled={currentPage === data.pagination.totalPages}
-                className="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand disabled:opacity-40 disabled:pointer-events-none"
-              >
-                Next
-              </button>
-            </div>
+            ))}
+          </nav>
+
+          {activeSection === "blogs" && (
+            <>
+              <ProfileTabs
+                activeBlogTab={activeBlogTab}
+                setActiveBlogTab={setActiveBlogTab}
+                data={data}
+                selectedCategory={selectedCategory}
+                setSelectedCategory={setSelectedCategory}
+                setCurrentPage={setCurrentPage}
+              />
+              <div id="profile-blog-results" className={`scroll-mt-28 transition-opacity duration-200 ${loading ? "pointer-events-none opacity-55" : ""}`} aria-busy={loading}>
+                {activeBlogTab === "scheduled" ? (
+                  <ProfileScheduled posts={scheduled} token={token} loadProfileData={loadProfileData} />
+                ) : (
+                  <BlogGroup
+                    title={activeBlogTab === "draft" ? "Draft stories" : activeBlogTab === "published" ? "Published stories" : "Inactive stories"}
+                    description={activeBlogTab === "draft" ? "Continue writing before these stories meet their readers." : activeBlogTab === "published" ? "Your live work, organized for quick review and management." : "Stories kept off your public profile until you are ready to restore them."}
+                    posts={data?.posts || []}
+                    emptyText={activeBlogTab === "draft" ? "You have no draft stories yet." : activeBlogTab === "published" ? "You have not published any stories yet." : "You have no inactive stories."}
+                    token={token}
+                    loadProfileData={loadProfileData}
+                  />
+                )}
+              </div>
+
+              {data.pagination && data.pagination.totalPages > 1 && (
+                <PaginationControls
+                  currentPage={currentPage}
+                  totalPages={data.pagination.totalPages}
+                  disabled={loading}
+                  onPageChange={selectPage}
+                  className="mt-8"
+                />
+              )}
+            </>
           )}
-          <ProfileFollowing
-            followingUsers={data.followingUsers}
-            token={token}
-            setError={setError}
-            setData={setData}
-            buttonClassForSmallScreen={buttonClassForSmallScreen}
-          />
-          <ProfileFavorites
-            favoritePosts={data.favoritePosts}
-            token={token}
-            setError={setError}
-            setData={setData}
-            buttonClassForSmallScreen={buttonClassForSmallScreen}
-          />
+          {activeSection === "following" && <ProfileFollowing followingUsers={data.followingUsers} token={token} setData={setData} />}
+          {activeSection === "favorites" && <ProfileFavorites favoritePosts={data.favoritePosts} token={token} setData={setData} />}
         </div>
-      </div >
+      </div>
       <ProfilePageSrOnlySupplement />
     </section >
   );

@@ -43,6 +43,7 @@ export function HtmlEditor({ value, onChange }: HtmlEditorProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const quillRef = useRef<InstanceType<QuillModule["default"]> | null>(null);
   const onChangeRef = useRef(onChange);
+  const initialValueRef = useRef(value);
   const tooltipRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -127,8 +128,8 @@ export function HtmlEditor({ value, onChange }: HtmlEditorProps) {
         });
       }
 
-      if (value) {
-        quill.clipboard.dangerouslyPasteHTML(value);
+      if (initialValueRef.current) {
+        quill.clipboard.dangerouslyPasteHTML(initialValueRef.current);
       }
 
       quill.on("text-change", () => {
@@ -170,7 +171,7 @@ export function HtmlEditor({ value, onChange }: HtmlEditorProps) {
   }, [value]);
 
   return (
-    <div className="editor-shell rounded-[1.75rem] border border-slate-200 bg-white shadow-sm">
+    <div className="editor-shell overflow-hidden rounded-xl bg-white shadow-[0_16px_42px_rgba(42,31,22,0.07)]">
       <div ref={containerRef} />
     </div>
   );

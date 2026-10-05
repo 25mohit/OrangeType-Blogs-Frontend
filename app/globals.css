@@ -4,9 +4,20 @@
 @tailwind components;
 @tailwind utilities;
 
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
 :root {
-  --background: 0 0% 100%;
-  --foreground: 224 71.4% 4.1%;
+  --background: 40 23% 98%;
+  --foreground: 30 13% 8%;
   --card: 0 0% 100%;
   --card-foreground: 224 71.4% 4.1%;
   --popover: 0 0% 100%;
@@ -25,6 +36,13 @@
   --input: 220 13% 91%;
   --ring: 24.6 95% 53.1%;
   --radius: 0.75rem;
+  --canvas: #fcfbf9;
+  --surface: #ffffff;
+  --surface-soft: #f5f1eb;
+  --surface-cool: #eef3f1;
+  --ink: #171512;
+  --ink-muted: #625e57;
+  --brand: #ea580c;
 }
 
 * {
@@ -45,25 +63,128 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Premium Layout Utilities */
+/* Keep scrollable popovers usable without exposing browser-specific chrome. */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  scrollbar-color: transparent transparent;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+  background: transparent;
+}
+
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid #ea580c !important;
+  outline-offset: 3px !important;
+}
+
+.blog-search-input:focus-visible {
+  outline: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .cta-gradient-flow {
+    animation: none !important;
+    background-position: 50% 50%;
+  }
+}
+
+/* Shared editorial layout primitives */
 .page-shell {
-  @apply mx-auto w-full max-w-7xl px-6 sm:px-8 lg:px-12;
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
 }
 
 .glass-panel {
-  @apply bg-white/70 backdrop-blur-md border border-white/20 shadow-sm;
+  @apply bg-white/95 shadow-[0_18px_50px_rgba(28,25,23,0.09)] backdrop-blur;
 }
 
 .premium-card {
-  @apply rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:shadow-xl hover:-translate-y-1;
+  @apply rounded-3xl bg-white shadow-[0_14px_40px_rgba(28,25,23,0.07)] transition-shadow hover:shadow-[0_18px_48px_rgba(28,25,23,0.11)];
 }
 
 .static-card {
-  @apply rounded-2xl border border-slate-200 bg-white shadow-sm;
+  @apply rounded-3xl bg-white shadow-[0_12px_36px_rgba(28,25,23,0.065)];
 }
 
 .section-card {
-  @apply rounded-2xl border border-slate-200 bg-white shadow-sm;
+  @apply rounded-3xl bg-white shadow-[0_12px_38px_rgba(28,25,23,0.065)];
+}
+
+.field-control {
+  @apply w-full rounded-lg bg-stone-100 px-4 py-3 text-stone-900 outline-none transition-[background-color,box-shadow] placeholder:text-stone-400 focus:bg-white focus:shadow-[inset_0_0_0_1px_rgba(234,88,12,0.55),0_8px_22px_rgba(28,25,23,0.06)] disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-400;
+}
+
+.field-control:focus-visible {
+  outline: none !important;
+  box-shadow: inset 0 0 0 1.5px rgba(234, 88, 12, 0.65), 0 8px 22px rgba(28, 25, 23, 0.06) !important;
+}
+
+.primary-action {
+  @apply inline-flex min-h-11 items-center justify-center rounded-full bg-stone-950 px-6 text-sm font-semibold text-white transition-colors hover:bg-orange-700 disabled:pointer-events-none disabled:opacity-50;
+}
+
+.secondary-action {
+  @apply inline-flex min-h-11 items-center justify-center rounded-full bg-stone-100 px-6 text-sm font-semibold text-stone-700 transition-colors hover:bg-stone-200 hover:text-stone-950 disabled:pointer-events-none disabled:opacity-50;
+}
+
+.soft-section {
+  background: var(--surface-soft);
+}
+
+.legal-document > div {
+  scroll-margin-top: 9rem;
+}
+
+.legal-document h2 {
+  @apply font-display text-2xl font-bold tracking-[-0.015em] text-stone-950 sm:text-3xl;
+}
+
+.legal-document p {
+  @apply mt-3;
+}
+
+.settings-page input,
+.settings-page textarea,
+.settings-page select {
+  border: 0 !important;
+  background: #f5f5f4;
+  color: #1c1917;
+  box-shadow: none;
+}
+
+.settings-page input:focus,
+.settings-page textarea:focus,
+.settings-page select:focus {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(28, 25, 23, 0.16), 0 8px 22px rgba(28, 25, 23, 0.06);
+}
+
+.settings-page input:disabled,
+.settings-page textarea:disabled,
+.settings-page select:disabled {
+  cursor: not-allowed;
+  background: #ebe7e1;
+  color: #57534e;
+  -webkit-text-fill-color: #57534e;
+  box-shadow: inset 0 0 0 1px rgba(120, 113, 108, 0.08);
+  opacity: 1;
 }
 
 .gradient-text {
@@ -74,9 +195,175 @@ body {
   @apply bg-gradient-to-br from-orange-500 to-rose-600;
 }
 
+@keyframes cta-gradient-flow {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes navbar-float-in {
+  from {
+    transform: translateY(-8px) scale(0.992);
+  }
+
+  to {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes search-overlay-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes search-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes auth-panel-shift-left {
+  from {
+    opacity: 0.55;
+    transform: translateX(72px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes auth-panel-shift-right {
+  from {
+    opacity: 0.55;
+    transform: translateX(-72px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (min-width: 1024px) {
+  .auth-panel-shift-left {
+    animation: auth-panel-shift-left 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .auth-panel-shift-right {
+    animation: auth-panel-shift-right 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+.search-overlay-enter {
+  animation: search-overlay-in 180ms ease-out both;
+}
+
+.search-dialog-enter {
+  animation: search-dialog-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/*
+ * The scroll-edge layer softly dissolves moving content before it reaches the
+ * navigation material. It is deliberately separate from the glass surface so
+ * text and chips never compete visually with the navbar controls.
+ */
+.navbar-scroll-edge {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 118px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(252, 251, 249, 0.54) 0%,
+    rgba(252, 251, 249, 0.2) 54%,
+    rgba(252, 251, 249, 0) 100%
+  );
+  -webkit-backdrop-filter: blur(10px) saturate(125%);
+  backdrop-filter: blur(10px) saturate(125%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 46%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 46%, transparent 100%);
+}
+
+/*
+ * A web approximation of Apple's Regular glass material: the translucent fill,
+ * backdrop processing, specular light and depth all live on one surface.
+ */
+.navbar-floating {
+  position: relative;
+  background-color: rgba(250, 250, 249, 0.57);
+  background-image:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.07) 58%, rgba(255, 247, 237, 0.07)),
+    linear-gradient(110deg, rgba(255, 255, 255, 0.22), transparent 38%);
+  -webkit-backdrop-filter: blur(26px) saturate(175%) brightness(1.04);
+  backdrop-filter: blur(26px) saturate(175%) brightness(1.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 18px 0 30px -30px rgba(255, 255, 255, 0.96),
+    inset -16px 0 28px -30px rgba(120, 113, 108, 0.34),
+    0 22px 58px rgba(28, 25, 23, 0.13),
+    0 6px 16px rgba(28, 25, 23, 0.07);
+  animation: navbar-float-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.navbar-floating::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(90% 75% at 14% -22%, rgba(255, 255, 255, 0.55), transparent 58%);
+}
+
+.navbar-floating > * {
+  position: relative;
+  z-index: 1;
+}
+
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .navbar-floating {
+    background: rgba(250, 250, 249, 0.96);
+  }
+
+  .navbar-scroll-edge {
+    background: linear-gradient(to bottom, rgba(252, 251, 249, 0.92), transparent);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .navbar-floating {
+    background: rgba(250, 250, 249, 0.96);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .navbar-scroll-edge {
+    background: linear-gradient(to bottom, rgba(252, 251, 249, 0.94), transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.cta-gradient-flow {
+  background-image: linear-gradient(115deg, #b83b08 0%, #e9560d 27%, #f47b20 52%, #de3f24 76%, #a93214 100%);
+  background-size: 240% 240%;
+  animation: cta-gradient-flow 18s ease-in-out infinite;
+}
+
 /* Custom Editor Styles */
 .editor-shell .ql-toolbar.ql-snow {
-  @apply border-b border-slate-200 bg-slate-50/50 backdrop-blur px-6 py-4 rounded-t-2xl relative z-30;
+  @apply border-none bg-[#f3efe9] px-6 py-4 relative z-30;
 }
 
 .editor-shell .ql-snow .ql-picker-options {
@@ -84,7 +371,7 @@ body {
 }
 
 .editor-shell .ql-container.ql-snow {
-  @apply border-none bg-white min-h-[400px] rounded-b-2xl;
+  @apply min-h-[400px] rounded-b-xl border-none bg-white;
 }
 
 .editor-shell .ql-editor {
@@ -94,22 +381,22 @@ body {
 .editor-shell .ql-editor.ql-blank::before {
   left: 2rem !important;
   right: 2rem !important;
-  @apply text-slate-400/70 font-normal not-italic;
+  @apply text-base font-normal not-italic text-stone-400;
 }
 
 /* Rich Content Styling */
 .blog-rich-content {
-  @apply prose prose-slate max-w-none;
+  @apply prose prose-stone max-w-none;
 }
 
 .blog-rich-content h1,
 .blog-rich-content h2,
 .blog-rich-content h3 {
-  @apply font-bold tracking-tight text-slate-900;
+  @apply font-display font-bold tracking-tight text-stone-950;
 }
 
 .blog-rich-content p {
-  @apply text-lg leading-relaxed text-slate-700;
+  @apply text-lg leading-8 text-stone-700;
 }
 
 .blog-rich-content a {
@@ -121,7 +408,7 @@ body {
 }
 
 .blog-rich-content pre {
-  @apply bg-slate-900 text-slate-100 rounded-xl p-6 overflow-x-auto;
+  @apply overflow-x-auto rounded-xl bg-stone-950 p-6 text-stone-100;
 }
 
 /* Custom Scrollbar */

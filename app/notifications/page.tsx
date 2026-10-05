@@ -4,17 +4,19 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getNotifications, markNotificationRead } from "@/lib/api";
 import { NotificationItem } from "@/lib/types";
-import moment from "moment";
-import { Bell, ChevronLeft } from "lucide-react";
-import Link from "next/link";
+import { Bell } from "lucide-react";
+import { motion } from "framer-motion";
+import { NotificationContent } from "@/components/notification-content";
 
 export default function NotificationsPage() {
   const router = useRouter();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [processingId, setProcessingId] = useState("");
+  const [filter, setFilter] = useState<"all" | "unread">("all");
 
   useEffect(() => {
+    const currentFilter = new URLSearchParams(window.location.search).get("filter");
+    setFilter(currentFilter === "unread" ? "unread" : "all");
     const token = window.localStorage.getItem("orangetype_token");
     if (!token) {
       router.push("/login");
@@ -35,21 +37,12 @@ export default function NotificationsPage() {
     load();
   }, [router]);
 
-  async function handleNotificationClick(notification: NotificationItem) {
+  function handleNotificationClick(notification: NotificationItem) {
     const token = window.localStorage.getItem("orangetype_token");
 
     if (token && !notification.isRead) {
-      setProcessingId(notification._id);
-      try {
-        await markNotificationRead(notification._id, token);
-        setNotifications((current) =>
-          current.map((item) => (item._id === notification._id ? { ...item, isRead: true } : item))
-        );
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setProcessingId("");
-      }
+      setNotifications((current) => current.map((item) => item._id === notification._id ? { ...item, isRead: true } : item));
+      void markNotificationRead(notification._id, token).catch(() => undefined);
     }
 
     if ((notification.type === "comment" || notification.type === "like" || notification.type === "favorite") && notification.blog?.slug) {
@@ -68,53 +61,75 @@ export default function NotificationsPage() {
     );
   }
 
-  return (
-    <div className="bg-slate-50/50 min-h-screen py-8 sm:py-12">
-      <div className="max-w-2xl mx-auto px-4">
-        <div className="flex items-center gap-4 mb-8">
-          <button 
-            onClick={() => router.back()}
-            className="h-10 w-10 flex items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-brand hover:border-brand transition-colors"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <h1 className="text-2xl font-bold text-slate-900">Notifications</h1>
-        </div>
+  const unreadCount = notifications.filter((notification) => !notification.isRead).length;
+  const visibleNotifications = filter === "unread"
+    ? notifications.filter((notification) => !notification.isRead)
+    : notifications;
 
-        <div className="space-y-3">
-          {notifications.length === 0 ? (
-            <div className="premium-card p-12 text-center">
-              <div className="h-16 w-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400">
-                <Bell className="h-8 w-8" />
-              </div>
-              <p className="text-slate-600">No notifications yet.</p>
+  function changeFilter(nextFilter: "all" | "unread") {
+    setFilter(nextFilter);
+    router.push(nextFilter === "unread" ? "/notifications?filter=unread" : "/notifications", { scroll: false });
+  }
+
+  return (
+    <section className="py-12 sm:py-16">
+      <div className="page-shell max-w-5xl">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-sm font-semibold text-orange-700">Your activity</p>
+              <h1 className="mt-2 font-display text-4xl font-bold tracking-[-0.03em] text-stone-950 sm:text-5xl">Notifications</h1>
+              <p className="mt-3 text-base text-stone-600">Updates about your stories and the people you follow.</p>
             </div>
-          ) : (
-            notifications.map((notification) => (
-              <button
-                key={notification._id}
-                onClick={() => handleNotificationClick(notification)}
-                disabled={processingId === notification._id}
-                className={`w-full premium-card p-5 text-left flex items-start gap-4 transition-all hover:scale-[1.01] ${
-                  notification.isRead ? "opacity-75" : "border-brand/20 bg-brand/[0.02]"
-                }`}
-              >
-                <div className={`mt-1 h-3 w-3 rounded-full shrink-0 ${
-                  notification.isRead ? "bg-slate-200" : "bg-orange-600"
-                }`} />
-                <div className="flex-1 min-w-0">
-                  <p className="text-slate-900 font-medium leading-relaxed">
-                    {notification.message}
-                  </p>
-                  <p className="text-xs text-slate-500 mt-2 font-medium">
-                    {moment(notification.createdAt).fromNow()}
-                  </p>
+            <div className="flex items-center gap-3 rounded-2xl bg-orange-50 px-4 py-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-100 text-orange-700"><Bell className="h-4 w-4" /></span>
+              <div><p className="text-lg font-bold text-stone-950">{unreadCount}</p><p className="text-xs text-stone-500">Unread</p></div>
+            </div>
+          </div>
+
+          <div className="mt-10">
+            <div className="mb-6 inline-flex rounded-full bg-stone-100 p-1" aria-label="Notification filters">
+              {(["all", "unread"] as const).map((option) => {
+                const isActive = filter === option;
+
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => changeFilter(option)}
+                    aria-pressed={isActive}
+                    className={`relative min-h-10 shrink-0 rounded-full px-5 text-sm font-semibold capitalize transition-colors ${isActive ? "text-white" : "text-stone-500 hover:text-stone-900"}`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="notification-filter-active"
+                        className="absolute inset-0 rounded-full bg-stone-950"
+                        transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.75 }}
+                      />
+                    )}
+                    <span className="relative z-10">
+                      {option}{option === "unread" ? ` (${unreadCount})` : ""}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="space-y-2">
+              {visibleNotifications.length === 0 ? (
+                <div className="rounded-3xl bg-stone-100 p-12 text-center">
+                  <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-white text-stone-400 shadow-sm"><Bell className="h-6 w-6" /></div>
+                  <p className="font-semibold text-stone-800">{filter === "unread" ? "You’re all caught up" : "No notifications yet"}</p>
+                  <p className="mt-1 text-sm text-stone-500">{filter === "unread" ? "There are no unread notifications." : "New activity will appear here."}</p>
                 </div>
-              </button>
-            ))
-          )}
-        </div>
+              ) : visibleNotifications.map((notification) => (
+                <button key={notification._id} onClick={() => handleNotificationClick(notification)} className={`relative flex w-full items-start gap-4 overflow-hidden rounded-2xl p-5 text-left transition-colors ${notification.isRead ? "bg-stone-50 hover:bg-stone-100" : "bg-orange-50 hover:bg-orange-100/70"}`}>
+                  {!notification.isRead && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-orange-600" />}
+                  <NotificationContent notification={notification} />
+                </button>
+              ))}
+            </div>
+          </div>
       </div>
-    </div>
+    </section>
   );
 }

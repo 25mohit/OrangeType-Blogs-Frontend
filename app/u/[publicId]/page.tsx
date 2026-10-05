@@ -3,10 +3,25 @@ import type { Metadata } from "next";
 import { getPublicProfile } from "@/lib/api";
 import { PublicWriterProfileSrOnlySupplement } from "@/components/seo-sr-only-supplements";
 import { buildPublicWriterMetadata } from "@/lib/seo-metadata";
-import { Dribbble, Github, Gitlab, Globe, Instagram, Linkedin, Twitter } from "lucide-react";
 import Link from "next/link";
 import { PublicFollowButton } from "@/components/public-follow-button";
 import PublicProfileBlogs from "@/components/public-profile-blogs";
+import { SocialBrandIcon, type SocialNetwork } from "@/components/social-brand-icon";
+import { Suspense } from "react";
+import Image from "next/image";
+import { formatPublishedDate } from "@/lib/format-date";
+
+const socialNetworks: Array<{ key: SocialNetwork; label: string }> = [
+  { key: "linkedin", label: "LinkedIn" },
+  { key: "twitter", label: "X" },
+  { key: "instagram", label: "Instagram" },
+  { key: "github", label: "GitHub" },
+  { key: "gitlab", label: "GitLab" },
+  { key: "medium", label: "Medium" },
+  { key: "behance", label: "Behance" },
+  { key: "dribbble", label: "Dribbble" },
+  { key: "website", label: "Personal website" },
+];
 
 export async function generateMetadata({
   params,
@@ -33,91 +48,80 @@ export async function generateMetadata({
   });
 }
 
-export default async function PublicProfilePage({ params }: { params: Promise<{ publicId: string }> }) {
+export default async function PublicProfilePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ publicId: string }>;
+  searchParams: Promise<{ page?: string; category?: string }>;
+}) {
   const { publicId } = await params;
-  const profile = await getPublicProfile(publicId);
+  const query = await searchParams;
+  const requestedPage = Math.max(1, Number.parseInt(query.page || "1", 10) || 1);
+  const requestedCategory = String(query.category || "").trim();
+  const profile = await getPublicProfile(publicId, {
+    page: requestedPage,
+    limit: 9,
+    category: requestedCategory || undefined,
+  });
 
   if (!profile) {
     notFound();
   }
 
   return (
-    <section className="page-shell py-14 max-sm:py-7">
-      <div className="static-card max-sm:border-none max-sm:rounded-none max-sm:p-0 p-8 sm:p-10">
-        <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-orange-600">Public Profile</p>
-        <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <h1 className="font-display text-4xl font-extrabold tracking-tight text-slate-950 sm:text-5xl">{profile.user.name}</h1>
-            <p className={`mt-4 max-w-2xl text-lg leading-relaxed text-slate-600 ${profile.user.bio ? '' : 'italic'}`}>
+    <section>
+      <div className="bg-[#f3eee7] py-12 sm:py-16">
+        <div className="page-shell">
+        <p className="text-sm font-semibold text-orange-700">Writer profile</p>
+        <div className="mt-5 grid gap-6 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-start">
+          {profile.user.avatar ? <Image src={profile.user.avatar} alt="" width={112} height={112} className="h-24 w-24 rounded-full object-cover shadow-[0_12px_30px_rgba(28,25,23,0.12)] sm:h-28 sm:w-28" /> : <span className="flex h-24 w-24 items-center justify-center rounded-full bg-orange-100 font-display text-3xl font-bold text-orange-800 sm:h-28 sm:w-28">{profile.user.name.slice(0, 2).toUpperCase()}</span>}
+          <div className="min-w-0">
+            <h1 className="font-display text-5xl font-bold tracking-[-0.03em] text-stone-950 sm:text-6xl">{profile.user.name}</h1>
+            <p className={`mt-4 max-w-2xl text-lg leading-8 text-stone-600 ${profile.user.bio ? '' : 'italic'}`}>
               {profile.user.bio || "This writer hasn't added a public bio yet."}
             </p>
+            <p className="mt-3 text-sm font-medium text-stone-500">
+              Writing since <time dateTime={profile.user.createdAt}>{formatPublishedDate(profile.user.createdAt)}</time>
+            </p>
             {profile.user.socialLinks && (
-              <div className="mt-6 flex flex-wrap gap-4">
-                {profile.user.socialLinks.linkedin && (
-                  <Link href={profile.user.socialLinks.linkedin} target="_blank" className="text-slate-400 hover:text-orange-600 transition-colors">
-                    <Linkedin className="h-5 w-5" />
-                  </Link>
-                )}
-                {profile.user.socialLinks.twitter && (
-                  <Link href={profile.user.socialLinks.twitter} target="_blank" className="text-slate-400 hover:text-orange-600 transition-colors">
-                    <Twitter className="h-5 w-5" />
-                  </Link>
-                )}
-                {profile.user.socialLinks.instagram && (
-                  <Link href={profile.user.socialLinks.instagram} target="_blank" className="text-slate-400 hover:text-orange-600 transition-colors">
-                    <Instagram className="h-5 w-5" />
-                  </Link>
-                )}
-                {profile.user.socialLinks.github && (
-                  <Link href={profile.user.socialLinks.github} target="_blank" className="text-slate-400 hover:text-orange-600 transition-colors">
-                    <Github className="h-5 w-5" />
-                  </Link>
-                )}
-                {profile.user.socialLinks.gitlab && (
-                  <Link href={profile.user.socialLinks.gitlab} target="_blank" className="text-slate-400 hover:text-orange-600 transition-colors">
-                    <Gitlab className="h-5 w-5" />
-                  </Link>
-                )}
-                {profile.user.socialLinks.medium && (
-                  <Link href={profile.user.socialLinks.medium} target="_blank" className="text-slate-400 hover:text-orange-600 transition-colors">
-                    <div className="h-5 w-5 flex items-center justify-center font-bold text-[10px] border border-slate-400 rounded-sm">M</div>
-                  </Link>
-                )}
-                {profile.user.socialLinks.behance && (
-                  <Link href={profile.user.socialLinks.behance} target="_blank" className="text-slate-400 hover:text-orange-600 transition-colors">
-                    <div className="h-5 w-5 flex items-center justify-center font-bold text-[10px] border border-slate-400 rounded-sm">Bē</div>
-                  </Link>
-                )}
-                {profile.user.socialLinks.dribbble && (
-                  <Link href={profile.user.socialLinks.dribbble} target="_blank" className="text-slate-400 hover:text-orange-600 transition-colors">
-                    <Dribbble className="h-5 w-5" />
-                  </Link>
-                )}
-                {profile.user.socialLinks.website && (
-                  <Link href={profile.user.socialLinks.website} target="_blank" className="text-slate-400 hover:text-orange-600 transition-colors">
-                    <Globe className="h-5 w-5" />
-                  </Link>
-                )}
+              <div className="mt-6 flex flex-wrap items-center gap-4">
+                {socialNetworks.map(({ key, label }) => {
+                  const href = profile.user.socialLinks?.[key];
+                  if (!href) return null;
+
+                  return (
+                    <Link key={key} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} className="inline-flex items-center transition-opacity hover:opacity-65">
+                      <SocialBrandIcon network={key} className="h-5 w-5" />
+                    </Link>
+                  );
+                })}
               </div>
             )}
           </div>
-          <div className="grid min-w-[220px] gap-2 text-sm font-medium text-slate-500 sm:text-right">
-            <p>Published blogs: <span className="text-slate-900">{profile.stats.published}</span></p>
-            <p>Total views: <span className="text-slate-900">{profile.stats.totalViews.toLocaleString()}</span></p>
-          </div>
-          <div className="sm:ml-4">
+          <div className="rounded-3xl bg-white/70 p-5 shadow-[0_12px_34px_rgba(28,25,23,0.07)]">
+            <div className="grid min-w-[220px] grid-cols-2 gap-6 text-sm text-stone-500">
+              <p><span className="block font-display text-3xl font-bold text-stone-950">{profile.stats.published}</span>Stories</p>
+              <p><span className="block font-display text-3xl font-bold text-stone-950">{profile.stats.totalViews.toLocaleString()}</span>Views</p>
+            </div>
+            <div className="mt-5">
             <PublicFollowButton publicId={profile.user.publicId} initialFollowers={profile.stats.followers} />
+            </div>
           </div>
+        </div>
         </div>
       </div>
 
-      <PublicProfileBlogs
-        initialPosts={profile.posts}
-        initialPagination={profile.pagination || { page: 1, totalPages: 1, totalPosts: profile.posts.length, limit: 9 }}
-        availableCategories={profile.availableCategories || []}
-        publicId={publicId}
-        writerName={profile.user.name}
-      />
+      <div className="page-shell"><Suspense fallback={<div className="my-12 min-h-[400px] animate-pulse rounded-3xl bg-stone-100" />}>
+        <PublicProfileBlogs
+          initialPosts={profile.posts}
+          initialPagination={profile.pagination || { page: 1, totalPages: 1, totalPosts: profile.posts.length, limit: 9 }}
+          availableCategories={profile.availableCategories || []}
+          publicId={publicId}
+          writerName={profile.user.name}
+          initialCategory={requestedCategory}
+        />
+      </Suspense></div>
       <PublicWriterProfileSrOnlySupplement writerName={profile.user.name} />
     </section>
   );

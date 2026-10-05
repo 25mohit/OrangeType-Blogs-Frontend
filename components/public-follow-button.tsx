@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getFollowStatus, toggleFollow } from "@/lib/api";
+import { useToast } from "@/components/toast-provider";
 
 type PublicFollowButtonProps = {
   publicId: string;
@@ -15,7 +16,7 @@ export function PublicFollowButton({ publicId, initialFollowers }: PublicFollowB
   const [isFollowing, setIsFollowing] = useState(false);
   const [canFollow, setCanFollow] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
-  const [message, setMessage] = useState("");
+  const toast = useToast();
   const actionLockRef = useRef(false);
 
   useEffect(() => {
@@ -54,14 +55,14 @@ export function PublicFollowButton({ publicId, initialFollowers }: PublicFollowB
 
     actionLockRef.current = true;
     setIsLoading(true);
-    setMessage("");
 
     try {
       const result = await toggleFollow(publicId, token);
       setIsFollowing(result.isFollowing);
       setFollowersCount(result.followersCount);
+      toast.success(result.isFollowing ? "You are now following this writer." : "Writer unfollowed.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to update follow status.");
+      toast.error(error instanceof Error ? error.message : "Unable to update follow status.");
     } finally {
       actionLockRef.current = false;
       setIsLoading(false);
@@ -69,19 +70,18 @@ export function PublicFollowButton({ publicId, initialFollowers }: PublicFollowB
   }
 
   return (
-    <div className="flex flex-col items-start gap-3 sm:items-end">
-      <p className="text-sm text-slate-600">Followers: {followersCount}</p>
+    <div className="flex flex-col items-start gap-3">
+      <p className="text-sm text-stone-600">{followersCount.toLocaleString()} {followersCount === 1 ? "follower" : "followers"}</p>
       {canFollow && (
         <button
           type="button"
           onClick={handleFollowToggle}
           disabled={isLoading}
-          className="rounded-full bg-ink px-5 py-2 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60"
+          className="primary-action min-h-10 px-5"
         >
           {isLoading ? "Please wait..." : isFollowing ? "Unfollow" : "Follow"}
         </button>
       )}
-      {message && <p className="text-sm text-rose-600">{message}</p>}
     </div>
   );
 }

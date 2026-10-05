@@ -1,84 +1,108 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import { ArrowRight } from "lucide-react";
 import { Hero } from "@/components/hero";
-import { PostCard } from "@/components/post-card";
-import { SectionHeading } from "@/components/section-heading";
+import { HomeStoryCard } from "@/components/home-story-card";
+import { Newsletter } from "@/components/newsletter";
 import { TopWriters } from "@/components/top-writers";
 import { TrendingPosts } from "@/components/trending-posts";
-import { Newsletter } from "@/components/newsletter";
-import { getPaginatedPosts, getTopWriters } from "@/lib/api";
-import type { Metadata } from "next";
-import { buildPageMetadata } from "@/lib/seo-metadata";
 import { HomePageSrOnlySupplement } from "@/components/seo-sr-only-supplements";
-import Link from "next/link";
+import { getPaginatedPosts, getTopWriters } from "@/lib/api";
+import { buildPageMetadata } from "@/lib/seo-metadata";
+
+const topicChipStyles = [
+  "bg-orange-50 text-orange-800 hover:bg-orange-100",
+  "bg-sky-50 text-sky-800 hover:bg-sky-100",
+  "bg-emerald-50 text-emerald-800 hover:bg-emerald-100",
+  "bg-violet-50 text-violet-800 hover:bg-violet-100",
+  "bg-amber-50 text-amber-800 hover:bg-amber-100",
+  "bg-rose-50 text-rose-800 hover:bg-rose-100",
+  "bg-indigo-50 text-indigo-800 hover:bg-indigo-100",
+  "bg-teal-50 text-teal-800 hover:bg-teal-100",
+] as const;
 
 export const metadata: Metadata = buildPageMetadata({
   absoluteDocumentTitle: true,
-  title: "OrangeType — Premium Blogging for Tech & Productivity",
-  description: "Modern publishing platform for writers and typists. Share skew-x-[-30deg] tech stories and productivity guides.",
+  title: "OrangeType — Practical stories about technology and craft",
+  description: "Read and publish useful stories about software, design, productivity, and the craft behind great work.",
   path: "/",
 });
 
 export default async function HomePage() {
   const [blogData, topWriters] = await Promise.all([
     getPaginatedPosts({ page: 1, limit: 50 }),
-    getTopWriters()
+    getTopWriters(),
   ]);
+
   const posts = blogData?.posts ?? [];
-  const featured = posts.filter((post) => post.featured).slice(0, 3);
-  const trending = [...posts].sort((a, b) => b.views - a.views).slice(0, 6);
-  const latest = [...posts].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)).slice(0, 9);
+  const latest = [...posts].sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
+  const leadPost = posts.find((post) => post.featured) ?? latest[0];
+  const trending = [...posts]
+    .filter((post) => post._id !== leadPost?._id)
+    .sort((a, b) => b.views - a.views)
+    .slice(0, 3);
+  const latestStories = latest.filter((post) => post._id !== leadPost?._id).slice(0, 6);
+  const categories = (blogData?.availableCategories ?? []).slice(0, 8);
 
   return (
-    <div className="bg-slate-50/50">
-      <Hero />
-      
-      <TrendingPosts posts={trending} />
+    <div className="bg-white text-stone-950">
+      <Hero
+        leadPost={leadPost}
+        storyCount={blogData?.pagination.totalPosts ?? posts.length}
+        writerCount={topWriters.length}
+      />
 
-      <TopWriters writers={topWriters} />
-
-      {/* Featured Section */}
-      {featured.length > 0 && (
-        <section className="page-shell py-12 sm:py-24">
-          <SectionHeading
-            eyebrow="Featured Stories"
-            title="Handpicked for you"
-            description="Our editors' favorite picks from the week."
-          />
-          <div className="mt-8 sm:mt-12 grid gap-10 lg:grid-cols-3">
-            {featured.map((post) => (
-              <PostCard key={post._id} post={post} />
+      {categories.length > 0 && (
+        <nav aria-label="Browse stories by topic" className="bg-white">
+          <div className="page-shell flex items-center gap-3 overflow-x-auto py-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <span className="shrink-0 text-xs font-semibold uppercase tracking-[0.12em] text-stone-500">Explore topics</span>
+            {categories.map((category, index) => (
+              <Link
+                key={category}
+                href={`/latest-posts?category=${encodeURIComponent(category)}`}
+                className={`shrink-0 rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${
+                  category.toLowerCase().includes("machine learning") || category.toLowerCase().includes("artificial intelligence")
+                    ? "bg-violet-100 text-violet-900 hover:bg-violet-200"
+                    : topicChipStyles[index % topicChipStyles.length]
+                }`}
+              >
+                {category}
+              </Link>
             ))}
           </div>
-        </section>
+        </nav>
       )}
 
-      {/* Main Feed */}
-      <section className="page-shell py-12 sm:py-24 border-t border-slate-100">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-16">
-          <SectionHeading
-            eyebrow="Latest from the community"
-            title="Explore fresh perspectives"
-            description="Discover new articles on software, typing, and digital craftsmanship."
-          />
-          <Link
-            href="/latest-posts"
-            className="inline-flex items-center gap-2 text-sm font-bold text-orange-600 hover:text-orange-500 transition-colors uppercase tracking-widest"
-          >
-            See all posts
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-            </svg>
-          </Link>
-        </div>
+      <TrendingPosts posts={trending} />
 
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
-          {latest.map((post) => (
-            <PostCard key={post._id} post={post} />
-          ))}
+      <section aria-labelledby="latest-heading" className="bg-white py-14 sm:py-20">
+        <div className="page-shell">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-sm font-semibold text-orange-700">Fresh from the community</p>
+              <h2 id="latest-heading" className="mt-2 font-display text-3xl font-bold tracking-tight text-stone-950 sm:text-4xl">Latest stories</h2>
+              <p className="mt-3 max-w-2xl text-base leading-7 text-stone-600">New perspectives, lessons, and guides from people doing the work.</p>
+            </div>
+            <Link href="/latest-posts" className="inline-flex items-center gap-2 text-sm font-semibold text-stone-700 hover:text-orange-700">
+              See all stories <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
+          </div>
+
+          {latestStories.length > 0 ? (
+            <div className="mt-10 grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+              {latestStories.map((post) => <HomeStoryCard key={post._id} post={post} />)}
+            </div>
+          ) : (
+            <div className="mt-10 rounded-xl bg-stone-50 px-6 py-12 text-center">
+              <p className="font-semibold text-stone-900">No more stories yet</p>
+              <p className="mt-1 text-sm text-stone-600">Check back soon or share something useful with the community.</p>
+            </div>
+          )}
         </div>
       </section>
 
+      <TopWriters writers={topWriters} />
       <Newsletter />
-
       <HomePageSrOnlySupplement />
     </div>
   );

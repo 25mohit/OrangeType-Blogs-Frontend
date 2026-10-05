@@ -8,12 +8,15 @@ import { AlertTriangle } from "lucide-react";
 import { getDraftPreview, publishPost, schedulePost } from "@/lib/api";
 import { getPostCoverImage } from "@/lib/post-cover";
 import { BlogPost } from "@/lib/types";
+import { BlogMeta } from "@/components/blog-meta";
+import { useToast } from "@/components/toast-provider";
 
 export default function PreviewBlogPage() {
   const params = useParams<{ slug: string }>();
   const router = useRouter();
+  const toast = useToast();
   const [post, setPost] = useState<BlogPost | null>(null);
-  const [message, setMessage] = useState("");
+  const [loadError, setLoadError] = useState("");
   const [loading, setLoading] = useState(true);
   const [isPublishing, setIsPublishing] = useState(false);
   const [isScheduling, setIsScheduling] = useState(false);
@@ -53,7 +56,7 @@ export default function PreviewBlogPage() {
         setPost(result);
         setScheduleAt(toDateTimeLocalValue(result.scheduledFor));
       } catch (error) {
-        setMessage(error instanceof Error ? error.message : "Unable to load draft preview.");
+        setLoadError(error instanceof Error ? error.message : "Unable to load draft preview.");
       } finally {
         setLoading(false);
       }
@@ -71,18 +74,17 @@ export default function PreviewBlogPage() {
 
     publishLockRef.current = true;
     setIsPublishing(true);
-    setMessage("");
     let keepLocked = false;
 
     try {
       const result = await publishPost(post.slug, token);
-      setMessage(result.message || "Blog published successfully.");
+      toast.success(result.message || "Blog published successfully.");
       keepLocked = true;
       window.setTimeout(() => {
         router.push(`/blog/${post.slug}`);
       }, 700);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to publish this blog.");
+      toast.error(error instanceof Error ? error.message : "Unable to publish this blog.");
     } finally {
       if (!keepLocked) {
         publishLockRef.current = false;
@@ -99,27 +101,26 @@ export default function PreviewBlogPage() {
     }
 
     if (!scheduleAt) {
-      setMessage("Please select a schedule date and time.");
+      toast.info("Please select a schedule date and time.");
       return;
     }
 
     const scheduleDate = new Date(scheduleAt);
     if (Number.isNaN(scheduleDate.getTime()) || scheduleDate.getTime() <= Date.now()) {
-      setMessage("Please select a future schedule time.");
+      toast.info("Please select a future schedule time.");
       return;
     }
 
     scheduleLockRef.current = true;
     setIsScheduling(true);
-    setMessage("");
 
     try {
       const result = await schedulePost(post.slug, token, scheduleDate.toISOString());
       setPost(result.blog);
       setScheduleAt(toDateTimeLocalValue(result.blog?.scheduledFor));
-      setMessage(result.message || "Blog scheduled successfully.");
+      toast.success(result.message || "Blog scheduled successfully.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to schedule this blog.");
+      toast.error(error instanceof Error ? error.message : "Unable to schedule this blog.");
     } finally {
       scheduleLockRef.current = false;
       setIsScheduling(false);
@@ -128,18 +129,18 @@ export default function PreviewBlogPage() {
 
   if (loading) {
     return (
-      <section className="page-shell py-14 max-sm:py-7">
-        <div className="section-card mx-auto max-w-4xl p-8 text-sm text-slate-600">Loading draft preview...</div>
+      <section className="min-h-[70vh] bg-[#f7f5f2] py-14 max-sm:py-7">
+        <div className="page-shell"><div className="section-card mx-auto max-w-4xl p-8 text-sm text-stone-600">Loading draft preview...</div></div>
       </section>
     );
   }
 
   if (!post) {
     return (
-      <section className="page-shell py-14 max-sm:py-7">
-        <div className="section-card mx-auto max-w-4xl p-8 text-sm text-slate-600">
-          {message || "Draft preview not available."}
-        </div>
+      <section className="min-h-[70vh] bg-[#f7f5f2] py-14 max-sm:py-7">
+        <div className="page-shell"><div className="section-card mx-auto max-w-4xl p-8 text-sm text-stone-600">
+          {loadError || "Draft preview not available."}
+        </div></div>
       </section>
     );
   }
@@ -147,9 +148,10 @@ export default function PreviewBlogPage() {
   const coverImage = getPostCoverImage(post);
 
   return (
-    <section className="page-shell py-14 max-sm:py-7">
-      <article className="section-card overflow-hidden">
-        <div className="border-b border-amber-200 bg-amber-50 px-6 py-5 sm:px-8">
+    <section className="bg-[#f7f5f2] py-10 sm:py-14">
+      <div className="page-shell">
+      <article>
+        <div className="mb-8 rounded-[2rem] bg-[#fff0d8] px-6 py-5 shadow-[0_18px_45px_rgba(65,44,20,0.08)] sm:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
               <div className="mt-0.5 rounded-full bg-amber-100 p-2 text-amber-700">
@@ -173,13 +175,13 @@ export default function PreviewBlogPage() {
                 type="datetime-local"
                 value={scheduleAt}
                 onChange={(event) => setScheduleAt(event.target.value)}
-                className="rounded-2xl border border-slate-300 px-3 py-2 text-sm text-slate-700 outline-none focus:border-orange"
+                className="field-control px-3 py-2 text-sm"
               />
               <button
                 type="button"
                 onClick={handleSchedule}
                 disabled={isScheduling}
-                className="rounded-full whitespace-nowrap border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange disabled:pointer-events-none disabled:opacity-60"
+                className="secondary-action whitespace-nowrap disabled:pointer-events-none disabled:opacity-60"
               >
                 {isScheduling ? "Scheduling..." : "Schedule"}
               </button>
@@ -187,22 +189,21 @@ export default function PreviewBlogPage() {
                 type="button"
                 onClick={handlePublish}
                 disabled={isPublishing}
-                className="rounded-full whitespace-nowrap bg-ink px-6 py-3 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
+                className="primary-action whitespace-nowrap disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isPublishing ? "Publishing..." : post.status === "inactive" ? "Publish Again" : "Publish Now"}
               </button>
               <Link
                 href={`/edit/${post.slug}`}
-                className="rounded-full whitespace-nowrap border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-orange hover:text-orange"
+                className="secondary-action whitespace-nowrap"
               >
                 Edit Blog
               </Link>
             </div>
           </div>
-          {message && <p className="mt-4 rounded-2xl bg-white/70 px-4 py-3 text-sm text-slate-700">{message}</p>}
         </div>
 
-        <div className="relative h-[360px]">
+        <div className="relative h-[360px] overflow-hidden rounded-[2rem] shadow-[0_22px_65px_rgba(42,31,22,0.12)] sm:h-[520px]">
           <Image 
             src={coverImage} 
             alt={post.title} 
@@ -211,14 +212,14 @@ export default function PreviewBlogPage() {
             className="object-cover" 
           />
         </div>
-        <div className="mx-auto max-w-4xl p-8 sm:p-10">
+        <div className="mx-auto max-w-4xl px-2 py-10 sm:px-8 sm:py-14">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">{post.category}</p>
           <h1 className="mt-4 font-display text-4xl font-semibold text-ink sm:text-5xl">{post.title}</h1>
           <div className="mt-5 flex flex-wrap gap-4 text-sm text-slate-500">
             <Link href={`/u/${post.author.publicId}`} className="transition hover:text-orange">
               {post.author.name}
             </Link>
-            <span>{post.readTime}</span>
+            <BlogMeta createdAt={post.createdAt} readTime={post.readTime} views={post.views} dateLabel="Created" />
             <span className="capitalize">{post.status}</span>
           </div>
           <div
@@ -234,6 +235,7 @@ export default function PreviewBlogPage() {
           </div>
         </div>
       </article>
+      </div>
     </section>
   );
 }

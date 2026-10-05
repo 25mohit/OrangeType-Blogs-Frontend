@@ -23,8 +23,8 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function LoginPage() {
   return (
-    <section className="page-shell py-14 max-sm:py-7">
-      <AuthForm mode="login" />
+    <section className="bg-white py-10 sm:py-16 lg:py-20">
+      <div className="page-shell"><AuthForm mode="login" /></div>
       <LoginPageSrOnlySupplement />
     </section>
   );

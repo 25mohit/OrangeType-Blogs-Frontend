@@ -329,6 +329,7 @@ function formatComment(comment: any): any {
     createdAt: comment.createdAt,
     author: {
       _id: comment.author?._id,
+      publicId: comment.author?.publicId || "",
       name,
       avatar: comment.author?.avatar || name.split(" ").slice(0, 2).map((part: string) => part[0]).join("").toUpperCase()
     },
@@ -344,21 +345,20 @@ async function comments(request: Request, slug: string) {
     const url = new URL(request.url);
     const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
     const limit = Math.min(30, Math.max(1, Number(url.searchParams.get("limit")) || 30));
+    const sort = url.searchParams.get("sort") === "oldest" ? 1 : -1;
     const [total, roots, all] = await Promise.all([
       Comment.countDocuments({ blog: blog._id, parentComment: null }),
-      Comment.find({ blog: blog._id, parentComment: null }).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit),
-      Comment.find({ blog: blog._id }).sort({ createdAt: 1 }).populate("author", "name avatar")
+      Comment.find({ blog: blog._id, parentComment: null }).sort({ createdAt: sort }).skip((page - 1) * limit).limit(limit),
+      Comment.find({ blog: blog._id }).sort({ createdAt: 1 }).populate("author", "name avatar publicId")
     ]);
-    const rootIds = new Set(roots.map((item: any) => String(item._id)));
     const byId = new Map<string, any>();
     all.forEach((item: any) => byId.set(String(item._id), formatComment(item)));
-    const nested: any[] = [];
     all.forEach((item: any) => {
       const formatted = byId.get(String(item._id));
       const parentId = item.parentComment ? String(item.parentComment) : "";
       if (parentId && byId.has(parentId)) byId.get(parentId).replies.push(formatted);
-      else if (rootIds.has(String(item._id))) nested.push(formatted);
     });
+    const nested = roots.map((item: any) => byId.get(String(item._id))).filter(Boolean);
     return json({ page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)), comments: nested });
   }
 
@@ -374,13 +374,13 @@ async function comments(request: Request, slug: string) {
     parent = await Comment.findOne({ _id: input.parentCommentId, blog: blog._id });
     if (!parent) throw new ApiError(404, "Parent comment not found");
     depth = parent.depth + 1;
-    if (depth > 19) throw new ApiError(400, "Replies are allowed up to 20 levels only");
+    if (depth > 9) throw new ApiError(400, "Replies are allowed up to 10 levels only");
   }
   const comment = await Comment.create({ blog: blog._id, author: user._id, parentComment: parent?._id || null, content, depth });
   if (String(blog.author) !== String(user._id)) {
     await Notification.create({ recipient: blog.author, actor: user._id, type: "comment", blog: blog._id, comment: comment._id, message: `${user.name} commented on your blog "${blog.title}".` });
   }
-  const populated = await Comment.findById(comment._id).populate("author", "name avatar");
+  const populated = await Comment.findById(comment._id).populate("author", "name avatar publicId");
   return json(formatComment(populated), 201);
 }
 
@@ -519,11 +519,11 @@ async function notifications(request: Request, notificationId?: string) {
     await notification.save();
     return json({ message: "Notification marked as read." });
   }
-  const records = await Notification.find({ recipient: user._id }).sort({ createdAt: -1 }).limit(50).populate("actor", "name publicId").populate("blog", "slug title");
+  const records = await Notification.find({ recipient: user._id }).sort({ createdAt: -1 }).limit(50).populate("actor", "name publicId avatar").populate("blog", "slug title");
   const unreadCount = await Notification.countDocuments({ recipient: user._id, isRead: false });
   return json({ unreadCount, notifications: records.map((item: any) => ({
     _id: item._id, type: item.type, message: item.message, isRead: Boolean(item.isRead), createdAt: item.createdAt,
-    actor: { _id: item.actor?._id || "", name: item.actor?.name || "OrangeType User", publicId: item.actor?.publicId || "" },
+    actor: { _id: item.actor?._id || "", name: item.actor?.name || "OrangeType User", publicId: item.actor?.publicId || "", avatar: item.actor?.avatar || "" },
     blog: item.blog ? { _id: item.blog._id, slug: item.blog.slug, title: item.blog.title } : null
   })) });
 }
@@ -560,18 +560,18 @@ async function passwordChange(request: Request, verify: boolean) {
 
 async function topWriters() {
   const grouped = await Blog.aggregate([{ $match: { status: "published" } }, { $group: { _id: "$author", count: { $sum: 1 } } }, { $sort: { count: -1 } }, { $limit: 6 }]);
-  const users = await User.find({ _id: { $in: grouped.map((item: any) => item._id) } }).select("name publicId bio avatar");
+  const users = await User.find({ _id: { $in: grouped.map((item: any) => item._id) } }).select("name publicId createdAt bio avatar");
   return json(grouped.map((item: any) => {
     const user = users.find((candidate: any) => String(candidate._id) === String(item._id));
-    return user ? { _id: user._id, publicId: user.publicId, name: user.name, bio: user.bio, avatar: user.avatar || "", blogCount: item.count } : null;
+    return user ? { _id: user._id, publicId: user.publicId, createdAt: user.createdAt, name: user.name, bio: user.bio, avatar: user.avatar || "", blogCount: item.count } : null;
   }).filter(Boolean));
 }
 
 async function authors() {
   const grouped = await Blog.aggregate([{ $match: { status: "published" } }, { $group: { _id: "$author", count: { $sum: 1 } } }]);
-  const users = await User.find({ _id: { $in: grouped.map((item: any) => item._id) } }).select("name publicId bio avatar followers").sort({ name: 1 });
+  const users = await User.find({ _id: { $in: grouped.map((item: any) => item._id) } }).select("name publicId createdAt bio avatar followers").sort({ name: 1 });
   return json(users.map((user: any) => ({
-    _id: user._id, publicId: user.publicId, name: user.name, bio: user.bio, avatar: user.avatar || "",
+    _id: user._id, publicId: user.publicId, createdAt: user.createdAt, name: user.name, bio: user.bio, avatar: user.avatar || "",
     followersCount: user.followers?.length || 0,
     blogCount: grouped.find((item: any) => String(item._id) === String(user._id))?.count || 0
   })));

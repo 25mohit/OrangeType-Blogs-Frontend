@@ -2,114 +2,65 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import { ArrowUpRight, BookmarkX } from "lucide-react";
 import { toggleBlogFavorite } from "@/lib/api";
-
-interface FavoritePost {
-  _id: string;
-  slug: string;
-  title: string;
-  excerpt: string;
-  category: string;
-  views: number;
-  readTime: string;
-  author: {
-    name: string;
-    publicId: string;
-  };
-}
+import { BlogMeta } from "@/components/blog-meta";
+import type { BlogPost, ProfileResponse } from "@/lib/types";
+import { useToast } from "@/components/toast-provider";
 
 interface ProfileFavoritesProps {
-  favoritePosts: FavoritePost[];
+  favoritePosts: BlogPost[];
   token: string;
-  setError: (err: string) => void;
-  setData: React.Dispatch<React.SetStateAction<any>>;
-  buttonClassForSmallScreen?: string;
+  setData: React.Dispatch<React.SetStateAction<ProfileResponse | null>>;
 }
 
-export default function ProfileFavorites({
-  favoritePosts,
-  token,
-  setError,
-  setData,
-  buttonClassForSmallScreen
-}: ProfileFavoritesProps) {
-  const [processingFavoriteSlug, setProcessingFavoriteSlug] = useState("");
-  const favoriteLockRef = useRef(false);
+export default function ProfileFavorites({ favoritePosts, token, setData }: ProfileFavoritesProps) {
+  const [processingSlug, setProcessingSlug] = useState("");
+  const lockRef = useRef(false);
+  const toast = useToast();
 
   async function handleRemoveFavorite(slug: string) {
-    if (!token || favoriteLockRef.current) {
-      return;
-    }
-
-    favoriteLockRef.current = true;
-    setProcessingFavoriteSlug(slug);
-    setError("");
-
+    if (!token || lockRef.current) return;
+    lockRef.current = true;
+    setProcessingSlug(slug);
     try {
       await toggleBlogFavorite(slug, token);
-
-      setData((current: any) => {
-        if (!current) return current;
-        return {
-          ...current,
-          favoritePosts: current.favoritePosts.filter((p: any) => p.slug !== slug),
-        };
-      });
-    } catch (favError) {
-      setError(favError instanceof Error ? favError.message : "Unable to remove favorite.");
+      setData((current) => current ? { ...current, favoritePosts: current.favoritePosts.filter((post) => post.slug !== slug) } : current);
+      toast.success("Story removed from saved items.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unable to remove saved story.");
     } finally {
-      favoriteLockRef.current = false;
-      setProcessingFavoriteSlug("");
+      lockRef.current = false;
+      setProcessingSlug("");
     }
   }
 
   return (
-    <section className="section-card p-8 max-sm:p-4">
-      <div className="mb-6">
-        <h2 className="font-display text-3xl font-semibold text-ink">Favorite Blogs</h2>
-        <p className="mt-2 text-sm leading-7 text-slate-600">
-          Blogs you saved as favorites. You can remove any blog from favorites here.
-        </p>
-      </div>
+    <section>
+      <header className="py-9">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-600">Reading shelf</p>
+        <h2 className="mt-2 font-display text-3xl font-bold text-stone-950 sm:text-4xl">Saved stories</h2>
+        <p className="mt-2 text-sm leading-7 text-stone-500">The ideas you marked to revisit later.</p>
+      </header>
       {favoritePosts.length === 0 ? (
-        <p className="rounded-2xl bg-slate-50 px-4 py-4 text-sm text-slate-600">
-          You have no favorite blogs yet.
-        </p>
+        <div className="bg-stone-50 px-6 py-16 text-center text-sm text-stone-500">Your reading shelf is empty.</div>
       ) : (
-        <div className="space-y-4">
+        <div className="border-y border-stone-200">
           {favoritePosts.map((post) => (
-            <article
-              key={post._id}
-              className="rounded-2xl border border-slate-200 p-5 max-sm:border-0 max-sm:border-y max-sm:border-slate-200 max-sm:rounded-none max-sm:px-0"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm font-semibold text-brand">{post.category}</p>
-                <span className="text-sm text-slate-500">{post.views.toLocaleString()} views</span>
+            <article key={post._id} className="grid gap-5 border-b border-stone-200 py-7 last:border-b-0 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+              <div className="min-w-0">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-orange-600">{post.category}</p>
+                <Link href={`/blog/${post.slug}`} className="mt-3 block max-w-4xl font-display text-2xl font-bold leading-tight text-stone-950 transition-colors hover:text-orange-700">{post.title}</Link>
+                <p className="mt-2 line-clamp-2 max-w-4xl text-sm leading-6 text-stone-500">{post.excerpt}</p>
+                <div className="mt-4 flex flex-wrap items-center gap-4">
+                  <Link href={`/u/${post.author.publicId}`} className="text-sm font-bold text-stone-700 hover:text-orange-700">{post.author.name}</Link>
+                  <BlogMeta createdAt={post.createdAt} readTime={post.readTime} views={post.views} />
+                </div>
               </div>
-              <Link href={`/blog/${post.slug}`} className="mt-3 block text-xl font-semibold text-ink transition hover:text-brand">
-                {post.title}
-              </Link>
-              <p className="mt-2 text-sm leading-7 text-slate-600">{post.excerpt}</p>
-              <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-slate-500">
-                <Link href={`/u/${post.author.publicId}`} className="transition hover:text-brand">
-                  {post.author.name}
-                </Link>
-                <span>{post.readTime}</span>
-              </div>
-              <div className="mt-5 flex flex-wrap gap-3">
-                <Link
-                  href={`/blog/${post.slug}`}
-                  className={`rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand ${buttonClassForSmallScreen || ''}`}
-                >
-                  View Blog
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => handleRemoveFavorite(post.slug)}
-                  disabled={processingFavoriteSlug === post.slug}
-                  className={`rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60 ${buttonClassForSmallScreen || ''}`}
-                >
-                  {processingFavoriteSlug === post.slug ? "Removing..." : "Remove Favorite"}
+              <div className="flex items-center gap-5 lg:justify-end">
+                <Link href={`/blog/${post.slug}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-stone-700 hover:text-orange-700">Read <ArrowUpRight className="h-4 w-4" /></Link>
+                <button type="button" onClick={() => handleRemoveFavorite(post.slug)} disabled={processingSlug === post.slug} className="inline-flex items-center gap-1.5 text-sm font-bold text-stone-400 hover:text-rose-600 disabled:opacity-50">
+                  <BookmarkX className="h-4 w-4" /> {processingSlug === post.slug ? "Removing…" : "Remove"}
                 </button>
               </div>
             </article>

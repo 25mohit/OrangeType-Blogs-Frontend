@@ -25,21 +25,21 @@ export default function NotFoundPage() {
           </Link>
           <Link
             href="/write"
-            className="rounded-full border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand hover:text-brand"
+            className="secondary-action"
           >
             Write a Blog
           </Link>
         </div>
         <div className="mt-10 grid gap-4 text-left sm:grid-cols-3">
-          <Link href="/profile" className="rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 transition hover:border-brand">
+          <Link href="/profile" className="rounded-2xl bg-[#f7f3ed] px-5 py-4 transition hover:bg-[#fff1e6]">
             <p className="text-sm font-semibold text-ink">Profile</p>
             <p className="mt-2 text-sm leading-6 text-slate-600">View author profiles and published content.</p>
           </Link>
-          <Link href="/privacy-policy" className="rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 transition hover:border-brand">
+          <Link href="/privacy-policy" className="rounded-2xl bg-[#f7f3ed] px-5 py-4 transition hover:bg-[#fff1e6]">
             <p className="text-sm font-semibold text-ink">Privacy Policy</p>
             <p className="mt-2 text-sm leading-6 text-slate-600">Read how platform data and content are handled.</p>
           </Link>
-          <Link href="/terms" className="rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 transition hover:border-brand">
+          <Link href="/terms" className="rounded-2xl bg-[#f7f3ed] px-5 py-4 transition hover:bg-[#fff1e6]">
             <p className="text-sm font-semibold text-ink">Terms</p>
             <p className="mt-2 text-sm leading-6 text-slate-600">Review the rules for accounts and publishing.</p>
           </Link>

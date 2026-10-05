@@ -5,3 +5,5 @@
 .env.*
 !.env.example
 .aws-sam
+*.tsbuildinfo
+orangetype-scheduler.zip

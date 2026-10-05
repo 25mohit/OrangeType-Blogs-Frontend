@@ -7,21 +7,20 @@ type SectionHeadingProps = {
 
 export function SectionHeading({ eyebrow, title, description, className = "" }: SectionHeadingProps) {
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div className={className}>
       {eyebrow && (
-        <span className="text-xs font-bold uppercase tracking-[0.25em] text-orange-600">
+        <span className="text-sm font-semibold text-orange-700">
           {eyebrow}
         </span>
       )}
-      <h2 className="font-display text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+      <h2 className="mt-2 max-w-3xl font-display text-4xl font-bold leading-tight tracking-[-0.03em] text-stone-950 sm:text-5xl">
         {title}
       </h2>
       {description && (
-        <p className="mt-3 max-w-2xl text-slate-600">
+        <p className="mt-4 max-w-2xl text-base leading-7 text-stone-600">
           {description}
         </p>
       )}
     </div>
   );
 }
-

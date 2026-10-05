@@ -2,11 +2,13 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
-import { BlogPost } from "@/lib/types";
+import { AnimatePresence, motion } from "framer-motion";
+import { Archive, ArrowUpRight, PencilLine, RotateCcw } from "lucide-react";
+import type { BlogPost } from "@/lib/types";
 import { updateBlogStatus } from "@/lib/api";
-
-const buttonClassForSmallScreen = 'max-sm:text-xs max-sm:py-2 max-sm:px-3 h-fit';
+import { BlogMeta } from "@/components/blog-meta";
+import { useToast } from "@/components/toast-provider";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 interface BlogGroupProps {
   title: string;
@@ -15,35 +17,25 @@ interface BlogGroupProps {
   emptyText: string;
   token: string;
   loadProfileData: () => Promise<void>;
-  setError: (err: string) => void;
 }
 
-export default function BlogGroup({
-  title,
-  description,
-  posts,
-  emptyText,
-  token,
-  loadProfileData,
-  setError
-}: BlogGroupProps) {
+export default function BlogGroup({ title, description, posts, emptyText, token, loadProfileData }: BlogGroupProps) {
   const [processingSlug, setProcessingSlug] = useState("");
+  const [confirmingSlug, setConfirmingSlug] = useState("");
   const statusLockRef = useRef(false);
+  const toast = useToast();
 
   async function handleStatusChange(slug: string, status: "inactive" | "published") {
-    if (!token || statusLockRef.current) {
-      return;
-    }
-
+    if (!token || statusLockRef.current) return;
     statusLockRef.current = true;
     setProcessingSlug(slug);
-    setError("");
-
     try {
       await updateBlogStatus(token, slug, status);
       await loadProfileData();
-    } catch (statusError) {
-      setError(statusError instanceof Error ? statusError.message : "Unable to update blog status.");
+      toast.success(status === "published" ? "Story published again." : "Story moved to inactive.");
+      setConfirmingSlug("");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unable to update story status.");
     } finally {
       statusLockRef.current = false;
       setProcessingSlug("");
@@ -51,79 +43,80 @@ export default function BlogGroup({
   }
 
   return (
-    <section className="section-card p-8 max-sm:p-4">
-      <div className="mb-6">
-        <h2 className="font-display text-3xl font-semibold text-ink">{title}</h2>
-        <p className="mt-2 text-sm leading-7 text-slate-600">{description}</p>
-      </div>
+    <section>
+      <header className="flex flex-col gap-5 py-8 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-600">Story library</p>
+          <h2 className="mt-2 font-display text-3xl font-bold text-stone-950 sm:text-4xl">{title}</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-7 text-stone-500">{description}</p>
+        </div>
+        <Link href="/write" className="inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-stone-950 px-5 text-sm font-bold text-white transition-colors hover:bg-orange-600 sm:self-auto">
+          Write a new story <PencilLine className="h-4 w-4" />
+        </Link>
+      </header>
+
       <AnimatePresence mode="wait">
-        <motion.div
-          key={title}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.2 }}
-        >
+        <motion.div key={title} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }}>
           {posts.length === 0 ? (
-            <p className="rounded-2xl bg-slate-50 px-4 py-4 text-sm text-slate-600">{emptyText}</p>
+            <div className="bg-stone-50 px-6 py-16 text-center">
+              <p className="text-sm text-stone-500">{emptyText}</p>
+              <Link href="/write" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-orange-700">Start a story <ArrowUpRight className="h-4 w-4" /></Link>
+            </div>
           ) : (
-            <div className="divide-y divide-slate-200">
-              {posts.map((post) => (
-                <article key={post._id} className="py-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-sm font-semibold text-brand">{post.category}</p>
-                    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
-                      {post.status}
-                    </span>
-                  </div>
-                  <Link
-                    href={post.status === "published" ? `/blog/${post.slug}` : `/preview/${post.slug}`}
-                    className="mt-3 block text-xl font-semibold text-ink transition hover:text-brand"
-                  >
-                    {post.title}
-                  </Link>
-                  <p className="mt-2 text-sm leading-7 text-slate-600">{post.excerpt}</p>
-                  <div className="mt-4 flex flex-wrap gap-4 text-sm text-slate-500">
-                    <span>{post.readTime}</span>
-                    <span>{post.views.toLocaleString()} views</span>
-                  </div>
-                  <div className="mt-5 flex flex-wrap gap-3">
-                    <Link
-                      href={post.status === "published" ? `/blog/${post.slug}` : `/preview/${post.slug}`}
-                      className={`rounded-full border border-slate-300 px-4 py-2 text-sm ${buttonClassForSmallScreen} font-semibold text-slate-700 transition hover:border-brand hover:text-orange`}>
-                      {post.status === "published" ? "View Blog" : post.status === "draft" ? "Open Draft" : "Open Preview"}
-                    </Link>
-                    <Link
-                      href={`/edit/${post.slug}`}
-                      className={`rounded-full border border-slate-300 px-4 py-2 text-sm ${buttonClassForSmallScreen} font-semibold text-slate-700 transition hover:border-brand hover:text-orange`}>
-                      Edit Blog
-                    </Link>
-                    {post.status === "published" && (
-                      <button
-                        type="button"
-                        onClick={() => handleStatusChange(post.slug, "inactive")}
-                        disabled={processingSlug === post.slug}
-                        className={`rounded-full bg-ink px-4 py-2 text-sm ${buttonClassForSmallScreen} font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60`}>
-                        {processingSlug === post.slug ? "Updating..." : "Move to Inactive"}
-                      </button>
-                    )}
-                    {post.status === "inactive" && (
-                      <button
-                        type="button"
-                        onClick={() => handleStatusChange(post.slug, "published")}
-                        disabled={processingSlug === post.slug}
-                        className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition disabled:pointer-events-none disabled:opacity-60"
-                      >
-                        {processingSlug === post.slug ? "Updating..." : "Publish Again"}
-                      </button>
-                    )}
-                  </div>
-                </article>
-              ))}
+            <div className="border-y border-stone-200">
+              {posts.map((post) => {
+                const destination = post.status === "published" ? `/blog/${post.slug}` : `/preview/${post.slug}`;
+                return (
+                  <article key={post._id} className="group grid gap-5 border-b border-stone-200 py-7 last:border-b-0 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span className="text-xs font-bold uppercase tracking-[0.14em] text-orange-600">{post.category}</span>
+                        <span className="h-1 w-1 rounded-full bg-stone-300" />
+                        <span className="text-xs font-semibold capitalize text-stone-400">{post.status || "published"}</span>
+                      </div>
+                      <Link href={destination} className="mt-3 block max-w-4xl font-display text-2xl font-bold leading-tight text-stone-950 transition-colors group-hover:text-orange-700 sm:text-[1.7rem]">
+                        {post.title}
+                      </Link>
+                      {post.excerpt && <p className="mt-2 line-clamp-2 max-w-4xl text-sm leading-6 text-stone-500">{post.excerpt}</p>}
+                      <BlogMeta createdAt={post.createdAt} readTime={post.readTime} views={post.views} dateLabel={post.status === "published" ? "Published" : "Created"} className="mt-4" />
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-3 lg:justify-end">
+                      <Link href={`/edit/${post.slug}`} className="inline-flex items-center gap-1.5 text-sm font-bold text-stone-700 transition-colors hover:text-orange-700">
+                        <PencilLine className="h-4 w-4" /> Edit
+                      </Link>
+                      <Link href={destination} className="inline-flex items-center gap-1.5 text-sm font-bold text-stone-700 transition-colors hover:text-orange-700">
+                        Open <ArrowUpRight className="h-4 w-4" />
+                      </Link>
+                      {post.status === "published" && (
+                        <button type="button" onClick={() => setConfirmingSlug(post.slug)} className="inline-flex items-center gap-1.5 text-sm font-bold text-stone-400 transition-colors hover:text-rose-600">
+                          <Archive className="h-4 w-4" /> Make inactive
+                        </button>
+                      )}
+                      {post.status === "inactive" && (
+                        <button type="button" onClick={() => handleStatusChange(post.slug, "published")} disabled={processingSlug === post.slug} className="inline-flex items-center gap-1.5 text-sm font-bold text-orange-700 disabled:opacity-50">
+                          <RotateCcw className="h-4 w-4" /> {processingSlug === post.slug ? "Publishing…" : "Publish again"}
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           )}
         </motion.div>
       </AnimatePresence>
+      <ConfirmDialog
+        open={Boolean(confirmingSlug)}
+        title="Move this story to inactive?"
+        description="It will disappear from public pages, search results, and your public profile. You can publish it again later from this workspace."
+        confirmLabel="Move to inactive"
+        isLoading={Boolean(processingSlug)}
+        onClose={() => setConfirmingSlug("")}
+        onConfirm={() => {
+          if (confirmingSlug) return handleStatusChange(confirmingSlug, "inactive");
+        }}
+      />
     </section>
   );
 }

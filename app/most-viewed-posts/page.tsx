@@ -13,21 +13,19 @@ export default async function MostViewedPostsPage() {
   const mostViewedPosts = [...posts].sort((a, b) => b.views - a.views);
 
   return (
-    <section className="page-shell py-10">
-      <SectionHeading
-        eyebrow="Most viewed"
-        title="All most-viewed blogs"
-        description="Reader-favorite posts ranked by view count across the OrangeType platform."
-      />
-      {mostViewedPosts.length > 0 ? (
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {mostViewedPosts.map((post) => (
-            <PostCard key={post._id} post={post} />
-          ))}
-        </div>
-      ) : (
-        <div className="section-card p-6 text-sm text-slate-600">No blogs to show.</div>
-      )}
+    <section>
+      <div className="bg-[#f3eee7] py-12 sm:py-16">
+        <div className="page-shell"><SectionHeading eyebrow="Most read" title="Stories readers return to" description="The writing earning sustained attention across the OrangeType community." /></div>
+      </div>
+      <div className="page-shell py-12 sm:py-16">
+        {mostViewedPosts.length > 0 ? (
+          <div className="grid gap-x-7 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
+            {mostViewedPosts.map((post) => <PostCard key={post._id} post={post} />)}
+          </div>
+        ) : (
+          <div className="rounded-3xl bg-stone-100 p-10 text-center text-sm text-stone-600">No stories to show yet.</div>
+        )}
+      </div>
     </section>
   );
 }

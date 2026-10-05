@@ -3,63 +3,86 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Bell, Menu, Search, UserRound, X } from "lucide-react";
+import { signOut } from "next-auth/react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, ChevronDown, Menu, PlusCircle, Search, User, X } from "lucide-react";
 import { Logo } from "./branding/logo";
 import { BlogSearch } from "./blog-search";
-import { getNotifications, markNotificationRead } from "@/lib/api";
-import moment from "moment";
-import { NotificationItem } from "@/lib/types";
+import { NotificationContent } from "./notification-content";
+import { getNotifications, getProfile, logoutUser, markNotificationRead } from "@/lib/api";
+import type { NotificationItem } from "@/lib/types";
 
-const guestLinks = [
-  { href: "/login", label: "Login" },
-  { href: "/register", label: "Sign Up" }
+const publicLinks = [
+  { href: "/latest-posts", label: "Latest" },
+  { href: "/most-viewed-posts", label: "Popular" },
 ];
 
-const userLinks: { href: string; label: string }[] = [];
-
-const menuLinks = [
-  { href: "/profile", label: "Profile" },
-  { href: "/account-settings", label: "Account Settings" }
-];
+/* User-provided avatar URLs may come from hosts outside next/image's allowlist. */
+/* eslint-disable @next/next/no-img-element */
+function AccountAvatarImage({ src, onError }: { src: string; onError: () => void }) {
+  return <img src={src} alt="" width={40} height={40} referrerPolicy="no-referrer" className="h-10 w-10 object-cover" onError={onError} />;
+}
+/* eslint-enable @next/next/no-img-element */
 
 export function SiteHeader() {
   const router = useRouter();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [accountAvatar, setAccountAvatar] = useState("");
+  const [accountAvatarError, setAccountAvatarError] = useState(false);
+  const [accountName, setAccountName] = useState("");
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
-  const [processingNotificationId, setProcessingNotificationId] = useState("");
-  const menuRef = useRef<HTMLDivElement>(null);
+  const accountRef = useRef<HTMLDivElement>(null);
   const notificationRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const syncAuthState = () => {
-      setIsLoggedIn(Boolean(window.localStorage.getItem("orangetype_token")));
+    let isDisposed = false;
+    const syncAuth = () => {
+      const token = window.localStorage.getItem("orangetype_token");
+      setIsLoggedIn(Boolean(token));
+
+      if (!token) {
+        setAccountAvatar("");
+        setAccountAvatarError(false);
+        setAccountName("");
+        return;
+      }
+
+      void getProfile(token, { page: 1, limit: 1 })
+        .then((profile) => {
+          if (isDisposed) return;
+          setAccountAvatar(profile.user.avatar || "");
+          setAccountAvatarError(false);
+          setAccountName(profile.user.name || "");
+        })
+        .catch(() => {
+          if (isDisposed) return;
+          setAccountAvatar("");
+          setAccountAvatarError(false);
+          setAccountName("");
+        });
+    };
+    const closeOnOutsideClick = (event: MouseEvent) => {
+      if (accountRef.current && !accountRef.current.contains(event.target as Node)) setIsMenuOpen(false);
+      if (notificationRef.current && !notificationRef.current.contains(event.target as Node)) setIsNotificationsOpen(false);
     };
 
-    syncAuthState();
-    window.addEventListener("storage", syncAuthState);
-    window.addEventListener("orangetype-auth-change", syncAuthState);
-
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsMenuOpen(false);
-      }
-      if (notificationRef.current && !notificationRef.current.contains(event.target as Node)) {
-        setIsNotificationsOpen(false);
-      }
-    };
-
-    window.addEventListener("click", handleClickOutside);
-
+    syncAuth();
+    window.addEventListener("storage", syncAuth);
+    window.addEventListener("orangetype-auth-change", syncAuth);
+    window.addEventListener("orangetype-profile-change", syncAuth);
+    window.addEventListener("click", closeOnOutsideClick);
     return () => {
-      window.removeEventListener("storage", syncAuthState);
-      window.removeEventListener("orangetype-auth-change", syncAuthState);
-      window.removeEventListener("click", handleClickOutside);
+      isDisposed = true;
+      window.removeEventListener("storage", syncAuth);
+      window.removeEventListener("orangetype-auth-change", syncAuth);
+      window.removeEventListener("orangetype-profile-change", syncAuth);
+      window.removeEventListener("click", closeOnOutsideClick);
     };
   }, []);
 
@@ -69,418 +92,228 @@ export function SiteHeader() {
       setUnreadCount(0);
       return;
     }
-
     const token = window.localStorage.getItem("orangetype_token");
-
-    if (!token) {
-      return;
-    }
-    const authToken = token;
+    if (!token) return;
 
     async function loadNotifications() {
       try {
-        const result = await getNotifications(authToken);
+        const result = await getNotifications(token as string);
         setNotifications(result.notifications || []);
         setUnreadCount(result.unreadCount || 0);
       } catch {
-        // Ignore transient fetch issues.
+        // A transient notification failure should not interrupt navigation.
       }
     }
 
-    loadNotifications();
-    const intervalId = window.setInterval(loadNotifications, 20000);
-
-    return () => window.clearInterval(intervalId);
+    void loadNotifications();
+    const interval = window.setInterval(loadNotifications, 20000);
+    return () => window.clearInterval(interval);
   }, [isLoggedIn]);
 
   useEffect(() => {
-    if (isSidebarOpen || isSearchModalOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-
+    const hasOverlay = isMobileOpen || isSearchOpen;
+    document.body.style.overflow = hasOverlay ? "hidden" : "";
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setIsMobileOpen(false);
+      setIsSearchOpen(false);
+      setIsMenuOpen(false);
+      setIsNotificationsOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
     return () => {
       document.body.style.overflow = "";
+      window.removeEventListener("keydown", closeOnEscape);
     };
-  }, [isSidebarOpen, isSearchModalOpen]);
-
-  const [isScrolled, setIsScrolled] = useState(false);
+  }, [isMobileOpen, isSearchOpen]);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const updateScrollState = () => setIsScrolled(window.scrollY > 20);
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    return () => window.removeEventListener("scroll", updateScrollState);
   }, []);
 
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setIsNotificationsOpen(false);
-        setIsMenuOpen(false);
-        setIsSearchModalOpen(false);
-        setIsSidebarOpen(false);
-      }
-    };
-    window.addEventListener("keydown", handleEscape);
-    return () => window.removeEventListener("keydown", handleEscape);
-  }, []);
-
-  const links = isLoggedIn ? userLinks : guestLinks;
-  const sidebarLinks = isLoggedIn
-    ? [
-      { href: "/write", label: "Write a Story" },
-      { href: "/notifications", label: `Notifications ${unreadCount > 0 ? `(${unreadCount})` : ""}` },
-      ...userLinks,
-      ...menuLinks
-    ]
-    : guestLinks;
-  const sidebarCloseEase = [0.4, 0, 1, 1] as const;
-  const sidebarOpenEase = [0.22, 1, 0.36, 1] as const;
-  const sidebarVariants = {
-    closed: {
-      x: "100%",
-      transition: {
-        duration: 0.24,
-        ease: sidebarCloseEase
-      }
-    },
-    open: {
-      x: 0,
-      transition: {
-        duration: 0.3,
-        ease: sidebarOpenEase
-      }
-    }
-  };
-
-  const itemVariants = {
-    closed: { opacity: 0, x: 24 },
-    open: (index: number) => ({
-      opacity: 1,
-      x: 0,
-      transition: {
-        delay: 0.05 + index * 0.04,
-        duration: 0.22,
-        ease: sidebarOpenEase
-      }
-    })
-  };
-
-  async function handleNotificationClick(notification: NotificationItem) {
+  function openNotification(notification: NotificationItem) {
     const token = window.localStorage.getItem("orangetype_token");
-
     if (token && !notification.isRead) {
-      setProcessingNotificationId(notification._id);
-      try {
-        await markNotificationRead(notification._id, token);
-        setNotifications((current) =>
-          current.map((item) => (item._id === notification._id ? { ...item, isRead: true } : item))
-        );
-        setUnreadCount((count) => Math.max(0, count - 1));
-      } catch {
-        // Continue navigation even if read state update fails.
-      } finally {
-        setProcessingNotificationId("");
-      }
+      setNotifications((items) => items.map((item) => item._id === notification._id ? { ...item, isRead: true } : item));
+      setUnreadCount((count) => Math.max(0, count - 1));
+      void markNotificationRead(notification._id, token).catch(() => undefined);
     }
-
     setIsNotificationsOpen(false);
-    if ((notification.type === "comment" || notification.type === "like" || notification.type === "favorite") && notification.blog?.slug) {
-      router.push(`/blog/${notification.blog.slug}`);
-      return;
-    }
+    if (notification.blog?.slug && notification.type !== "follow") router.push(`/blog/${notification.blog.slug}`);
+    else router.push(`/u/${notification.actor.publicId}`);
+  }
 
-    router.push(`/u/${notification.actor.publicId}`);
+  async function handleLogout() {
+    await Promise.allSettled([logoutUser(), signOut({ redirect: false })]);
+    window.localStorage.removeItem("orangetype_token");
+    window.dispatchEvent(new Event("orangetype-auth-change"));
+    setIsMenuOpen(false);
+    setIsMobileOpen(false);
+    router.push("/");
+    router.refresh();
   }
 
   return (
     <>
-      {/* Invisible spacer to maintain layout height since header is now fixed */}
-      <div className="h-20 w-full" />
+      <div className="h-[76px]" />
+      <header className={`pointer-events-none fixed inset-x-0 top-0 z-[100] transition-colors duration-200 ${isScrolled ? "px-3 sm:px-5" : "bg-[#fcfbf9]/95 backdrop-blur-md"}`}>
+        {isScrolled && <div aria-hidden="true" className="navbar-scroll-edge" />}
+        <div className={`pointer-events-auto relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between gap-5 transition-[min-height,border-radius,box-shadow,background-color,padding,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${isScrolled ? "navbar-floating mt-3 min-h-[82px] rounded-full px-5 py-3 sm:px-8" : "min-h-[76px] px-4 py-2 sm:px-6 lg:px-8"}`}>
+          <div className="flex min-w-0 items-center gap-7">
+            <Link href="/" aria-label="OrangeType Blogs home" className="inline-flex shrink-0 items-center gap-2.5">
+              <Logo className="h-9 w-auto" />
+              <span className="font-display text-xl leading-none text-orange-700 sm:text-2xl">Blogs</span>
+            </Link>
 
-      <header className="fixed top-0 left-0 right-0 z-[100] flex justify-center px-10 max-lg:px-2 pointer-events-none">
-        <motion.div
-          initial={false}
-          animate={{
-            y: isScrolled ? 12 : 0,
-            width: isScrolled ? "min(100%, 1280px)" : "100%",
-            borderRadius: isScrolled ? "999px" : "0px",
-            paddingLeft: isScrolled ? "2rem" : "1.5rem",
-            paddingRight: isScrolled ? "2rem" : "1.5rem",
-          }}
-          transition={{ type: "spring", stiffness: 260, damping: 20 }}
-          className={`
-            pointer-events-auto flex h-20 w-full items-center justify-between gap-8 glass-panel
-            ${isScrolled
-              ? "!shadow-lg border !border-slate-100"
-              : "border-none shadow-none !border-0 !shadow-none"
-            }
-          `}
-        >
-          <Link href="/" className="flex items-center gap-3 shrink-0">
-            <Logo className="h-9 w-auto" />
-            <span className="hidden text-2xl text-orange-600 tracking-tighter font-display sm:block">
-              Blogs
-            </span>
-          </Link>
-
-          <div className="flex items-center gap-2">
-            <div className="hidden lg:block">
-              <BlogSearch className="w-64" />
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setIsSearchModalOpen(true)}
-              className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:border-brand hover:text-brand lg:hidden"
-              aria-label="Open search"
-            >
-              <Search className="h-5 w-5" />
-            </button>
-
-            {!isLoggedIn && (
-              <div className="hidden items-center gap-2 md:flex">
-                <Link
-                  href="/write"
-                  className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:text-brand"
-                >
-                  <PlusCircle className="h-4 w-4" />
-                  <span>Write</span>
-                </Link>
-                <Link
-                  href="/login"
-                  className="px-4 py-2 text-sm font-semibold text-slate-600 transition hover:text-brand"
-                >
-                  Login
-                </Link>
-                <Link
-                  href="/register"
-                  className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-slate-900/10 transition hover:bg-slate-800 hover:shadow-slate-900/20"
-                >
-                  Sign Up
-                </Link>
-              </div>
-            )}
-
-            {isLoggedIn && (
-              <div className="flex items-center gap-3">
-                <Link
-                  href="/write"
-                  className="hidden lg:flex items-center gap-2 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-brand"
-                >
-                  <PlusCircle className="h-4 w-4" />
-                  <span>Write</span>
-                </Link>
-
-                <div className="relative" ref={notificationRef}>
-                  <button
-                    type="button"
-                    onClick={() => setIsNotificationsOpen((current) => !current)}
-                    className="relative px-3 py-2 text-slate-600 transition hover:text-brand md:block hidden"
-                    aria-label="Toggle notifications"
-                  >
-                    <Bell className="h-5 w-5" />
-                    {unreadCount > 0 && (
-                      <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-orange-600 ring-2 ring-white" />
-                    )}
-                  </button>
-                  <AnimatePresence>
-                    {isNotificationsOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                        transition={{ duration: 0.15, ease: "easeOut" }}
-                        className="absolute right-0 top-12 w-[min(24rem,88vw)] origin-top-right rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-2xl backdrop-blur-xl"
-                      >
-                        <p className="px-3 pb-2 pt-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                          Notifications
-                        </p>
-                        {notifications.length === 0 ? (
-                          <p className="rounded-xl px-3 py-3 text-sm text-slate-600">No notifications yet.</p>
-                        ) : (
-                          <div className="max-h-96 space-y-1 overflow-y-auto">
-                            {notifications.map((notification) => (
-                              <button
-                                key={notification._id}
-                                type="button"
-                                onClick={() => handleNotificationClick(notification)}
-                                disabled={processingNotificationId === notification._id}
-                                className="flex w-full items-start gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-brand/5 disabled:pointer-events-none disabled:opacity-60"
-                              >
-                                <span
-                                  className={`mt-2 h-2.5 w-2.5 rounded-full ${notification.isRead ? "bg-transparent" : "bg-rose-500"
-                                    }`}
-                                />
-                                <span className="min-w-0 flex-1">
-                                  <span className="block text-sm font-medium text-slate-800">{notification.message}</span>
-                                  <span className="mt-1 block text-xs text-slate-500">
-                                    {moment(notification.createdAt).fromNow()}
-                                  </span>
-                                </span>
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-
-                <div className="relative hidden md:block" ref={menuRef}>
-                  <button
-                    type="button"
-                    onClick={() => setIsMenuOpen((current) => !current)}
-                    className="flex items-center gap-2 px-3 py-2 text-slate-600 transition hover:text-brand"
-                  >
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-600 text-white shadow-lg shadow-orange-500/20">
-                      <User className="h-[18px] w-[18px]" />
-                    </span>
-                  </button>
-                  <AnimatePresence>
-                    {isMenuOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                        transition={{ duration: 0.15, ease: "easeOut" }}
-                        className="absolute right-0 top-12 min-w-52 origin-top-right rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-2xl backdrop-blur-xl"
-                      >
-                        {menuLinks.map((link) => (
-                          <Link
-                            key={link.href}
-                            href={link.href}
-                            onClick={() => setIsMenuOpen(false)}
-                            className="block rounded-xl px-4 py-3 text-sm text-slate-700 transition hover:bg-brand/5 hover:text-brand"
-                          >
-                            {link.label}
-                          </Link>
-                        ))}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              </div>
-            )}
-            <button
-              type="button"
-              onClick={() => setIsSidebarOpen(true)}
-              className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:border-brand hover:text-brand md:hidden"
-              aria-label="Open navigation menu"
-            >
-              <Menu className="h-5 w-5" />
+            <button type="button" onClick={() => setIsSearchOpen(true)} className={`hidden h-10 w-64 items-center gap-2.5 rounded-full px-4 text-left text-sm text-stone-600 transition-colors lg:inline-flex ${isScrolled ? "bg-stone-950/[0.055] hover:bg-stone-950/[0.085]" : "bg-stone-100 hover:bg-stone-200/70"}`} aria-label="Search stories">
+              <Search aria-hidden="true" className="h-[17px] w-[17px] shrink-0" />
+              <span>Search stories</span>
             </button>
           </div>
-        </motion.div>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <button type="button" onClick={() => setIsSearchOpen(true)} className="inline-flex h-10 w-10 items-center justify-center rounded-full text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-950 lg:hidden" aria-label="Search stories">
+              <Search aria-hidden="true" className="h-[18px] w-[18px]" />
+            </button>
+
+            <Link href="/write" className="hidden h-10 items-center px-3 text-sm font-medium text-stone-700 transition-colors hover:text-stone-950 sm:inline-flex">
+              Write a story
+            </Link>
+
+            {!isLoggedIn ? (
+              <div className="hidden items-center gap-2 md:flex">
+                <Link href="/login" className="px-2 py-2 text-sm font-medium text-stone-600 hover:text-stone-950">Sign in</Link>
+                <Link href="/register" className="rounded-full bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-orange-700">Get started</Link>
+              </div>
+            ) : (
+              <>
+                <div className="relative z-20 hidden shrink-0 md:block" ref={notificationRef}>
+                  <button type="button" onClick={() => setIsNotificationsOpen((open) => !open)} className="relative flex h-10 w-10 items-center justify-center rounded-lg text-stone-600 hover:bg-stone-100 hover:text-stone-950 focus-visible:bg-orange-50 focus-visible:text-orange-700 focus-visible:outline-none" aria-label={unreadCount ? `${unreadCount} unread notifications` : "Notifications"} aria-expanded={isNotificationsOpen}>
+                    <Bell aria-hidden="true" className="h-5 w-5" />
+                    {unreadCount > 0 && <span className="absolute right-1 top-1 min-w-4 rounded-full bg-orange-600 px-1 text-center text-[9px] font-bold leading-4 text-white">{unreadCount > 9 ? "9+" : unreadCount}</span>}
+                  </button>
+                  <AnimatePresence initial={false}>
+                  {isNotificationsOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.96, y: -8 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.97, y: -6 }}
+                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute right-0 top-[calc(100%+0.75rem)] z-40 w-[min(23rem,calc(100vw-2rem))] origin-top-right rounded-xl bg-white p-2.5 shadow-[0_18px_50px_rgba(28,25,23,0.16)]"
+                    >
+                      <div className="flex items-center justify-between px-2.5 pb-2.5 pt-1.5"><p className="text-sm font-semibold text-stone-900">Notifications</p><span className="text-xs text-stone-500">{unreadCount} unread</span></div>
+                      {notifications.length ? (
+                        <div className="no-scrollbar max-h-[22rem] space-y-1 overflow-y-auto overscroll-contain">{notifications.slice(0, 6).map((notification) => <button key={notification._id} type="button" onClick={() => openNotification(notification)} className={`flex w-full items-start gap-3 rounded-lg p-2.5 text-left transition-colors hover:bg-stone-100 ${notification.isRead ? "" : "bg-orange-50"}`}><NotificationContent notification={notification} compact /></button>)}</div>
+                      ) : <p className="px-3 py-5 text-sm text-stone-500">No notifications yet.</p>}
+                      <Link href="/notifications" onClick={() => setIsNotificationsOpen(false)} className="mt-2 block rounded-lg bg-orange-50 px-3 py-2.5 text-center text-sm font-semibold text-orange-700 transition-colors hover:bg-orange-100">View all notifications</Link>
+                    </motion.div>
+                  )}
+                  </AnimatePresence>
+                </div>
+
+                <div className="relative z-50 hidden shrink-0 md:block" ref={accountRef}>
+                  <button type="button" onClick={() => setIsMenuOpen((open) => !open)} className="relative z-50 flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-600 text-white" aria-label={accountName ? `Open ${accountName}'s account menu` : "Open account menu"} aria-expanded={isMenuOpen}>
+                    {accountAvatar && !accountAvatarError ? (
+                      <AccountAvatarImage src={accountAvatar} onError={() => { setAccountAvatarError(true); setAccountAvatar(""); }} />
+                    ) : (
+                      <span aria-hidden="true" className="font-display text-sm font-bold">{accountName ? accountName.slice(0, 2).toUpperCase() : <UserRound className="h-[18px] w-[18px]" />}</span>
+                    )}
+                  </button>
+                  <AnimatePresence initial={false}>
+                  {isMenuOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.96, y: -8 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.97, y: -6 }}
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute right-0 top-[calc(100%+0.75rem)] z-40 w-56 origin-top-right rounded-xl bg-white p-2 shadow-[0_18px_50px_rgba(28,25,23,0.16)]"
+                    >
+                      <div className="space-y-1">
+                        <Link href="/profile" onClick={() => setIsMenuOpen(false)} className="flex min-h-11 items-center rounded-lg px-3 text-sm text-stone-700 transition-colors hover:bg-stone-50">Your workspace</Link>
+                        <Link href="/account-settings" onClick={() => setIsMenuOpen(false)} className="flex min-h-11 items-center rounded-lg px-3 text-sm text-stone-700 transition-colors hover:bg-stone-50">Account settings</Link>
+                        <button type="button" onClick={handleLogout} className="flex min-h-11 w-full items-center rounded-lg px-3 text-left text-sm text-red-700 transition-colors hover:bg-rose-50 focus-visible:bg-rose-50">Sign out</button>
+                      </div>
+                    </motion.div>
+                  )}
+                  </AnimatePresence>
+                </div>
+              </>
+            )}
+
+            <button type="button" onClick={() => setIsMobileOpen(true)} className="flex h-10 w-10 items-center justify-center rounded-lg text-stone-700 hover:bg-stone-100 md:hidden" aria-label="Open navigation"><Menu aria-hidden="true" className="h-5 w-5" /></button>
+          </div>
+        </div>
       </header>
 
-      <AnimatePresence>
-        {isSearchModalOpen && (
+      <AnimatePresence initial={false}>
+      {isSearchOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2, ease: "easeOut" }}
+          className="fixed inset-0 z-[130] flex items-start justify-center px-3 pt-[clamp(3.5rem,8vh,6.5rem)] sm:px-5"
+        >
+          <button type="button" className="absolute inset-0 bg-stone-950/50 backdrop-blur-[7px]" onClick={() => setIsSearchOpen(false)} aria-label="Close search" />
           <motion.div
-            className="fixed inset-0 z-[130]"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="search-dialog-title"
+            initial={{ opacity: 0, scale: 0.97, y: -14 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.98, y: -10 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="relative max-h-[calc(100vh-5rem)] w-full max-w-3xl origin-top overflow-y-auto rounded-[1.75rem] bg-[#fcfbf9] shadow-[0_32px_90px_rgba(28,25,23,0.32)]"
           >
-            <button
-              type="button"
-              className="absolute inset-0 bg-slate-950/55 backdrop-blur-sm"
-              aria-label="Close search"
-              onClick={() => setIsSearchModalOpen(false)}
-            />
-            <motion.div
-              initial={{ y: -20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -20, opacity: 0 }}
-              transition={{ duration: 0.15 }}
-              className="relative mx-4 mt-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_24px_70px_rgba(15,23,42,0.24)]"
-            >
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-slate-600">Search Blogs</p>
-                <button
-                  type="button"
-                  className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:border-brand hover:text-brand"
-                  onClick={() => setIsSearchModalOpen(false)}
-                  aria-label="Close search modal"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+            <div className="flex items-start justify-between gap-5 px-5 pb-5 pt-6 sm:px-8 sm:pb-6 sm:pt-8">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-orange-700">OrangeType discovery</p>
+                <h2 id="search-dialog-title" className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-stone-950 sm:text-3xl">Find your next useful idea.</h2>
+                <p className="mt-2 text-sm leading-6 text-stone-500">Search published stories by title or keyword.</p>
               </div>
-              <BlogSearch className="w-full" />
-            </motion.div>
+              <button type="button" onClick={() => setIsSearchOpen(false)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-stone-100 text-stone-600 transition-colors hover:bg-stone-200 hover:text-stone-950" aria-label="Close search"><X aria-hidden="true" className="h-[18px] w-[18px]" /></button>
+            </div>
+            <BlogSearch className="px-5 pb-6 sm:px-8 sm:pb-8" autoFocus onNavigate={() => setIsSearchOpen(false)} />
+            <div className="flex items-center justify-between bg-stone-100/70 px-5 py-3 text-xs text-stone-500 sm:px-8">
+              <span>Use <kbd className="rounded-md bg-white px-1.5 py-1 font-sans text-[11px] text-stone-600 shadow-sm">↑</kbd> <kbd className="rounded-md bg-white px-1.5 py-1 font-sans text-[11px] text-stone-600 shadow-sm">↓</kbd> to navigate and Enter to open</span>
+              <span className="hidden items-center gap-1.5 sm:flex"><kbd className="rounded-md bg-white px-2 py-1 font-sans text-[11px] text-stone-600 shadow-sm">Esc</kbd> to close</span>
+            </div>
           </motion.div>
-        )}
+        </motion.div>
+      )}
       </AnimatePresence>
 
-      <AnimatePresence>
-        {isSidebarOpen && (
-          <motion.div
-            className="fixed inset-0 z-[120] md:hidden"
-            initial="closed"
-            animate="open"
-            exit="closed"
+      <AnimatePresence initial={false}>
+      {isMobileOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.22, ease: "easeOut" }}
+          className="fixed inset-0 z-[120] md:hidden"
+        >
+          <button type="button" className="absolute inset-0 bg-stone-950/50" onClick={() => setIsMobileOpen(false)} aria-label="Close navigation" />
+          <motion.aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute right-0 top-0 flex h-full w-[min(22rem,88vw)] flex-col bg-[#fcfbf9] p-5 shadow-2xl"
           >
-            <motion.button
-              type="button"
-              aria-label="Close navigation menu overlay"
-              className="absolute inset-0 bg-slate-950/55 backdrop-blur-sm"
-              variants={{
-                closed: { opacity: 0 },
-                open: { opacity: 1, transition: { duration: 0.15, ease: "easeOut" } }
-              }}
-              onClick={() => setIsSidebarOpen(false)}
-            />
-            <motion.aside
-              className="absolute right-0 top-0 flex h-screen w-[min(20rem,82vw)] flex-col overflow-hidden bg-white shadow-[0_24px_80px_rgba(15,23,42,0.24)]"
-              variants={sidebarVariants}
-              style={{ willChange: "transform" }}
-            >
-              <div className="px-5 pt-5 flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => setIsSidebarOpen(false)}
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 transition hover:border-brand hover:text-brand"
-                  aria-label="Close navigation menu"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-              <div className="flex-1 overflow-y-auto bg-white px-5 py-6">
-                <div className="space-y-3">
-                  {sidebarLinks.map((link, index) => (
-                    <motion.div key={link.href} custom={index} variants={itemVariants}>
-                      <Link
-                        href={link.href}
-                        onClick={() => setIsSidebarOpen(false)}
-                        className="block rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 text-base font-semibold text-slate-700 transition hover:border-brand hover:bg-brand/5 hover:text-brand"
-                      >
-                        {link.label}
-                      </Link>
-                    </motion.div>
-                  ))}
-                </div>
-                {!isLoggedIn && (
-                  <motion.div
-                    custom={sidebarLinks.length}
-                    variants={itemVariants}
-                    className="mt-8 rounded-3xl bg-gradient-to-br from-orange/10 via-amber-50 to-sky/10 p-5"
-                  >
-                    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-brand">Join the platform</p>
-                    <p className="mt-3 text-sm leading-7 text-slate-600">
-                      Register to publish typing guides, software explainers, and computer-focused blog posts.
-                    </p>
-                  </motion.div>
-                )}
-              </div>
-              <Link href="https://whiteunicorn.in" target="_blank" className="px-5 pb-5 text-center text-xs text-slate-600">
-                Developed by WhiteUnicorn
-              </Link>
-            </motion.aside>
-          </motion.div>
-        )}
+            <div className="flex items-center justify-between pb-5"><span className="font-display text-xl font-bold text-stone-950">Menu</span><button type="button" onClick={() => setIsMobileOpen(false)} className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-stone-100" aria-label="Close menu"><X className="h-5 w-5" /></button></div>
+            <nav className="flex-1 py-6" aria-label="Mobile navigation links">
+              {[...publicLinks, { href: "/write", label: "Write a story" }, ...(isLoggedIn ? [{ href: "/profile", label: "Your workspace" }, { href: "/notifications", label: "Notifications" }, { href: "/account-settings", label: "Account settings" }] : [{ href: "/login", label: "Sign in" }, { href: "/register", label: "Join OrangeType" }])].map((link) => <Link key={link.href} href={link.href} onClick={() => setIsMobileOpen(false)} className="mb-1 block rounded-xl px-3 py-3 font-display text-2xl font-bold text-stone-900 hover:bg-stone-100">{link.label}</Link>)}
+            </nav>
+            {isLoggedIn && <button type="button" onClick={handleLogout} className="mt-3 rounded-xl px-3 py-4 text-left text-sm font-semibold text-red-700 transition-colors hover:bg-rose-50 focus-visible:bg-rose-50">Sign out</button>}
+          </motion.aside>
+        </motion.div>
+      )}
       </AnimatePresence>
     </>
   );
