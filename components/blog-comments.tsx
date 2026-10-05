@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpDown, CornerUpLeft, Send } from "lucide-react";
@@ -9,6 +8,7 @@ import { createComment, getComments } from "@/lib/api";
 import { BlogComment } from "@/lib/types";
 import { PaginationControls } from "@/components/pagination-controls";
 import { useToast } from "@/components/toast-provider";
+import { Avatar } from "@/components/avatar";
 
 type BlogCommentsProps = {
   slug: string;
@@ -83,19 +83,7 @@ function CommentItem({
   const profileHref = comment.author.publicId ? `/u/${comment.author.publicId}` : null;
   const formattedDate = formatCommentTime(comment.createdAt, now);
   const exactDate = formatExactCommentTime(comment.createdAt);
-  const avatar = comment.author.avatar ? (
-    <Image
-      src={comment.author.avatar}
-      alt=""
-      width={40}
-      height={40}
-      className="h-10 w-10 rounded-full object-cover"
-    />
-  ) : (
-    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-100 text-sm font-bold text-orange-800">
-      {comment.author.name.slice(0, 1).toUpperCase()}
-    </span>
-  );
+  const avatar = <Avatar src={comment.author.avatar} name={comment.author.name} className="h-10 w-10" fallbackClassName="bg-orange-100 text-sm text-orange-800" />;
 
   return (
     <div className={`relative ${nested ? "before:absolute before:-left-6 before:top-5 before:z-10 before:h-px before:w-6 before:bg-stone-200" : ""} ${nested && isLast ? "after:absolute after:-left-6 after:bottom-0 after:top-5 after:z-10 after:w-px after:bg-white" : ""}`}>

@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Bell, Menu, Search, UserRound, X } from "lucide-react";
+import { Bell, Menu, Search, X } from "lucide-react";
 import { signOut } from "next-auth/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Logo } from "./branding/logo";
+import { Avatar } from "@/components/avatar";
 import { BlogSearch } from "./blog-search";
 import { NotificationContent } from "./notification-content";
 import { getNotifications, getProfile, logoutUser, markNotificationRead } from "@/lib/api";
@@ -17,13 +18,6 @@ const publicLinks = [
   { href: "/most-viewed-posts", label: "Popular" },
 ];
 
-/* User-provided avatar URLs may come from hosts outside next/image's allowlist. */
-/* eslint-disable @next/next/no-img-element */
-function AccountAvatarImage({ src, onError }: { src: string; onError: () => void }) {
-  return <img src={src} alt="" width={40} height={40} referrerPolicy="no-referrer" className="h-10 w-10 object-cover" onError={onError} />;
-}
-/* eslint-enable @next/next/no-img-element */
-
 export function SiteHeader() {
   const router = useRouter();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -33,7 +27,6 @@ export function SiteHeader() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [accountAvatar, setAccountAvatar] = useState("");
-  const [accountAvatarError, setAccountAvatarError] = useState(false);
   const [accountName, setAccountName] = useState("");
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -48,7 +41,6 @@ export function SiteHeader() {
 
       if (!token) {
         setAccountAvatar("");
-        setAccountAvatarError(false);
         setAccountName("");
         return;
       }
@@ -57,13 +49,11 @@ export function SiteHeader() {
         .then((profile) => {
           if (isDisposed) return;
           setAccountAvatar(profile.user.avatar || "");
-          setAccountAvatarError(false);
           setAccountName(profile.user.name || "");
         })
         .catch(() => {
           if (isDisposed) return;
           setAccountAvatar("");
-          setAccountAvatarError(false);
           setAccountName("");
         });
     };
@@ -216,11 +206,7 @@ export function SiteHeader() {
 
                 <div className="relative z-50 hidden shrink-0 md:block" ref={accountRef}>
                   <button type="button" onClick={() => setIsMenuOpen((open) => !open)} className="relative z-50 flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-orange-600 text-white" aria-label={accountName ? `Open ${accountName}'s account menu` : "Open account menu"} aria-expanded={isMenuOpen}>
-                    {accountAvatar && !accountAvatarError ? (
-                      <AccountAvatarImage src={accountAvatar} onError={() => { setAccountAvatarError(true); setAccountAvatar(""); }} />
-                    ) : (
-                      <span aria-hidden="true" className="font-display text-sm font-bold">{accountName ? accountName.slice(0, 2).toUpperCase() : <UserRound className="h-[18px] w-[18px]" />}</span>
-                    )}
+                    <Avatar src={accountAvatar} name={accountName || "OrangeType writer"} className="h-10 w-10 bg-orange-600 text-white" fallbackClassName="bg-orange-600 text-sm text-white" />
                   </button>
                   <AnimatePresence initial={false}>
                   {isMenuOpen && (

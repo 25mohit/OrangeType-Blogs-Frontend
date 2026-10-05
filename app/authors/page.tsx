@@ -1,11 +1,11 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, UserRound } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import { getAllAuthors } from "@/lib/api";
 import { SectionHeading } from "@/components/section-heading";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 import { formatPublishedDate } from "@/lib/format-date";
+import { Avatar } from "@/components/avatar";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Writers — Meet the Community",
@@ -26,11 +26,7 @@ export default async function AuthorsPage() {
             <article key={author.publicId} className="group rounded-3xl bg-stone-100 p-6 transition-colors hover:bg-orange-50/70">
               <Link href={`/u/${author.publicId}`} className="block">
                 <div className="flex items-start gap-4">
-                  {author.avatar ? (
-                    <Image src={author.avatar} alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-full object-cover" />
-                  ) : (
-                    <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-orange-50 text-orange-700"><UserRound aria-hidden="true" className="h-6 w-6" /></span>
-                  )}
+                  <Avatar src={author.avatar} name={author.name} className="h-16 w-16" fallbackClassName="bg-orange-50 text-xl text-orange-700" />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-3">
                       <h2 className="font-display text-2xl font-bold text-stone-950 transition-colors group-hover:text-orange-700">{author.name}</h2>

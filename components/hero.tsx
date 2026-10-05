@@ -1,9 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BookOpen, CalendarDays, Clock3 } from "lucide-react";
 import type { BlogPost } from "@/lib/types";
 import { formatPublishedDate } from "@/lib/format-date";
-import { getPostCoverImage } from "@/lib/post-cover";
+import { getFallbackPostCoverImage, getPostCoverImage } from "@/lib/post-cover";
+import { PostCoverImage } from "@/components/post-cover-image";
+import { Avatar } from "@/components/avatar";
 
 type HeroProps = {
   leadPost?: BlogPost;
@@ -48,7 +49,7 @@ export function Hero({ leadPost, storyCount, writerCount }: HeroProps) {
           {leadPost ? (
             <article className="group overflow-hidden rounded-2xl bg-white shadow-[0_10px_35px_rgba(28,25,23,0.07)]">
               <Link href={`/blog/${leadPost.slug}`} className="relative block aspect-[16/9] overflow-hidden">
-                <Image src={getPostCoverImage(leadPost)} alt="" fill priority sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
+                <PostCoverImage src={getPostCoverImage(leadPost)} fallbackSrc={getFallbackPostCoverImage()} alt="" fill priority sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
                 <span className="absolute left-5 top-5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-stone-900 shadow-sm backdrop-blur">Editor&apos;s pick</span>
               </Link>
               <div className="p-6 sm:p-8">
@@ -59,9 +60,7 @@ export function Hero({ leadPost, storyCount, writerCount }: HeroProps) {
                 <p className="mt-3 line-clamp-2 max-w-2xl text-base leading-7 text-stone-600">{leadPost.excerpt}</p>
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-4 pt-2">
                   <Link href={`/u/${leadPost.author.publicId}`} className="flex items-center gap-3 font-semibold text-stone-800 hover:text-orange-700">
-                    <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-orange-200 bg-orange-50 text-sm text-orange-700">
-                      {leadPost.author.avatar ? <Image src={leadPost.author.avatar} alt="" width={36} height={36} className="h-full w-full object-cover" /> : leadPost.author.name.charAt(0).toUpperCase()}
-                    </span>
+                    <Avatar src={leadPost.author.avatar} name={leadPost.author.name} className="h-9 w-9 border border-orange-200 bg-orange-50" fallbackClassName="bg-orange-50 text-sm text-orange-700" />
                     <span className="text-sm">{leadPost.author.name}</span>
                   </Link>
                   <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-stone-500">

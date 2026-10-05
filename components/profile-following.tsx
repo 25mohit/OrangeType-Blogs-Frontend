@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { ArrowUpRight, UserMinus } from "lucide-react";
 import { toggleFollow } from "@/lib/api";
 import type { ProfileResponse, PublicUser } from "@/lib/types";
 import { useToast } from "@/components/toast-provider";
+import { Avatar } from "@/components/avatar";
 
 interface ProfileFollowingProps {
   followingUsers: PublicUser[];
@@ -54,9 +54,7 @@ export default function ProfileFollowing({ followingUsers, token, setData }: Pro
         <div className="grid border-y border-stone-200 md:grid-cols-2">
           {followingUsers.map((user) => (
             <article key={user._id} className="flex items-start gap-4 border-b border-stone-200 py-7 md:odd:pr-8 md:even:pl-8">
-              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-orange-100 text-orange-800">
-                {user.avatar ? <Image src={user.avatar} alt="" fill sizes="56px" className="object-cover" /> : <span className="flex h-full w-full items-center justify-center font-display text-lg font-bold">{user.name.slice(0, 2).toUpperCase()}</span>}
-              </div>
+              <Avatar src={user.avatar} name={user.name} className="h-14 w-14" fallbackClassName="bg-orange-100 text-lg text-orange-800" />
               <div className="min-w-0 flex-1">
                 <Link href={`/u/${user.publicId}`} className="inline-flex items-center gap-1.5 text-lg font-bold text-stone-950 hover:text-orange-700">{user.name} <ArrowUpRight className="h-4 w-4" /></Link>
                 <p className="mt-1 line-clamp-2 text-sm leading-6 text-stone-500">{user.bio || "OrangeType community writer"}</p>

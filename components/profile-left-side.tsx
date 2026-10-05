@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Settings2 } from "lucide-react";
 import type { ProfileResponse } from "@/lib/types";
 import { SocialBrandIcon, type SocialNetwork } from "@/components/social-brand-icon";
 import { formatPublishedDate } from "@/lib/format-date";
+import { Avatar } from "@/components/avatar";
 
 interface ProfileLeftSideProps {
   data: ProfileResponse;
@@ -38,15 +38,7 @@ export default function ProfileLeftSide({ data }: ProfileLeftSideProps) {
     <div className="page-shell py-12 sm:py-16">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div className="flex min-w-0 flex-col gap-6 sm:flex-row sm:items-center">
-          <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-full bg-orange-500 text-white ring-4 ring-white/10">
-            {data.user.avatar ? (
-              <Image src={data.user.avatar} alt="" fill sizes="96px" className="object-cover" />
-            ) : (
-              <span className="flex h-full w-full items-center justify-center font-display text-3xl font-bold">
-                {data.user.name.slice(0, 2).toUpperCase()}
-              </span>
-            )}
-          </div>
+          <Avatar src={data.user.avatar} name={data.user.name} className="h-24 w-24 bg-orange-500 text-white ring-4 ring-white/10 sm:h-28 sm:w-28" fallbackClassName="bg-orange-500 text-3xl text-white" />
           <div className="min-w-0">
             <p className="text-xs font-bold uppercase tracking-[0.24em] text-orange-400">Writer workspace</p>
             <h1 className="mt-2 pb-1 font-display text-4xl font-bold leading-[1.15] tracking-tight text-white sm:text-5xl">{data.user.name}</h1>

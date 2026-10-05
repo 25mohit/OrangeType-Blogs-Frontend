@@ -1,16 +1,17 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BlogComments } from "@/components/blog-comments";
 import { BlogActions } from "@/components/blog-actions";
 import { getPostBySlug } from "@/lib/api";
-import { getPostCoverImage } from "@/lib/post-cover";
+import { getFallbackPostCoverImage, getPostCoverImage } from "@/lib/post-cover";
+import { PostCoverImage } from "@/components/post-cover-image";
 import { absoluteAssetUrl } from "@/lib/seo-metadata";
 import { isProductionSeo } from "@/lib/seo-environment";
 import { getSiteUrl } from "@/lib/site-url";
 import { formatPublishedDate } from "@/lib/format-date";
 import type { Metadata } from "next";
 import { BlogMeta } from "@/components/blog-meta";
+import { Avatar } from "@/components/avatar";
 
 function buildSeoTitle(title: string, brand = "OrangeType Blogs") {
   const maxLength = 60;
@@ -105,7 +106,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
             <p className="mt-5 text-lg leading-8 text-stone-600">{post.excerpt}</p>
             <div className="mt-8 flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between">
               <Link href={`/u/${post.author.publicId}`} className="flex items-center gap-3 font-semibold text-stone-900 transition hover:text-orange-700">
-                {post.author.avatar ? <Image src={post.author.avatar} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover" /> : <span className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-100 text-sm font-bold text-orange-800">{post.author.name.slice(0, 1).toUpperCase()}</span>}
+                <Avatar src={post.author.avatar} name={post.author.name} className="h-10 w-10" fallbackClassName="bg-orange-100 text-sm text-orange-800" />
                 <span><span className="block">{post.author.name}</span>{showLastUpdated && <span className="block text-xs font-normal text-stone-500">Updated {updatedDate}</span>}</span>
               </Link>
               <BlogMeta createdAt={post.createdAt} readTime={post.readTime} views={post.views} className="text-xs" />
@@ -114,8 +115,9 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
 
           <div className="mx-auto mt-10 w-full max-w-5xl px-4 sm:px-6 lg:px-8">
             <div className="relative aspect-[16/7] overflow-hidden rounded-2xl bg-stone-100">
-              <Image
+              <PostCoverImage
                 src={coverImage}
+                fallbackSrc={getFallbackPostCoverImage()}
                 alt=""
                 fill
                 priority

@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, UserRound } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { TopWriter } from "@/lib/types";
 import { formatPublishedDate } from "@/lib/format-date";
+import { Avatar } from "@/components/avatar";
 
 export function TopWriters({ writers }: { writers: TopWriter[] }) {
   if (writers.length === 0) return null;
@@ -22,11 +22,7 @@ export function TopWriters({ writers }: { writers: TopWriter[] }) {
           {writers.slice(0, 4).map((writer) => (
             <article key={writer.publicId} className="bg-white p-6">
               <Link href={`/u/${writer.publicId}`} className="group block">
-                {writer.avatar ? (
-                  <Image src={writer.avatar} alt="" width={56} height={56} className="h-14 w-14 rounded-full object-cover" />
-                ) : (
-                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-orange-50 text-orange-700"><UserRound aria-hidden="true" className="h-6 w-6" /></span>
-                )}
+                <Avatar src={writer.avatar} name={writer.name} className="h-14 w-14" fallbackClassName="bg-orange-50 text-lg text-orange-700" />
                 <h3 className="mt-5 text-base font-bold text-stone-900 transition-colors group-hover:text-orange-700">{writer.name}</h3>
                 {writer.bio && <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-stone-600">{writer.bio}</p>}
                 <p className="mt-4 text-xs font-medium text-stone-500">{writer.blogCount} {writer.blogCount === 1 ? "story" : "stories"}</p>

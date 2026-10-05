@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { AlertTriangle } from "lucide-react";
 import { getDraftPreview, publishPost, schedulePost } from "@/lib/api";
-import { getPostCoverImage } from "@/lib/post-cover";
+import { getFallbackPostCoverImage, getPostCoverImage } from "@/lib/post-cover";
+import { PostCoverImage } from "@/components/post-cover-image";
 import { BlogPost } from "@/lib/types";
 import { BlogMeta } from "@/components/blog-meta";
 import { useToast } from "@/components/toast-provider";
@@ -204,8 +204,9 @@ export default function PreviewBlogPage() {
         </div>
 
         <div className="relative h-[360px] overflow-hidden rounded-[2rem] shadow-[0_22px_65px_rgba(42,31,22,0.12)] sm:h-[520px]">
-          <Image 
+          <PostCoverImage
             src={coverImage} 
+            fallbackSrc={getFallbackPostCoverImage()}
             alt={post.title} 
             fill
             priority

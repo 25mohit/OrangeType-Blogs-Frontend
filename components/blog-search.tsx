@@ -1,13 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Clock3, LoaderCircle, Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { searchPosts } from "@/lib/api";
 import type { BlogPost } from "@/lib/types";
-import { getPostCoverImage } from "@/lib/post-cover";
+import { getFallbackPostCoverImage, getPostCoverImage } from "@/lib/post-cover";
+import { PostCoverImage } from "@/components/post-cover-image";
 
 const suggestedSearches = ["AI & Machine Learning", "Designing", "Productivity", "Typing"];
 
@@ -207,8 +207,9 @@ export function BlogSearch({ className = "", autoFocus = false, onNavigate }: Bl
                     }}
                     className={`group grid grid-cols-[5rem_minmax(0,1fr)_auto] items-center gap-4 rounded-2xl p-2.5 transition-colors sm:grid-cols-[6.5rem_minmax(0,1fr)_auto] ${activeIndex === index ? "bg-stone-100" : "hover:bg-stone-100"}`}
                   >
-                    <Image
+                    <PostCoverImage
                       src={getPostCoverImage(post)}
+                      fallbackSrc={getFallbackPostCoverImage()}
                       alt=""
                       width={104}
                       height={72}

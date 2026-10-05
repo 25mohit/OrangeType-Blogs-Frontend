@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { getPostCoverImage } from "@/lib/post-cover";
+import { getFallbackPostCoverImage, getPostCoverImage } from "@/lib/post-cover";
+import { PostCoverImage } from "@/components/post-cover-image";
 import { searchPosts } from "@/lib/api";
 import { SectionHeading } from "@/components/section-heading";
 import type { Metadata } from "next";
 import { BlogMeta } from "@/components/blog-meta";
-import Image from "next/image";
 
 type SearchPageProps = {
   searchParams: Promise<{ q?: string }>;
@@ -62,8 +62,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           {results.map((post) => (
             <article key={post._id} className="group grid gap-5 rounded-3xl bg-stone-100 p-4 transition-colors hover:bg-orange-50/50 sm:grid-cols-[12rem_1fr] sm:items-center">
               <Link href={`/blog/${post.slug}`} className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-stone-200">
-                <Image
+                <PostCoverImage
                   src={getPostCoverImage(post)} 
+                  fallbackSrc={getFallbackPostCoverImage()}
                   alt=""
                   fill
                   sizes="(max-width: 640px) 100vw, 192px"
