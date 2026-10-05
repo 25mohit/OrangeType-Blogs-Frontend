@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
-Description: OrangeType scheduled blog publisher
+Description: OrangeType scheduled publishing and automated news jobs
 
 Parameters:
   AppBaseUrl:
@@ -10,6 +10,10 @@ Parameters:
     Type: String
     NoEcho: true
     MinLength: 32
+  NewsGenerationSchedule:
+    Type: String
+    Default: cron(0 6 * * ? *)
+    Description: EventBridge schedule for Gemini news generation (default is daily at 06:00 UTC)
 
 Resources:
   ScheduledPublisherFunction:
@@ -21,7 +25,7 @@ Resources:
       Handler: index.handler
       CodeUri: scheduled-publisher/
       MemorySize: 128
-      Timeout: 30
+      Timeout: 60
       Environment:
         Variables:
           APP_BASE_URL: !Ref AppBaseUrl
@@ -37,6 +41,17 @@ Resources:
             RetryPolicy:
               MaximumRetryAttempts: 2
               MaximumEventAgeInSeconds: 120
+        GenerateNews:
+          Type: ScheduleV2
+          Properties:
+            Name: orangetype-generate-news
+            Description: Generates and publishes an OrangeType news post with Gemini
+            ScheduleExpression: !Ref NewsGenerationSchedule
+            State: ENABLED
+            Input: '{"job":"generate-news"}'
+            RetryPolicy:
+              MaximumRetryAttempts: 1
+              MaximumEventAgeInSeconds: 300
 
 Outputs:
   FunctionName:

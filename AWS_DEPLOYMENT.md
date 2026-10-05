@@ -1,6 +1,6 @@
 # AWS deployment
 
-OrangeType now runs as one full-stack Next.js application. Amplify hosts the UI and `/api/*`; EventBridge Scheduler invokes a small Lambda every minute to publish due posts.
+OrangeType now runs as one full-stack Next.js application. Amplify hosts the UI and `/api/*`; EventBridge Scheduler invokes a small Lambda to publish due posts and generate a daily Gemini news post.
 
 ## 1. Rotate secrets
 
@@ -44,6 +44,7 @@ Use these guided values:
 - Region: the region closest to the audience and database
 - `AppBaseUrl`: the final Amplify URL, for example `https://blogs.orangetype.in`
 - `CronSecret`: exactly the same value configured in Amplify
+- `NewsGenerationSchedule`: keep the default daily schedule or enter another EventBridge schedule expression
 - Allow SAM to create IAM roles
 - Do not save arguments to `samconfig.toml`, because the deployment parameters include `CronSecret`
 
@@ -59,7 +60,8 @@ sam deploy --guided
 1. Create a draft and schedule it two or three minutes ahead.
 2. Check the `orangetype-scheduled-publisher` Lambda logs in CloudWatch.
 3. Confirm the post becomes published within roughly one minute after `scheduledFor`.
-4. Configure AWS Budget alerts at small thresholds such as USD 1 and USD 5.
+4. Invoke the `orangetype-generate-news` schedule once from the EventBridge console and confirm a new post appears. `GEMINI_API_KEY` and `AI_USER_UUID` must be configured in Amplify, and the latter must be an existing MongoDB user `_id`.
+5. Configure AWS Budget alerts at small thresholds such as USD 1 and USD 5.
 
 ## 5. Retire Express
 
