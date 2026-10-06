@@ -2,36 +2,28 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
 import { Hero } from "@/components/hero";
+import { HomeTopics } from "@/components/home-topics";
 import { HomeStoryCard } from "@/components/home-story-card";
 import { Newsletter } from "@/components/newsletter";
 import { TopWriters } from "@/components/top-writers";
 import { TrendingPosts } from "@/components/trending-posts";
 import { HomePageSrOnlySupplement } from "@/components/seo-sr-only-supplements";
-import { getPaginatedPosts, getTopWriters } from "@/lib/api";
+import { getCategories, getPaginatedPosts, getTopWriters } from "@/lib/api";
+import { CATEGORY_DEFINITIONS } from "@/lib/categories";
 import { buildPageMetadata } from "@/lib/seo-metadata";
-
-const topicChipStyles = [
-  "bg-orange-50 text-orange-800 hover:bg-orange-100",
-  "bg-sky-50 text-sky-800 hover:bg-sky-100",
-  "bg-emerald-50 text-emerald-800 hover:bg-emerald-100",
-  "bg-violet-50 text-violet-800 hover:bg-violet-100",
-  "bg-amber-50 text-amber-800 hover:bg-amber-100",
-  "bg-rose-50 text-rose-800 hover:bg-rose-100",
-  "bg-indigo-50 text-indigo-800 hover:bg-indigo-100",
-  "bg-teal-50 text-teal-800 hover:bg-teal-100",
-] as const;
 
 export const metadata: Metadata = buildPageMetadata({
   absoluteDocumentTitle: true,
-  title: "OrangeType — Practical stories about technology and craft",
-  description: "Read and publish useful stories about software, design, productivity, and the craft behind great work.",
+  title: "OrangeType — Ideas worth reading, stories worth sharing",
+  description: "Read and publish useful knowledge, personal experiences, and fresh perspectives across technology, business, creativity, culture, learning, and life.",
   path: "/",
 });
 
 export default async function HomePage() {
-  const [blogData, topWriters] = await Promise.all([
+  const [blogData, topWriters, allCategories] = await Promise.all([
     getPaginatedPosts({ page: 1, limit: 50 }),
     getTopWriters(),
+    getCategories(),
   ]);
 
   const posts = blogData?.posts ?? [];
@@ -42,7 +34,7 @@ export default async function HomePage() {
     .sort((a, b) => b.views - a.views)
     .slice(0, 3);
   const latestStories = latest.filter((post) => post._id !== leadPost?._id).slice(0, 6);
-  const categories = (blogData?.availableCategories ?? []).slice(0, 8);
+  const categories = (allCategories.length > 0 ? allCategories : CATEGORY_DEFINITIONS).slice(0, 6);
 
   return (
     <div className="bg-white text-stone-950">
@@ -52,28 +44,9 @@ export default async function HomePage() {
         writerCount={topWriters.length}
       />
 
-      {categories.length > 0 && (
-        <nav aria-label="Browse stories by topic" className="bg-white">
-          <div className="page-shell flex items-center gap-3 overflow-x-auto py-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <span className="shrink-0 text-xs font-semibold uppercase tracking-[0.12em] text-stone-500">Explore topics</span>
-            {categories.map((category, index) => (
-              <Link
-                key={category}
-                href={`/latest-posts?category=${encodeURIComponent(category)}`}
-                className={`shrink-0 rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${
-                  category.toLowerCase().includes("machine learning") || category.toLowerCase().includes("artificial intelligence")
-                    ? "bg-violet-100 text-violet-900 hover:bg-violet-200"
-                    : topicChipStyles[index % topicChipStyles.length]
-                }`}
-              >
-                {category}
-              </Link>
-            ))}
-          </div>
-        </nav>
-      )}
-
       <TrendingPosts posts={trending} />
+
+      <HomeTopics topics={categories} />
 
       <section aria-labelledby="latest-heading" className="bg-white py-14 sm:py-20">
         <div className="page-shell">

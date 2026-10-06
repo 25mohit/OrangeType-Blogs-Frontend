@@ -6,6 +6,7 @@ import { NextResponse } from "next/server";
 import { authOptions } from "@/lib/server/next-auth";
 import { connectDatabase } from "@/lib/server/database";
 import { Blog, Category, Comment, Notification, User } from "@/lib/server/models";
+import { canonicalCategoryName, validCategoryInterests } from "@/lib/categories";
 import { APP_SESSION_COOKIE, authenticatedUser, createAppToken, createUniquePublicId, ensureUserPublicId } from "@/lib/server/auth";
 import { ensureDefaultCategories, formatBlog, formatBlogSummary, populateAndFormat, uniqueSlug } from "@/lib/server/content";
 import {
@@ -13,7 +14,7 @@ import {
   safeHttpUrl, sanitizeBlogHtml, slugify, validatePassword
 } from "@/lib/server/security";
 import { buildEventEmail, sendEmail } from "@/lib/server/email";
-import { generateNewsBlog } from "@/lib/server/news";
+import { generateDailyNewsBlogs } from "@/lib/server/news";
 
 type JsonRecord = Record<string, any>;
 type NotificationEmailType = "follow" | "comment" | "like" | "favorite" | "commentLike";
@@ -130,7 +131,8 @@ async function register(request: Request) {
     publicId: await createUniquePublicId(),
     email,
     password: await bcrypt.hash(password, 12),
-    authProvider: "local"
+    authProvider: "local",
+    interests: validCategoryInterests(input.interests),
   });
   return json({ _id: user._id, publicId: user.publicId, name, email, registered: true }, 201);
 }
@@ -229,7 +231,7 @@ async function listBlogs(request: Request) {
   const hasPagination = url.searchParams.has("page") || url.searchParams.has("limit") || url.searchParams.has("category");
   const filter: JsonRecord = { status: "published" };
   const category = cleanText(url.searchParams.get("category"), 80);
-  if (category) filter.category = category;
+  if (category) filter.category = canonicalCategoryName(category);
 
   if (!hasPagination) {
     const blogs = await Blog.find(filter).populate("author", "name bio publicId avatar").sort({ publishedAt: -1, createdAt: -1 });
@@ -588,9 +590,9 @@ async function profile(request: Request) {
   const status = cleanText(url.searchParams.get("status") || "published", 20);
   const category = cleanText(url.searchParams.get("category"), 80);
   const filter: JsonRecord = { author: user._id, status };
-  if (category) filter.category = category;
+  if (category) filter.category = canonicalCategoryName(category);
   const statsFilter: JsonRecord = { author: user._id };
-  if (category) statsFilter.category = category;
+  if (category) statsFilter.category = canonicalCategoryName(category);
 
   const [posts, totalPosts, counts, viewResult, followingUsers, favorites, categories] = await Promise.all([
     Blog.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit),
@@ -622,7 +624,7 @@ async function publicProfile(request: Request, publicId: string) {
   const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit")) || 9));
   const category = cleanText(url.searchParams.get("category"), 80);
   const filter: JsonRecord = { author: user._id, status: "published" };
-  if (category) filter.category = category;
+  if (category) filter.category = canonicalCategoryName(category);
   const [posts, totalPosts, allPosts] = await Promise.all([
     Blog.find(filter).sort({ publishedAt: -1, createdAt: -1 }).skip((page - 1) * limit).limit(limit),
     Blog.countDocuments(filter),
@@ -648,7 +650,7 @@ async function settings(request: Request) {
   user.name = name;
   user.bio = cleanText(input.bio, 500);
   user.avatar = safeHttpUrl(input.avatar, true);
-  user.interests = Array.isArray(input.interests) ? input.interests.map((item: unknown) => cleanText(item, 40)).filter(Boolean).slice(0, 20) : [];
+  user.interests = validCategoryInterests(input.interests);
   user.socialLinks = socialLinks;
   await user.save();
   return json(user);
@@ -782,8 +784,9 @@ function authorizeCron(request: Request) {
 
 async function newsPublisher(request: Request) {
   authorizeCron(request);
-  const blog = await generateNewsBlog();
-  return json(blog ? { message: "News blog generated", blog: { id: blog._id, title: blog.title, slug: blog.slug } } : { message: "No unprocessed news was available" }, blog ? 201 : 200);
+  const run = await generateDailyNewsBlogs();
+  if (run.totals.failed > 0) throw new ApiError(502, `AI generation completed with ${run.totals.failed} failed categor${run.totals.failed === 1 ? "y" : "ies"}; the scheduler should retry`);
+  return json({ message: `AI generation completed: ${run.totals.generated} published, ${run.totals.skipped} skipped`, run }, run.totals.generated ? 201 : 200);
 }
 
 export async function handleApiRequest(request: Request, segments: string[]) {
@@ -797,7 +800,9 @@ export async function handleApiRequest(request: Request, segments: string[]) {
       service: "orangetype-next-api",
       database: "connected",
       scheduler: process.env.CRON_SECRET ? "configured" : "not-configured",
-      aiNews: process.env.GEMINI_API_KEY && process.env.AI_USER_UUID ? "configured" : "not-configured"
+      aiNews: process.env.GEMINI_API_KEY && (process.env.AI_USER_1_UUID || process.env.AI_USER_UUID)
+        ? process.env.AI_USER_2_UUID && process.env.AI_USER_3_UUID ? "multi-author-configured" : "legacy-single-author"
+        : "not-configured"
     });
     if (root === "app-auth" && second === "register" && method === "POST") return register(request);
     if (root === "app-auth" && second === "login" && method === "POST") return login(request);

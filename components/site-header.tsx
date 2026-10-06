@@ -14,7 +14,9 @@ import { getNotifications, getProfile, logoutUser, markNotificationRead } from "
 import type { NotificationItem } from "@/lib/types";
 
 const publicLinks = [
+  { href: "/for-you", label: "For you" },
   { href: "/latest-posts", label: "Latest" },
+  { href: "/topics", label: "Topics" },
   { href: "/most-viewed-posts", label: "Popular" },
 ];
 

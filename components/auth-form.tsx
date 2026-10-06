@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { getProviders, signIn, signOut, useSession } from "next-auth/react";
-import { loginUser, registerUser, socialLogin } from "@/lib/api";
+import { getCategories, loginUser, registerUser, socialLogin } from "@/lib/api";
+import type { Category } from "@/lib/types";
 import { useToast } from "@/components/toast-provider";
 import { AuthProviderIcon } from "@/components/auth-provider-icon";
 import { PasswordField } from "@/components/password-field";
@@ -27,12 +28,14 @@ export function AuthForm({ mode }: AuthFormProps) {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    password: ""
+    password: "",
+    interests: [] as string[]
   });
   const toast = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [socialLoading, setSocialLoading] = useState<SocialProvider | null>(null);
   const [availableSocialProviders, setAvailableSocialProviders] = useState<SocialProvider[]>([]);
+  const [availableCategories, setAvailableCategories] = useState<Category[]>([]);
   const submitLockRef = useRef(false);
   const socialExchangeRef = useRef(false);
   const { data, status } = useSession();
@@ -47,6 +50,11 @@ export function AuthForm({ mode }: AuthFormProps) {
       })
       .catch(() => setAvailableSocialProviders([]));
   }, []);
+
+  useEffect(() => {
+    if (mode !== "register") return;
+    getCategories().then(setAvailableCategories).catch(() => setAvailableCategories([]));
+  }, [mode]);
 
   useEffect(() => {
     async function exchangeSocialSession() {
@@ -121,7 +129,8 @@ export function AuthForm({ mode }: AuthFormProps) {
           ? await registerUser({
             name: formData.name.trim(),
             email: formData.email.trim(),
-            password: formData.password
+            password: formData.password,
+            interests: formData.interests
           })
           : await loginUser({ email: formData.email, password: formData.password });
 
@@ -185,7 +194,7 @@ export function AuthForm({ mode }: AuthFormProps) {
           <p className="mt-6 max-w-sm text-base leading-7 text-orange-50/90">
             {mode === "login"
               ? "Your drafts, published stories, readers, and writing workspace are ready for you."
-              : "Publish thoughtful stories, build a writer profile, and meet readers who care about practical work."}
+              : "Publish thoughtful stories, build a writer profile, and meet readers who care about your perspective."}
           </p>
         </div>
 
@@ -275,6 +284,19 @@ export function AuthForm({ mode }: AuthFormProps) {
             className="min-h-[52px]"
             placeholder="Enter your password"
           />
+
+          {mode === "register" && availableCategories.length > 0 && (
+            <fieldset>
+              <legend className="text-sm font-semibold text-stone-700">What interests you?</legend>
+              <p className="mt-1 text-xs leading-5 text-stone-500">Optional—choose up to five topics to shape your profile.</p>
+              <div className="mt-3 flex max-h-36 flex-wrap gap-2 overflow-y-auto pr-1">
+                {availableCategories.map((category) => {
+                  const selected = formData.interests.includes(category.name);
+                  return <button key={category.slug} type="button" aria-pressed={selected} onClick={() => setFormData((current) => ({ ...current, interests: selected ? current.interests.filter((item) => item !== category.name) : current.interests.length < 5 ? [...current.interests, category.name] : current.interests }))} className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${selected ? "bg-orange-600 text-white" : "bg-stone-100 text-stone-700 hover:bg-orange-50 hover:text-orange-800"}`}>{category.name}</button>;
+                })}
+              </div>
+            </fieldset>
+          )}
 
           <button type="submit" disabled={isSubmitting} className="group flex min-h-[52px] w-full items-center justify-center gap-2 rounded-lg bg-orange-600 px-6 text-sm font-bold text-white transition-colors hover:bg-orange-700 disabled:pointer-events-none disabled:opacity-60">
             {isSubmitting ? (mode === "login" ? "Signing in..." : "Creating account...") : mode === "login" ? "Continue to workspace" : "Create writer account"}

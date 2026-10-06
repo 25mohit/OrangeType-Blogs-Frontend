@@ -160,6 +160,7 @@ export async function registerUser(payload: {
   name: string;
   email: string;
   password: string;
+  interests?: string[];
 }) {
   const response = await fetch(`${API_BASE}/app-auth/register`, {
     method: "POST",
@@ -545,7 +546,7 @@ export async function verifyPasswordChange(token: string, payload: { otp: string
   return parseJsonResponse(response);
 }
 
-export async function triggerCronJob(): Promise<{ message: string; blog?: any }> {
+export async function triggerCronJob(): Promise<{ message: string; run?: { totals: { assigned: number; generated: number; skipped: number; failed: number } } }> {
   const response = await fetch(`${API_BASE}/blogs/cron-trigger`, {
     method: "POST",
     headers: {

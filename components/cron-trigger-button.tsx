@@ -13,12 +13,12 @@ export function CronTriggerButton() {
   const handleTrigger = async () => {
     if (loading) return;
     setLoading(true);
-    toast.info("Fetching the latest tech news and generating a blog post…");
+    toast.info("Generating today's AI articles across configured topics…");
 
     try {
       const response = await triggerCronJob();
-      if (response.blog) {
-        toast.success(`Published: “${response.blog.title}”.`);
+      if (response.run) {
+        toast.success(`Published ${response.run.totals.generated}; skipped ${response.run.totals.skipped}.`);
         router.refresh();
       } else {
         toast.success(response.message || "All current news is already processed.");
@@ -45,7 +45,7 @@ export function CronTriggerButton() {
         >
           ⚡
         </span>
-        <span className="font-display">{loading ? "Generating Blog..." : "Test AI News Cron"}</span>
+        <span className="font-display">{loading ? "Generating Articles..." : "Test AI News Cron"}</span>
         <div className="absolute inset-0 -z-10 translate-y-12 bg-gradient-to-t from-orange-500 to-rose-500 opacity-20 transition-transform duration-300 group-hover:translate-y-0" />
       </button>
     </div>

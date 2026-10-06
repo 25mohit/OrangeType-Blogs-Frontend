@@ -37,9 +37,13 @@ const blogSchema = new Schema({
   slug: { type: String, required: true, unique: true, trim: true },
   excerpt: { type: String, required: true, maxlength: 250 },
   content: { type: String, required: true },
-  category: { type: String, default: "Typing" },
+  category: { type: String, default: "Technology & AI" },
   coverImage: { type: String, default: "" },
   tags: { type: [String], default: [] },
+  aiGenerated: { type: Boolean, default: false },
+  sourceUrl: { type: String, default: "" },
+  sourceTitle: { type: String, default: "" },
+  aiRunKey: { type: String, unique: true, sparse: true, default: undefined },
   views: { type: Number, default: 0 },
   likedBy: { type: [Schema.Types.ObjectId], ref: "User", default: [] },
   favoritedBy: { type: [Schema.Types.ObjectId], ref: "User", default: [] },
@@ -83,6 +87,12 @@ const processedNewsSchema = new Schema({
   processedAt: { type: Date, default: Date.now }
 }, { timestamps: true });
 
+const aiGenerationSummarySchema = new Schema({
+  dateKey: { type: String, required: true, unique: true },
+  emailedAt: { type: Date, default: null },
+  publishedCount: { type: Number, default: 0 }
+}, { timestamps: true });
+
 const rateLimitSchema = new Schema({
   key: { type: String, required: true, unique: true },
   count: { type: Number, default: 0 },
@@ -95,4 +105,5 @@ export const Category = mongoose.models.Category || mongoose.model("Category", c
 export const Comment = mongoose.models.Comment || mongoose.model("Comment", commentSchema);
 export const Notification = mongoose.models.Notification || mongoose.model("Notification", notificationSchema);
 export const ProcessedNews = mongoose.models.ProcessedNews || mongoose.model("ProcessedNews", processedNewsSchema);
+export const AiGenerationSummary = mongoose.models.AiGenerationSummary || mongoose.model("AiGenerationSummary", aiGenerationSummarySchema);
 export const RateLimit = mongoose.models.RateLimit || mongoose.model("RateLimit", rateLimitSchema);

@@ -11,11 +11,11 @@ export function HomePageSrOnlySupplement() {
   return (
     <div className="sr-only">
       <p>
-        OrangeType Blogs is a publishing hub for people who care about typing speed, keyboard ergonomics, software
-        craftsmanship, and long-form writing on a computer. The home experience is organized so readers can move from
+        OrangeType Blogs is a publishing hub for people sharing practical knowledge, personal experience, creative work,
+        and independent perspectives across a growing range of subjects. The home experience helps readers move from
         curated recommendations to fresh community posts and then to articles that have earned steady attention over
         time. Featured stories are chosen to highlight practical guides, thoughtful reviews, and tutorials that match the
-        editorial focus on typing practice, productivity systems, hardware notes, and digital writing workflows.
+        editorial focus on useful, original, thoughtfully presented community writing.
       </p>
       <p>
         The latest posts strip surfaces what contributors have published most recently, making it easier to follow new
@@ -34,7 +34,7 @@ export function HomePageSrOnlySupplement() {
       </p>
       <p>
         If you are mapping the ecosystem for the first time, start with featured picks, skim categories that match your
-        goals—whether that is faster touch typing, calmer deep work, or a better software stack—and bookmark writers whose
+        goals—whether that is learning a skill, understanding a new idea, or seeing life from another perspective—and follow writers whose
         voice resonates. Over time the catalog should grow into a library you can trust for nuanced takes that go deeper
         than quick posts elsewhere on the web.
       </p>
@@ -60,8 +60,8 @@ export function WritePageSrOnlySupplement() {
         navigate.
       </p>
       <p>
-        Categories help classify each story within the broader editorial map of typing, software, productivity, and
-        adjacent topics. Tags add finer-grained keywords that relate posts to one another and improve internal discovery
+        Categories place each story within a broad editorial map spanning technology, business, creativity, culture,
+        learning, wellness, and life. Tags add finer-grained keywords that relate posts to one another and improve discovery
         when readers browse related material. A cover image URL allows you to pair the article with a visual that reads
         well at card sizes and in social previews; choose accessible imagery and prefer stable hosts so thumbnails do not
         break over time.
@@ -90,7 +90,7 @@ export function WritePageSrOnlySupplement() {
         When you finish a session, revisit your title and excerpt with fresh eyes, confirm category and tags still match
         the final structure, and double-check that the cover image loads. Small polish steps compound into a more
         professional reader experience and reinforce OrangeType Blogs as a destination for serious, generous writing about
-        how we type, build, and think with computers.
+        how people learn, build, create, work, and live.
       </p>
       <p>
         Before you click save, skim for typos in headings, verify external links resolve, and confirm code fences use the
@@ -161,8 +161,8 @@ export function RegisterPageSrOnlySupplement() {
   return (
     <div className="sr-only">
       <p>
-        Creating an OrangeType Blogs account is the first step toward publishing articles about typing, keyboards,
-        software, productivity, and related topics. Choose a display name readers will recognize across your byline and
+        Creating an OrangeType Blogs account is the first step toward publishing original stories across technology,
+        business, creativity, culture, learning, wellness, and everyday life. Choose a display name readers will recognize across your byline and
         public profile, provide a working email for security notices and password resets, and pick a strong password that
         you do not reuse on unrelated sites. Accurate information speeds up support if you ever need help recovering
         access.
@@ -177,7 +177,7 @@ export function RegisterPageSrOnlySupplement() {
       <p>
         Your public profile becomes a portfolio: readers see published stories, short bios, and aggregate stats that
         communicate how your writing resonates. Investing in a thoughtful bio helps audiences understand your
-        background, whether you are a competitive typist, a software engineer, a teacher, or a hobbyist documenting
+        background, whether you are an engineer, founder, artist, teacher, traveler, or hobbyist documenting
         experiments. Tags and categories on each article further signal the themes you cover most often.
       </p>
       <p>
@@ -370,13 +370,13 @@ export function PublicWriterProfileSrOnlySupplement({ writerName }: PublicWriter
         space that values clarity and craft over sensationalism.
       </p>
       <p>
-        OrangeType Blogs continues to evolve, but the goal remains consistent: showcase writers who help others type
-        faster, choose better tools, and write with more confidence. Spending time on profiles like this one rewards
+        OrangeType Blogs continues to evolve, but the goal remains consistent: showcase writers who help others learn,
+        create, and share their perspective with confidence. Spending time on profiles like this one rewards
         readers who prefer         depth, nuance, and repeatable advice over fleeting trends.
       </p>
       <p>
         If you are comparing several writers on OrangeType, open multiple profiles in parallel and note how each summarizes
-        recurring themes—some specialize in competitive typing, others in developer tooling or mindful productivity. That
+        recurring themes—some specialize in technology, others in culture, creative work, business, or personal growth. That
         context helps you assemble a reading list that matches your next project phase instead of chasing isolated viral
         posts.
       </p>

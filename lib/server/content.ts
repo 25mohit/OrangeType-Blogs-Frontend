@@ -1,23 +1,34 @@
 import { Blog, Category } from "@/lib/server/models";
 import { ensureUserPublicId } from "@/lib/server/auth";
-import { sanitizeBlogHtml } from "@/lib/server/security";
+import { safeHttpUrl, sanitizeBlogHtml } from "@/lib/server/security";
+import { CATEGORY_DEFINITIONS, LEGACY_CATEGORY_MIGRATIONS } from "@/lib/categories";
 
-export const defaultCategories = [
-  ["Typing", "typing", "Typing techniques, drills, speed building, and accuracy improvement."],
-  ["Keyboard", "keyboard", "Mechanical keyboards, accessories, layouts, and typing hardware."],
-  ["Software", "software", "Apps, tools, utilities, and writing software for digital work."],
-  ["Computer", "computer", "Computer tips, productivity setups, and technical guidance."],
-  ["Productivity", "productivity", "Workflows, habits, focus systems, and creator efficiency."],
-  ["Guides", "guides", "How-to articles, explainers, and structured learning content."],
-  ["Coding", "coding", "Programming, development, coding tutorials, and best practices."],
-  ["Designing", "designing", "UI/UX, graphic design, product design, and creative workflows."]
-].map(([name, slug, description], index) => ({ name, slug, description, order: index + 1 }));
+export const defaultCategories = CATEGORY_DEFINITIONS;
 
 let categoryPromise: Promise<unknown> | null = null;
 export async function ensureDefaultCategories() {
-  categoryPromise ??= Promise.all(defaultCategories.map((category) =>
-    Category.updateOne({ slug: category.slug }, { $setOnInsert: category }, { upsert: true })
-  )).finally(() => { categoryPromise = null; });
+  categoryPromise ??= (async () => {
+    await Category.bulkWrite(defaultCategories.map((category) => ({
+      updateOne: {
+        filter: { slug: category.slug },
+        update: { $set: category },
+        upsert: true,
+      },
+    })));
+
+    await Promise.all(Object.entries(LEGACY_CATEGORY_MIGRATIONS).map(([legacyName, category]) =>
+      Blog.updateMany(
+        { category: legacyName },
+        legacyName === "Guides"
+          ? { $set: { category }, $addToSet: { tags: "guide" } }
+          : { $set: { category } }
+      )
+    ));
+
+    await Category.deleteMany({
+      slug: { $in: ["typing", "keyboard", "software", "computer", "productivity", "guides", "coding", "designing"] },
+    });
+  })().finally(() => { categoryPromise = null; });
   return categoryPromise;
 }
 
@@ -40,6 +51,9 @@ export function formatBlog(blog: any, explicitUser?: any) {
     category: blog.category,
     coverImage: blog.coverImage,
     tags: blog.tags || [],
+    aiGenerated: Boolean(blog.aiGenerated),
+    sourceUrl: safeHttpUrl(blog.sourceUrl, true),
+    sourceTitle: blog.sourceTitle || "",
     readTime: readTime(blog.content),
     views: blog.views || 0,
     likesCount: blog.likedBy?.length || 0,

@@ -20,15 +20,15 @@ export function Hero({ leadPost, storyCount, writerCount }: HeroProps) {
           <div>
             <div className="inline-flex items-center gap-2 text-sm font-semibold text-orange-700">
               <span className="h-2 w-2 rounded-full bg-orange-500" />
-              Practical ideas from people who build
+              Ideas from curious people everywhere
             </div>
 
             <h1 className="mt-5 max-w-2xl font-display text-[2.75rem] font-bold leading-[1.03] tracking-[-0.035em] text-stone-950 sm:text-6xl lg:text-[4.25rem]">
-              Read better ideas. Write what you know.
+              Ideas worth reading. Stories worth sharing.
             </h1>
 
             <p className="mt-6 max-w-xl text-base leading-7 text-stone-600 sm:text-lg sm:leading-8">
-              OrangeType is where makers share useful stories about software, design, productivity, and the craft behind their work.
+              OrangeType is an open publishing community for practical knowledge, personal experiences, and fresh perspectives across technology, business, creativity, culture, learning, and everyday life.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -55,7 +55,7 @@ export function Hero({ leadPost, storyCount, writerCount }: HeroProps) {
                 <span className="absolute left-5 top-5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-stone-900 shadow-sm backdrop-blur">Editor&apos;s pick</span>
               </Link>
               <div className="p-6 sm:p-8">
-                <p className="text-sm font-semibold text-orange-700">{leadPost.category}</p>
+                <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold text-orange-700">{leadPost.category}</p>{leadPost.aiGenerated && <span className="rounded-full bg-violet-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-violet-800">AI-assisted</span>}</div>
                 <Link href={`/blog/${leadPost.slug}`}>
                   <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-[-0.02em] text-stone-950 transition-colors group-hover:text-orange-700 sm:text-4xl">{leadPost.title}</h2>
                 </Link>

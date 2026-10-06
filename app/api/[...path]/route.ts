@@ -2,6 +2,7 @@ import { handleApiRequest } from "@/lib/server/api-router";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 900;
 
 type Context = { params: Promise<{ path: string[] }> };
 

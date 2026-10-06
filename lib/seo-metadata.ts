@@ -92,9 +92,9 @@ export function buildPublicWriterMetadata(input: {
         input.name,
         "OrangeType Blogs",
         "writer profile",
-        "typing blog",
+        "independent writer",
         "published articles",
-        "software writing",
+        "community articles",
       ],
     ogImageAlt: `${input.name} — OrangeType Blogs writer`,
   });

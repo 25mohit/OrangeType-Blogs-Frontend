@@ -60,8 +60,10 @@ sam deploy --guided
 1. Create a draft and schedule it two or three minutes ahead.
 2. Check the `orangetype-scheduled-publisher` Lambda logs in CloudWatch.
 3. Confirm the post becomes published within roughly one minute after `scheduledFor`.
-4. Invoke the `orangetype-generate-news` schedule once from the EventBridge console and confirm a new post appears. `GEMINI_API_KEY` and `AI_USER_UUID` must be configured in Amplify, and the latter must be an existing MongoDB user `_id`.
-5. Configure AWS Budget alerts at small thresholds such as USD 1 and USD 5.
+4. Configure `GEMINI_API_KEY`, `AI_USER_1_UUID`, `AI_USER_2_UUID`, and `AI_USER_3_UUID` in Amplify. Each user variable must contain a different existing MongoDB user `_id`. Optional category and taste overrides are documented in `.env.example`.
+5. Redeploy the SAM stack so the news Lambda receives the 15-minute batch timeout, then invoke the `orangetype-generate-news` schedule once from the EventBridge console.
+6. Confirm `/api/health` reports `aiNews: "multi-author-configured"`, verify one new post per category, and confirm that only user 1 receives the daily summary email.
+7. Configure AWS Budget alerts at small thresholds such as USD 1 and USD 5. Multi-author mode makes one Gemini request per category each day, so review Gemini and AWS usage after enabling it.
 
 ## 5. Retire Express
 

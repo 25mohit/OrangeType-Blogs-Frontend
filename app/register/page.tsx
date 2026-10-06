@@ -6,16 +6,16 @@ import { buildPageMetadata } from "@/lib/seo-metadata";
 export const metadata: Metadata = buildPageMetadata({
   title: "Create your writer account",
   description:
-    "Register for OrangeType Blogs to publish long-form articles about typing, software, computers, and productivity. Build a public profile, collect views, and share drafts before publishing.",
+    "Register for OrangeType Blogs to publish original stories across technology, business, creativity, culture, learning, and life. Build a public writer profile and share your perspective.",
   socialDescription:
-    "Join OrangeType Blogs — create a free writer account and start publishing typing and tech articles.",
+    "Join OrangeType Blogs — create a free writer account and publish knowledge, experiences, and ideas that matter to you.",
   path: "/register",
   keywords: [
     "OrangeType Blogs register",
     "create writer account",
     "start a blog",
-    "typing community",
-    "software blog signup",
+    "writing community",
+    "independent publishing",
     "blogs.orangetype.in",
   ],
   ogImageAlt: "Create an OrangeType Blogs account",

@@ -12,6 +12,7 @@ import { formatPublishedDate } from "@/lib/format-date";
 import type { Metadata } from "next";
 import { BlogMeta } from "@/components/blog-meta";
 import { Avatar } from "@/components/avatar";
+import { findCategory } from "@/lib/categories";
 
 function buildSeoTitle(title: string, brand = "OrangeType Blogs") {
   const maxLength = 60;
@@ -46,7 +47,7 @@ export async function generateMetadata(
   const siteUrl = getSiteUrl();
   const url = `${siteUrl}/blog/${post.slug}`;
   const imageUrl = absoluteAssetUrl(siteUrl, post.coverImage || "");
-  const keywords = [...post.tags, post.category, "OrangeType Blogs", "typing blog", post.author.name];
+  const keywords = [...post.tags, post.category, "OrangeType Blogs", "community writing", post.author.name];
 
   return {
     title: buildSeoTitle(post.title),
@@ -90,13 +91,17 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
   const coverImage = getPostCoverImage(post);
   const updatedDate = formatPublishedDate(post.updatedAt);
   const showLastUpdated = new Date(post.updatedAt).getTime() > new Date(post.createdAt).getTime();
+  const topic = findCategory(post.category);
 
   return (
     <>
       <section className="py-10 sm:py-16">
         <article>
           <header className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
-            <p className="text-sm font-semibold text-orange-700">{post.category}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link href={topic ? `/topics/${topic.slug}` : `/latest-posts?category=${encodeURIComponent(post.category)}`} className="text-sm font-semibold text-orange-700 hover:text-orange-900">{post.category}</Link>
+              {post.aiGenerated && <span className="rounded-full bg-violet-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-violet-800">AI-assisted</span>}
+            </div>
             <h1
               className="mt-4 pb-2 font-display text-4xl font-bold tracking-[-0.035em] text-stone-950 sm:text-6xl"
               style={{ lineHeight: 1.22 }}
@@ -127,6 +132,13 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
             </div>
           </div>
           <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
+            {post.aiGenerated && (
+              <aside className="mb-8 rounded-2xl border border-violet-200 bg-violet-50 p-5 text-sm leading-6 text-violet-950">
+                <p className="font-semibold">About this article</p>
+                <p className="mt-1 text-violet-800">This story was generated with AI from a current news lead. Verify important details with primary sources.</p>
+                {post.sourceUrl && <a href={post.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex font-semibold text-violet-900 underline decoration-violet-300 underline-offset-4 hover:decoration-violet-700">View the source lead{post.sourceTitle ? `: ${post.sourceTitle}` : ""}</a>}
+              </aside>
+            )}
             <BlogActions
               slug={post.slug}
               initialLikesCount={post.likesCount || 0}
