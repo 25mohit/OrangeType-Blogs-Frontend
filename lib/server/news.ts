@@ -259,7 +259,9 @@ async function prepareDailyNewsRun() {
   await ensureDefaultCategories();
   const { authors, mode } = await resolveAuthors();
   const dateKey = new Date().toISOString().slice(0, 10);
-  const assignments = authors.flatMap((author) => author.categories.map((categorySlug) => ({ author, categorySlug })));
+  const assignments = Array.from({ length: Math.max(...authors.map((author) => author.categories.length)) }, (_, categoryIndex) =>
+    authors.map((author) => author.categories[categoryIndex] ? { author, categorySlug: author.categories[categoryIndex] } : null)
+  ).flat().filter((assignment): assignment is { author: ResolvedAuthor; categorySlug: string } => Boolean(assignment));
   return { authors, mode, dateKey, assignments };
 }
 
