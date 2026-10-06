@@ -220,19 +220,19 @@ async function runWithConcurrency<T, R>(items: T[], concurrency: number, worker:
   return results;
 }
 
-async function sendPrimaryAuthorSummary(primary: ResolvedAuthor, results: GenerationResult[], dateKey: string) {
-  if (!primary.email) return { delivered: false };
-  const generated = results.filter((result): result is Extract<GenerationResult, { status: "generated" }> => result.status === "generated");
-  const failed = results.filter((result) => result.status === "failed");
-  if (failed.length || !generated.length) return { delivered: false };
+async function sendPrimaryAuthorSummary(primary: ResolvedAuthor, expectedCategorySlugs: string[], dateKey: string) {
+  if (!primary.email) return { delivered: false, reason: "primary-author-has-no-email" };
+  const dailyBlogs = await Blog.find({ aiRunKey: { $regex: `^${dateKey}:` } }).select("title slug category aiRunKey").sort({ category: 1 });
+  const completedCategories = new Set(dailyBlogs.map((blog: any) => String(blog.aiRunKey || "").slice(dateKey.length + 1)));
+  const missingCategories = expectedCategorySlugs.filter((categorySlug) => !completedCategories.has(categorySlug));
+  if (missingCategories.length) return { delivered: false, reason: "generation-incomplete", missingCategories };
   try {
     await AiGenerationSummary.create({ dateKey });
   } catch (error: any) {
-    if (error?.code === 11000) return { delivered: false };
+    if (error?.code === 11000) return { delivered: false, reason: "already-sent" };
     throw error;
   }
   const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.CLIENT_URL || "http://localhost:3000").replace(/\/$/, "");
-  const dailyBlogs = await Blog.find({ aiRunKey: { $regex: `^${dateKey}:` } }).select("title slug category").sort({ category: 1 });
   const lines = dailyBlogs.map((blog: any) => `- ${blog.category}: ${blog.title} (${baseUrl}/blog/${blog.slug})`);
   try {
     const delivery = await sendEmail({
@@ -243,7 +243,7 @@ async function sendPrimaryAuthorSummary(primary: ResolvedAuthor, results: Genera
     });
     if (!delivery.delivered) {
       await AiGenerationSummary.deleteOne({ dateKey });
-      return { delivered: false };
+      return { delivered: false, reason: "email-provider-did-not-deliver" };
     }
     await AiGenerationSummary.updateOne({ dateKey }, { $set: { emailedAt: new Date(), publishedCount: dailyBlogs.length } });
     return { delivered: true };
@@ -253,13 +253,44 @@ async function sendPrimaryAuthorSummary(primary: ResolvedAuthor, results: Genera
   }
 }
 
-export async function generateDailyNewsBlogs() {
+async function prepareDailyNewsRun() {
   if (!process.env.GEMINI_API_KEY) throw new ApiError(503, "GEMINI_API_KEY is not configured");
   await Promise.all([Blog.init(), ProcessedNews.init(), AiGenerationSummary.init()]);
   await ensureDefaultCategories();
   const { authors, mode } = await resolveAuthors();
   const dateKey = new Date().toISOString().slice(0, 10);
   const assignments = authors.flatMap((author) => author.categories.map((categorySlug) => ({ author, categorySlug })));
+  return { authors, mode, dateKey, assignments };
+}
+
+export async function getDailyNewsPlan() {
+  const { mode, dateKey, assignments } = await prepareDailyNewsRun();
+  return { date: dateKey, mode, categories: assignments.map(({ categorySlug }) => categorySlug) };
+}
+
+export async function generateDailyNewsCategory(categorySlug: string) {
+  const { mode, dateKey, assignments } = await prepareDailyNewsRun();
+  const assignment = assignments.find((candidate) => candidate.categorySlug === categorySlug);
+  if (!assignment) throw new ApiError(400, `Category ${categorySlug} is not assigned to an AI author`);
+  let result: GenerationResult;
+  try {
+    result = await generateCategoryBlog(assignment.author, categorySlug, dateKey);
+  } catch (error) {
+    console.error("AI category generation failed", { author: assignment.author.key, categorySlug, error });
+    result = { status: "failed", category: categorySlug, categorySlug, authorId: assignment.author.id, authorName: assignment.author.name, error: error instanceof Error ? error.message : "Unknown generation error" };
+  }
+  return { date: dateKey, mode, result };
+}
+
+export async function finalizeDailyNewsGeneration() {
+  const { authors, mode, dateKey, assignments } = await prepareDailyNewsRun();
+  const expectedCategories = assignments.map(({ categorySlug }) => categorySlug);
+  const summaryEmail = await sendPrimaryAuthorSummary(authors[0], expectedCategories, dateKey);
+  return { date: dateKey, mode, expectedCategories: expectedCategories.length, summaryEmail };
+}
+
+export async function generateDailyNewsBlogs() {
+  const { authors, mode, dateKey, assignments } = await prepareDailyNewsRun();
   const results = await runWithConcurrency(assignments, 2, async ({ author, categorySlug }): Promise<GenerationResult> => {
     try {
       return await generateCategoryBlog(author, categorySlug, dateKey);
@@ -269,9 +300,9 @@ export async function generateDailyNewsBlogs() {
     }
   });
 
-  let summaryEmail = { delivered: false };
+  let summaryEmail: Awaited<ReturnType<typeof sendPrimaryAuthorSummary>> = { delivered: false, reason: "generation-incomplete" };
   try {
-    summaryEmail = await sendPrimaryAuthorSummary(authors[0], results, dateKey);
+    summaryEmail = await sendPrimaryAuthorSummary(authors[0], assignments.map(({ categorySlug }) => categorySlug), dateKey);
   } catch (error) {
     console.error("AI publishing summary email failed", error);
   }
