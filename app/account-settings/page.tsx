@@ -5,12 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ExternalLink, Link2, LockKeyhole, LogOut, Save, ShieldCheck, UserRound } from "lucide-react";
 import {
+  getCategories,
   getProfile,
   logoutUser,
   requestPasswordChange,
   updateAccountSettings,
   verifyPasswordChange
 } from "@/lib/api";
+import type { Category } from "@/lib/types";
+import { canonicalCategoryName } from "@/lib/categories";
 import { signOut } from "next-auth/react";
 import { useToast } from "@/components/toast-provider";
 import { AuthProviderIcon } from "@/components/auth-provider-icon";
@@ -29,7 +32,7 @@ export default function AccountSettingsPage() {
     email: "",
     bio: "",
     avatar: "",
-    interests: "",
+    interests: [] as string[],
     socialLinks: {
       twitter: "",
       linkedin: "",
@@ -49,6 +52,7 @@ export default function AccountSettingsPage() {
   });
   const [isSaving, setIsSaving] = useState(false);
   const [isPasswordSubmitting, setIsPasswordSubmitting] = useState(false);
+  const [availableCategories, setAvailableCategories] = useState<Category[]>([]);
   const saveLockRef = useRef(false);
   const passwordLockRef = useRef(false);
 
@@ -65,7 +69,7 @@ export default function AccountSettingsPage() {
 
     async function loadProfile() {
       try {
-        const profile = await getProfile(authToken);
+        const [profile, categories] = await Promise.all([getProfile(authToken), getCategories()]);
 
         if (!profile?.user) {
           throw new Error("Profile unavailable");
@@ -76,7 +80,7 @@ export default function AccountSettingsPage() {
           email: profile.user.email || "",
           bio: profile.user.bio || "",
           avatar: profile.user.avatar || "",
-          interests: (profile.user.interests || []).join(", "),
+          interests: Array.from(new Set((profile.user.interests || []).map(canonicalCategoryName))),
           socialLinks: {
             twitter: profile.user.socialLinks?.twitter || "",
             linkedin: profile.user.socialLinks?.linkedin || "",
@@ -91,6 +95,7 @@ export default function AccountSettingsPage() {
         });
         setPublicId(profile.user.publicId || "");
         setAuthProvider(profile.user.authProvider || "local");
+        setAvailableCategories(categories);
       } catch {
         window.localStorage.removeItem("orangetype_token");
         window.dispatchEvent(new Event("orangetype-auth-change"));
@@ -116,10 +121,7 @@ export default function AccountSettingsPage() {
         name: formData.name.trim(),
         bio: formData.bio.trim(),
         avatar: formData.avatar.trim(),
-        interests: formData.interests
-          .split(",")
-          .map((item) => item.trim())
-          .filter(Boolean),
+        interests: formData.interests,
         socialLinks: formData.socialLinks
       });
 
@@ -303,11 +305,16 @@ export default function AccountSettingsPage() {
                   <span className="mb-2 block text-sm font-semibold text-stone-700">Avatar URL</span>
                   <input value={formData.avatar} onChange={(event) => setFormData((current) => ({ ...current, avatar: event.target.value }))} placeholder="https://example.com/photo.jpg" className="field-control" />
                 </label>
-                <label className="block">
-                  <span className="mb-2 block text-sm font-semibold text-stone-700">Interests</span>
-                  <input value={formData.interests} onChange={(event) => setFormData((current) => ({ ...current, interests: event.target.value }))} placeholder="Typing, software, keyboards" className="field-control" />
-                  <span className="mt-2 block text-xs text-stone-500">Separate topics with commas.</span>
-                </label>
+                <div className="sm:col-span-2">
+                  <p className="mb-2 text-sm font-semibold text-stone-700">Topics you follow</p>
+                  <p className="mb-4 text-xs text-stone-500">Choose up to eight topics that match what you want to read and write about.</p>
+                  <div className="flex flex-wrap gap-2">
+                    {availableCategories.map((category) => {
+                      const selected = formData.interests.includes(category.name);
+                      return <button key={category.slug} type="button" aria-pressed={selected} onClick={() => setFormData((current) => ({ ...current, interests: selected ? current.interests.filter((item) => item !== category.name) : current.interests.length < 8 ? [...current.interests, category.name] : current.interests }))} className={`rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${selected ? "bg-orange-600 text-white" : "bg-stone-100 text-stone-700 hover:bg-orange-50 hover:text-orange-800"}`}>{category.name}</button>;
+                    })}
+                  </div>
+                </div>
               </div>
             </section>
 

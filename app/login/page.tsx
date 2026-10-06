@@ -14,7 +14,7 @@ export const metadata: Metadata = buildPageMetadata({
     "OrangeType Blogs login",
     "writer login",
     "blog account sign in",
-    "typing blog",
+    "writing community",
     "publish articles",
     "blogs.orangetype.in",
   ],

@@ -7,14 +7,14 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     "Use the OrangeType Blogs editor to draft and publish articles: rich HTML content, categories, tags, cover images, and instant preview before going live.",
   socialDescription:
-    "Draft and publish typing, software, and productivity articles with categories, tags, and cover images on OrangeType Blogs.",
+    "Draft and publish original stories across technology, business, creativity, culture, learning, and life with categories, tags, and cover images.",
   path: "/write",
   keywords: [
     "write blog post",
     "publish article",
     "blog editor",
     "OrangeType Blogs",
-    "typing blog",
+    "community publishing",
     "content publishing",
     "HTML blog editor",
     "draft blog",

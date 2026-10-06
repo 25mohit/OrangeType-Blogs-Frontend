@@ -6,6 +6,7 @@ import { NextResponse } from "next/server";
 import { authOptions } from "@/lib/server/next-auth";
 import { connectDatabase } from "@/lib/server/database";
 import { Blog, Category, Comment, Notification, User } from "@/lib/server/models";
+import { canonicalCategoryName, validCategoryInterests } from "@/lib/categories";
 import { APP_SESSION_COOKIE, authenticatedUser, createAppToken, createUniquePublicId, ensureUserPublicId } from "@/lib/server/auth";
 import { ensureDefaultCategories, formatBlog, formatBlogSummary, populateAndFormat, uniqueSlug } from "@/lib/server/content";
 import {
@@ -130,7 +131,8 @@ async function register(request: Request) {
     publicId: await createUniquePublicId(),
     email,
     password: await bcrypt.hash(password, 12),
-    authProvider: "local"
+    authProvider: "local",
+    interests: validCategoryInterests(input.interests),
   });
   return json({ _id: user._id, publicId: user.publicId, name, email, registered: true }, 201);
 }
@@ -229,7 +231,7 @@ async function listBlogs(request: Request) {
   const hasPagination = url.searchParams.has("page") || url.searchParams.has("limit") || url.searchParams.has("category");
   const filter: JsonRecord = { status: "published" };
   const category = cleanText(url.searchParams.get("category"), 80);
-  if (category) filter.category = category;
+  if (category) filter.category = canonicalCategoryName(category);
 
   if (!hasPagination) {
     const blogs = await Blog.find(filter).populate("author", "name bio publicId avatar").sort({ publishedAt: -1, createdAt: -1 });
@@ -588,9 +590,9 @@ async function profile(request: Request) {
   const status = cleanText(url.searchParams.get("status") || "published", 20);
   const category = cleanText(url.searchParams.get("category"), 80);
   const filter: JsonRecord = { author: user._id, status };
-  if (category) filter.category = category;
+  if (category) filter.category = canonicalCategoryName(category);
   const statsFilter: JsonRecord = { author: user._id };
-  if (category) statsFilter.category = category;
+  if (category) statsFilter.category = canonicalCategoryName(category);
 
   const [posts, totalPosts, counts, viewResult, followingUsers, favorites, categories] = await Promise.all([
     Blog.find(filter).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit),
@@ -622,7 +624,7 @@ async function publicProfile(request: Request, publicId: string) {
   const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit")) || 9));
   const category = cleanText(url.searchParams.get("category"), 80);
   const filter: JsonRecord = { author: user._id, status: "published" };
-  if (category) filter.category = category;
+  if (category) filter.category = canonicalCategoryName(category);
   const [posts, totalPosts, allPosts] = await Promise.all([
     Blog.find(filter).sort({ publishedAt: -1, createdAt: -1 }).skip((page - 1) * limit).limit(limit),
     Blog.countDocuments(filter),
@@ -648,7 +650,7 @@ async function settings(request: Request) {
   user.name = name;
   user.bio = cleanText(input.bio, 500);
   user.avatar = safeHttpUrl(input.avatar, true);
-  user.interests = Array.isArray(input.interests) ? input.interests.map((item: unknown) => cleanText(item, 40)).filter(Boolean).slice(0, 20) : [];
+  user.interests = validCategoryInterests(input.interests);
   user.socialLinks = socialLinks;
   await user.save();
   return json(user);

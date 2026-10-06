@@ -7,7 +7,7 @@ import { Newsletter } from "@/components/newsletter";
 import { TopWriters } from "@/components/top-writers";
 import { TrendingPosts } from "@/components/trending-posts";
 import { HomePageSrOnlySupplement } from "@/components/seo-sr-only-supplements";
-import { getPaginatedPosts, getTopWriters } from "@/lib/api";
+import { getCategories, getPaginatedPosts, getTopWriters } from "@/lib/api";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 
 const topicChipStyles = [
@@ -23,15 +23,16 @@ const topicChipStyles = [
 
 export const metadata: Metadata = buildPageMetadata({
   absoluteDocumentTitle: true,
-  title: "OrangeType — Practical stories about technology and craft",
-  description: "Read and publish useful stories about software, design, productivity, and the craft behind great work.",
+  title: "OrangeType — Ideas worth reading, stories worth sharing",
+  description: "Read and publish useful knowledge, personal experiences, and fresh perspectives across technology, business, creativity, culture, learning, and life.",
   path: "/",
 });
 
 export default async function HomePage() {
-  const [blogData, topWriters] = await Promise.all([
+  const [blogData, topWriters, allCategories] = await Promise.all([
     getPaginatedPosts({ page: 1, limit: 50 }),
     getTopWriters(),
+    getCategories(),
   ]);
 
   const posts = blogData?.posts ?? [];
@@ -42,7 +43,7 @@ export default async function HomePage() {
     .sort((a, b) => b.views - a.views)
     .slice(0, 3);
   const latestStories = latest.filter((post) => post._id !== leadPost?._id).slice(0, 6);
-  const categories = (blogData?.availableCategories ?? []).slice(0, 8);
+  const categories = allCategories.slice(0, 8);
 
   return (
     <div className="bg-white text-stone-950">
@@ -58,17 +59,18 @@ export default async function HomePage() {
             <span className="shrink-0 text-xs font-semibold uppercase tracking-[0.12em] text-stone-500">Explore topics</span>
             {categories.map((category, index) => (
               <Link
-                key={category}
-                href={`/latest-posts?category=${encodeURIComponent(category)}`}
+                key={category.slug}
+                href={`/topics/${category.slug}`}
                 className={`shrink-0 rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${
-                  category.toLowerCase().includes("machine learning") || category.toLowerCase().includes("artificial intelligence")
+                  category.slug === "technology-ai"
                     ? "bg-violet-100 text-violet-900 hover:bg-violet-200"
                     : topicChipStyles[index % topicChipStyles.length]
                 }`}
               >
-                {category}
+                {category.name}
               </Link>
             ))}
+            <Link href="/topics" className="shrink-0 rounded-full border border-stone-200 px-3.5 py-2 text-sm font-semibold text-stone-700 transition-colors hover:border-orange-300 hover:text-orange-800">All topics</Link>
           </div>
         </nav>
       )}

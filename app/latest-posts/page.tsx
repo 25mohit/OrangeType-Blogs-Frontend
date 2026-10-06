@@ -3,10 +3,11 @@ import { getPaginatedPosts } from "@/lib/api";
 import type { Metadata } from "next";
 import LatestPostsBlogs from "@/components/latest-posts-blogs";
 import { Suspense } from "react";
+import { canonicalCategoryName } from "@/lib/categories";
 
 export const metadata: Metadata = {
   title: "Latest Posts",
-  description: "Browse all latest blogs from the OrangeType community."
+  description: "Browse the newest ideas, experiences, guides, and perspectives from across the OrangeType community."
 };
 
 export default async function LatestPostsPage({
@@ -17,7 +18,7 @@ export default async function LatestPostsPage({
   const params = await searchParams;
   const requestedPage = Math.max(1, Number.parseInt(params.page || "1", 10) || 1);
   const requestedLimit = Math.min(50, Math.max(1, Number.parseInt(params.limit || "9", 10) || 9));
-  const requestedCategory = String(params.category || "").trim();
+  const requestedCategory = canonicalCategoryName(String(params.category || "").trim());
   const data = await getPaginatedPosts({
     page: requestedPage,
     limit: requestedLimit,
@@ -34,8 +35,8 @@ export default async function LatestPostsPage({
         <div className="page-shell">
           <SectionHeading
             eyebrow="Latest stories"
-            title="New ideas from people doing the work"
-            description="Practical guides, considered opinions, and lessons shared by the OrangeType community."
+            title="New ideas from across the community"
+            description="Practical knowledge, personal experiences, considered opinions, and creative work from independent voices."
           />
         </div>
       </div>

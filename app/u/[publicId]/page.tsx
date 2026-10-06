@@ -40,7 +40,7 @@ export async function generateMetadata({
   const description =
     bio && bio.length > 0
       ? `${profile.user.name} on OrangeType Blogs: ${bio.slice(0, 155)}${bio.length > 155 ? "…" : ""}`
-      : `Read published articles, view counts, and bio for ${profile.user.name} on OrangeType Blogs — typing, software, and productivity writing.`;
+      : `Read published stories, explore interests, and learn more about ${profile.user.name} on OrangeType Blogs.`;
   return buildPublicWriterMetadata({
     publicId,
     name: profile.user.name,

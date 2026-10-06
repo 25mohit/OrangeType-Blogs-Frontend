@@ -28,6 +28,9 @@ export type BlogPost = {
   category: string;
   coverImage: string;
   tags: string[];
+  aiGenerated?: boolean;
+  sourceUrl?: string;
+  sourceTitle?: string;
   readTime: string;
   views: number;
   likesCount: number;

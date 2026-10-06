@@ -9,7 +9,7 @@ import type { BlogPost } from "@/lib/types";
 import { getFallbackPostCoverImage, getPostCoverImage } from "@/lib/post-cover";
 import { PostCoverImage } from "@/components/post-cover-image";
 
-const suggestedSearches = ["AI & Machine Learning", "Designing", "Productivity", "Typing"];
+const suggestedSearches = ["Technology & AI", "Business & Startups", "Culture & Society", "Typing & Keyboards"];
 
 function escapeRegExp(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

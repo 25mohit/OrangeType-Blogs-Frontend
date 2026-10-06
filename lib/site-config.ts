@@ -1,6 +1,6 @@
 export const siteConfig = {
   name: "OrangeType Blogs",
-  description: "The premier publishing platform for typing enthusiasts and technical storytellers.",
+  description: "A thoughtful publishing community for knowledge, experience, creativity, and independent perspectives.",
   links: {
     twitter: "https://twitter.com/orangetype",
     linkedin: "https://www.linkedin.com/showcase/orangetype-blogs",

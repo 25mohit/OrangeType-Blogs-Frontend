@@ -41,7 +41,9 @@ const footerGroups = [
   {
     label: "Read",
     links: [
+      { label: "For you", href: "/for-you" },
       { label: "Latest stories", href: "/latest-posts" },
+      { label: "Explore topics", href: "/topics" },
       { label: "Most read", href: "/most-viewed-posts" },
       { label: "Writers", href: "/authors" },
       { label: "Search", href: "/search" },
@@ -78,11 +80,11 @@ export function SiteFooter() {
               <span className="font-display text-2xl text-orange-700">Blogs</span>
             </Link>
             <p className="mt-5 max-w-lg font-display text-3xl font-bold leading-tight tracking-[-0.02em] text-stone-950 sm:text-4xl">
-              Useful stories deserve a thoughtful place to live.
+              Every worthwhile idea deserves a thoughtful place to live.
             </p>
           </div>
           <p className="max-w-sm text-sm leading-6 text-stone-600">
-            A publishing community for people who learn by doing and share what they discover along the way.
+            A publishing community for people sharing knowledge, experience, creativity, and independent perspectives.
           </p>
         </div>
 

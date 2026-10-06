@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
       default: "OrangeType Blogs",
       template: "%s | OrangeType Blogs",
     },
-    description: "A blogging platform for typing, software, computers, and digital writing.",
+    description: "Read and publish useful stories, personal experiences, and fresh perspectives across technology, business, creativity, culture, learning, and life.",
   };
 
   if (!isProductionSeo()) {

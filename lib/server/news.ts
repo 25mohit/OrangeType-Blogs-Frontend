@@ -6,26 +6,14 @@ import { ensureDefaultCategories, uniqueSlug } from "@/lib/server/content";
 import { ApiError, cleanText, sanitizeBlogHtml } from "@/lib/server/security";
 import { buildEventEmail, sendEmail } from "@/lib/server/email";
 
-const queries: Record<string, string> = {
-  typing: "typing speed OR touch typing OR typing software",
-  keyboard: "mechanical keyboard OR keyboard keycaps OR keyboard layout",
-  software: "software update OR new app release OR SaaS launch",
-  computer: "computer hardware OR CPU GPU launch OR PC technology",
-  productivity: "productivity tips OR productivity tool OR flow state",
-  guides: "how to technology OR tech tutorial OR coding guide",
-  coding: "programming language OR coding framework OR open source",
-  designing: "UI UX design OR product design OR web design trends"
-};
-
-const covers: Record<string, string> = {
-  typing: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=1200&h=630&q=80",
-  keyboard: "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?auto=format&fit=crop&w=1200&h=630&q=80",
-  software: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&h=630&q=80",
-  computer: "https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=1200&h=630&q=80",
-  productivity: "https://images.unsplash.com/photo-1484417894907-623942c8ea29?auto=format&fit=crop&w=1200&h=630&q=80",
-  guides: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&h=630&q=80",
-  coding: "https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=1200&h=630&q=80",
-  designing: "https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?auto=format&fit=crop&w=1200&h=630&q=80"
+const aiNewsTopics: Record<string, { query: string; coverImage: string }> = {
+  "technology-ai": { query: "artificial intelligence OR software launch OR cybersecurity OR consumer technology", coverImage: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&h=630&q=80" },
+  "programming-development": { query: "programming language OR developer tools OR coding framework OR open source", coverImage: "https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=1200&h=630&q=80" },
+  "design-creativity": { query: "UI UX design OR product design OR graphic design trends", coverImage: "https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?auto=format&fit=crop&w=1200&h=630&q=80" },
+  "business-startups": { query: "startup launch OR small business technology OR entrepreneurship innovation", coverImage: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&h=630&q=80" },
+  "career-productivity": { query: "future of work OR workplace productivity OR career technology", coverImage: "https://images.unsplash.com/photo-1484417894907-623942c8ea29?auto=format&fit=crop&w=1200&h=630&q=80" },
+  "science-future": { query: "science discovery OR space technology OR engineering innovation", coverImage: "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1200&h=630&q=80" },
+  "typing-keyboards": { query: "typing technology OR mechanical keyboard OR keyboard layout ergonomics", coverImage: "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?auto=format&fit=crop&w=1200&h=630&q=80" },
 };
 
 function decodeXml(value: string) {
@@ -54,10 +42,11 @@ export async function generateNewsBlog() {
     throw new ApiError(503, "AI_USER_UUID must reference an existing user");
   }
   await ensureDefaultCategories();
-  const categories = await Category.find().select("name slug");
+  const categories = await Category.find({ slug: { $in: Object.keys(aiNewsTopics) } }).select("name slug");
   const selected = categories[Math.floor(Math.random() * categories.length)];
-  if (!selected) throw new ApiError(503, "No blog categories are configured");
-  const news = await latestNews(queries[selected.slug] || "technology news OR software launch");
+  if (!selected) throw new ApiError(503, "No AI news categories are configured");
+  const topic = aiNewsTopics[selected.slug];
+  const news = await latestNews(topic.query);
   let item: { title: string; link: string } | undefined;
   for (const candidate of news) {
     if (!(await ProcessedNews.exists({ url: candidate.link }))) { item = candidate; break; }
@@ -65,7 +54,7 @@ export async function generateNewsBlog() {
   if (!item) return null;
 
   const model = new GoogleGenerativeAI(process.env.GEMINI_API_KEY).getGenerativeModel({ model: "gemini-2.5-flash", generationConfig: { responseMimeType: "application/json" } });
-  const prompt = `Write an original, factual technology blog inspired by this headline: ${JSON.stringify(item.title)}. Source URL: ${JSON.stringify(item.link)}. Return JSON with title (max 110 chars), excerpt (max 250 chars), content (semantic HTML, at least 600 words), and tags (3-5 strings). Do not include scripts, embeds, forms, tracking markup, unsupported claims, or pretend you read material not provided. Category: ${selected.name}.`;
+  const prompt = `Write an original, factual article for the ${JSON.stringify(selected.name)} category inspired by this headline: ${JSON.stringify(item.title)}. Source URL: ${JSON.stringify(item.link)}. Return JSON with title (max 110 chars), excerpt (max 250 chars), content (semantic HTML, at least 600 words), and tags (3-5 strings). Distinguish known facts from analysis, avoid medical or financial advice, and do not include scripts, embeds, forms, tracking markup, unsupported claims, or pretend you read material not provided.`;
   const result = await model.generateContent(prompt);
   const parsed = JSON.parse(result.response.text().replace(/^```json\s*|\s*```$/g, "").trim()) as JsonRecord;
   const title = cleanText(parsed.title, 110);
@@ -74,9 +63,10 @@ export async function generateNewsBlog() {
   if (!title || !excerpt || !content) throw new Error("Gemini returned incomplete blog content");
   const blog = await Blog.create({
     title, slug: await uniqueSlug(title), excerpt, content, category: selected.name,
-    coverImage: covers[selected.slug] || covers.software,
+    coverImage: topic.coverImage,
     tags: Array.isArray(parsed.tags) ? parsed.tags.map((tag: unknown) => cleanText(tag, 40).toLowerCase()).filter(Boolean).slice(0, 5) : [],
-    author: authorId, status: "published", publishedAt: new Date()
+    author: authorId, status: "published", publishedAt: new Date(),
+    aiGenerated: true, sourceUrl: item.link, sourceTitle: item.title
   });
   await ProcessedNews.create({ url: item.link, title: item.title });
   if (author.email) {

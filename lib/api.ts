@@ -160,6 +160,7 @@ export async function registerUser(payload: {
   name: string;
   email: string;
   password: string;
+  interests?: string[];
 }) {
   const response = await fetch(`${API_BASE}/app-auth/register`, {
     method: "POST",

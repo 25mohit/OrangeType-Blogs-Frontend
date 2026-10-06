@@ -1,4 +1,4 @@
-import { getAllAuthors, getPosts } from "@/lib/api";
+import { getAllAuthors, getCategories, getPosts } from "@/lib/api";
 import { SectionHeading } from "@/components/section-heading";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -10,16 +10,14 @@ export const metadata: Metadata = {
 };
 
 export default async function SitemapPage() {
-  const [posts, authors] = await Promise.all([getPosts(), getAllAuthors()]);
-
-  // Extract unique categories
-  const categories = Array.from(new Set(posts.map(p => p.category).filter(Boolean)));
+  const [posts, authors, categories] = await Promise.all([getPosts(), getAllAuthors(), getCategories()]);
 
   // Static Navigation Map
   const navigationLinks = [
     { label: "Home Feed", href: "/" },
     { label: "Latest Blogs", href: "/latest-posts" },
     { label: "Most Viewed", href: "/most-viewed-posts" },
+    { label: "Explore Topics", href: "/topics" },
     { label: "Meet Authors", href: "/authors" },
     { label: "Write a Story", href: "/write" },
     { label: "Notifications", href: "/notifications" },
@@ -61,14 +59,14 @@ export default async function SitemapPage() {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-600 mb-4">Writing Subjects</p>
           {categories.length > 0 ? (
             <div className="flex flex-col gap-3">
-              {categories.map((cat) => (
+              {categories.map((category) => (
                 <Link 
-                  key={cat} 
-                  href={`/latest-posts`} // Link to the paginated latest posts where they can filter
+                  key={category.slug}
+                  href={`/topics/${category.slug}`}
                   className="group flex items-center gap-2 text-slate-600 hover:text-brand font-medium transition-colors text-sm"
                 >
                   <span className="h-1 w-1 rounded-full bg-slate-300 group-hover:bg-brand transition-colors" />
-                  {cat}
+                  {category.name}
                 </Link>
               ))}
             </div>

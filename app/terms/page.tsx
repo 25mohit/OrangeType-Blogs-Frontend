@@ -97,7 +97,7 @@ export default function TermsPage() {
             <h2 className="text-xl font-semibold text-ink">3. Platform purpose</h2>
             <p className="mt-2">
               OrangeType Blogs is intended as a content platform for blogs and articles related primarily to typing,
-              keyboards, software, computers, productivity, digital learning, and closely related subjects. Content
+              technology, business, creativity, culture, learning, wellness, lifestyle, and other community interests. Content
               outside this scope may be removed if it does not fit the editorial direction of the platform.
             </p>
             <p className="mt-2">

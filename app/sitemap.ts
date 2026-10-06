@@ -1,5 +1,5 @@
 // app/sitemap.ts
-import { getPosts } from "@/lib/api";
+import { getCategories, getPosts } from "@/lib/api";
 import { isProductionSeo } from "@/lib/seo-environment";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -12,6 +12,7 @@ const STATIC_PATHS: { path: string; changeFrequency: "weekly" | "monthly"; prior
   { path: "/write", changeFrequency: "monthly", priority: 0.7 },
   { path: "/login", changeFrequency: "monthly", priority: 0.5 },
   { path: "/register", changeFrequency: "monthly", priority: 0.5 },
+  { path: "/topics", changeFrequency: "weekly", priority: 0.8 },
   { path: "/privacy-policy", changeFrequency: "monthly", priority: 0.4 },
   { path: "/terms", changeFrequency: "monthly", priority: 0.4 },
 ];
@@ -22,7 +23,7 @@ export default async function sitemap() {
   }
 
   const base = getSiteUrl();
-  const posts = await getPosts();
+  const [posts, categories] = await Promise.all([getPosts(), getCategories()]);
 
   const staticEntries = STATIC_PATHS.map(({ path, changeFrequency, priority }) => ({
     url: `${base}${path === "/" ? "" : path}`,
@@ -38,5 +39,12 @@ export default async function sitemap() {
     priority: 0.8,
   }));
 
-  return [...staticEntries, ...blogEntries];
+  const topicEntries = categories.map((category) => ({
+    url: `${base}/topics/${category.slug}`,
+    lastModified: new Date(),
+    changeFrequency: "weekly" as const,
+    priority: 0.7,
+  }));
+
+  return [...staticEntries, ...topicEntries, ...blogEntries];
 }
