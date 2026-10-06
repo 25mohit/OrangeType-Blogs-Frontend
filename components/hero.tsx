@@ -55,7 +55,7 @@ export function Hero({ leadPost, storyCount, writerCount }: HeroProps) {
                 <span className="absolute left-5 top-5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-stone-900 shadow-sm backdrop-blur">Editor&apos;s pick</span>
               </Link>
               <div className="p-6 sm:p-8">
-                <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-semibold text-orange-700">{leadPost.category}</p>{leadPost.aiGenerated && <span className="rounded-full bg-violet-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-violet-800">AI-assisted</span>}</div>
+                <p className="text-sm font-semibold text-orange-700">{leadPost.category}</p>
                 <Link href={`/blog/${leadPost.slug}`}>
                   <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-[-0.02em] text-stone-950 transition-colors group-hover:text-orange-700 sm:text-4xl">{leadPost.title}</h2>
                 </Link>

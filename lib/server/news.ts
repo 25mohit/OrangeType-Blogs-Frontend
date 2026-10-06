@@ -66,6 +66,10 @@ function stripMarkup(value: string) {
   return decodeXml(value).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
 
+function normalizeGeneratedDashes(value: unknown) {
+  return String(value ?? "").replace(/\s*[\u2013\u2014]\s*/g, " - ");
+}
+
 async function latestNews(query: string) {
   const response = await fetch(`https://news.google.com/rss/search?q=${encodeURIComponent(query)}+when:1d&hl=en-US&gl=US&ceid=US:en`, {
     headers: { "User-Agent": "OrangeTypeBlogBot/2.0" }, cache: "no-store"
@@ -160,15 +164,16 @@ EDITORIAL REQUIREMENTS
 - Never claim to have opened, interviewed, tested, or independently verified anything that was not supplied.
 - Do not invent quotations, statistics, research findings, product capabilities, personal experiences, or named expert reactions.
 - Avoid clickbait, keyword stuffing, promotional language, plagiarism, and close paraphrasing of the headline.
+- Use only the standard ASCII hyphen (-). Never use an en dash (–) or em dash (—).
 - For health content, provide general education only and state that readers should consult qualified professionals for personal decisions.
 - For money content, provide general financial education only, explain risk and uncertainty, and never recommend a specific transaction.
 - Use semantic HTML limited to headings, paragraphs, lists, blockquotes, strong/emphasis, and links. Do not include scripts, embeds, forms, tracking markup, an H1, or a duplicate title inside content.
 - Return valid JSON only with: title (max 110 characters), excerpt (max 250 characters), content (semantic HTML), and tags (3–5 concise strings).`;
     const result = await model.generateContent(prompt);
     const parsed = JSON.parse(result.response.text().replace(/^```json\s*|\s*```$/g, "").trim()) as JsonRecord;
-    const title = cleanText(parsed.title, 110);
-    const excerpt = cleanText(parsed.excerpt, 250);
-    const content = sanitizeBlogHtml(parsed.content);
+    const title = cleanText(normalizeGeneratedDashes(parsed.title), 110);
+    const excerpt = cleanText(normalizeGeneratedDashes(parsed.excerpt), 250);
+    const content = sanitizeBlogHtml(normalizeGeneratedDashes(parsed.content));
     if (!title || !excerpt || !content) throw new Error("Gemini returned incomplete blog content");
     const blog = await Blog.create({
       title, slug: await uniqueSlug(title), excerpt, content, category: category.name, coverImage: topic.coverImage,
