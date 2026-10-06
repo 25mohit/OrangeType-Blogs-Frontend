@@ -24,10 +24,7 @@ export function PostCard({ post }: PostCardProps) {
       </Link>
 
       <div className="flex flex-1 flex-col px-6 pb-6 pt-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="text-xs font-semibold text-orange-700">{post.category}</p>
-          {post.aiGenerated && <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-violet-800">AI-assisted</span>}
-        </div>
+        <p className="text-xs font-semibold text-orange-700">{post.category}</p>
 
         <Link href={`/blog/${post.slug}`} className="mt-2 block">
           <h3 className="font-display text-2xl font-bold leading-[1.18] tracking-[-0.015em] text-stone-950 transition-colors group-hover:text-orange-700">

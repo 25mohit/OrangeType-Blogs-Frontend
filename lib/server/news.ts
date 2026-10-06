@@ -66,6 +66,10 @@ function stripMarkup(value: string) {
   return decodeXml(value).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 }
 
+function normalizeGeneratedDashes(value: unknown) {
+  return String(value ?? "").replace(/\s*[\u2013\u2014]\s*/g, " - ");
+}
+
 async function latestNews(query: string) {
   const response = await fetch(`https://news.google.com/rss/search?q=${encodeURIComponent(query)}+when:1d&hl=en-US&gl=US&ceid=US:en`, {
     headers: { "User-Agent": "OrangeTypeBlogBot/2.0" }, cache: "no-store"
@@ -141,7 +145,7 @@ async function generateCategoryBlog(author: ResolvedAuthor, categorySlug: string
 
   let published = false;
   try {
-    const model = new GoogleGenerativeAI(process.env.GEMINI_API_KEY as string).getGenerativeModel({ model: "gemini-2.5-flash", generationConfig: { responseMimeType: "application/json" } });
+    const model = new GoogleGenerativeAI(process.env.GEMINI_API_KEY as string).getGenerativeModel({ model: "gemini-2.5-flash", generationConfig: { responseMimeType: "application/json", temperature: 0.55 } });
     const prompt = `You are writing as a distinct OrangeType editorial voice.
 
 AUTHOR VOICE AND TASTE
@@ -155,20 +159,39 @@ News-feed summary: ${JSON.stringify(item.summary || "Not provided")}
 Source URL: ${JSON.stringify(item.link)}
 
 EDITORIAL REQUIREMENTS
-- Produce a self-contained article of roughly 900–1,300 words with a strong introduction, descriptive section headings, and a useful conclusion.
+- Let the evidence determine the length. Aim for 600–1,000 words when the lead supports it; write a shorter, focused article rather than padding a thin lead.
 - Clearly separate facts present in the supplied lead from analysis, background knowledge, possibilities, and opinion.
 - Never claim to have opened, interviewed, tested, or independently verified anything that was not supplied.
 - Do not invent quotations, statistics, research findings, product capabilities, personal experiences, or named expert reactions.
 - Avoid clickbait, keyword stuffing, promotional language, plagiarism, and close paraphrasing of the headline.
+- Use only the standard ASCII hyphen (-). Never use an en dash (–) or em dash (—).
 - For health content, provide general education only and state that readers should consult qualified professionals for personal decisions.
 - For money content, provide general financial education only, explain risk and uncertainty, and never recommend a specific transaction.
+
+NATURAL WRITING AND STRUCTURE
+- Write in plain, direct English with a specific point of view grounded in the supplied lead. Prefer concrete nouns and active verbs over abstract language.
+- Vary sentence and paragraph length naturally. Do not make every paragraph follow the same rhythm or number of sentences.
+- Open with the most relevant fact or consequence. Do not begin with a sweeping statement about the modern world, a rhetorical question, or a summary of what the article will cover.
+- Use zero to four descriptive H2/H3 headings only where the subject genuinely changes. Never use generic headings such as Introduction, Overview, Conclusion, Key Takeaways, The Road Ahead, or Looking Forward.
+- Do not force a recap conclusion. End with a specific implication, unresolved question, practical next step, or grounded observation that adds something new.
+- Use lists only for information that readers would naturally scan as a list. Do not turn ordinary paragraphs into repeated bold-label entries.
+- Do not repeatedly name or address the intended audience. The author voice is internal guidance; never write phrases such as "for builders," "for founders," or "for today's readers" merely to signal relevance.
+- Avoid mechanical balance formulas such as "while X has benefits, challenges remain," "not only X but also Y," and repeated pros-and-cons framing unless the evidence truly requires it.
+- Avoid filler transitions and canned framing, including "In today's rapidly evolving world," "In an era of," "It is important to note," "This article explores," "Let's delve," "Moreover," "Furthermore," "In addition," and "Ultimately."
+- Avoid stereotypical AI vocabulary and vague uplift, including delve, landscape, realm, pivotal, underscore, navigate, foster, transformative, multifaceted, testament, tapestry, game-changer, valuable signal, tangible progress, and unlock potential.
+- Do not repeat the same claim in the introduction, body, and ending. Each paragraph must contribute a new fact, distinction, example, implication, or clearly labelled analysis.
+- Do not manufacture specificity. If the lead is sparse, acknowledge the narrow evidence once in natural language and keep the article concise.
+- Prefer a natural headline under 90 characters. Avoid a colon-and-subtitle construction unless it is essential for clarity.
+- Before returning, silently edit the draft once: remove repetition, generic filler, unsupported claims, canned transitions, unnecessary headings, audience labels, and overly polished symmetry.
+
+OUTPUT
 - Use semantic HTML limited to headings, paragraphs, lists, blockquotes, strong/emphasis, and links. Do not include scripts, embeds, forms, tracking markup, an H1, or a duplicate title inside content.
 - Return valid JSON only with: title (max 110 characters), excerpt (max 250 characters), content (semantic HTML), and tags (3–5 concise strings).`;
     const result = await model.generateContent(prompt);
     const parsed = JSON.parse(result.response.text().replace(/^```json\s*|\s*```$/g, "").trim()) as JsonRecord;
-    const title = cleanText(parsed.title, 110);
-    const excerpt = cleanText(parsed.excerpt, 250);
-    const content = sanitizeBlogHtml(parsed.content);
+    const title = cleanText(normalizeGeneratedDashes(parsed.title), 110);
+    const excerpt = cleanText(normalizeGeneratedDashes(parsed.excerpt), 250);
+    const content = sanitizeBlogHtml(normalizeGeneratedDashes(parsed.content));
     if (!title || !excerpt || !content) throw new Error("Gemini returned incomplete blog content");
     const blog = await Blog.create({
       title, slug: await uniqueSlug(title), excerpt, content, category: category.name, coverImage: topic.coverImage,
@@ -197,19 +220,19 @@ async function runWithConcurrency<T, R>(items: T[], concurrency: number, worker:
   return results;
 }
 
-async function sendPrimaryAuthorSummary(primary: ResolvedAuthor, results: GenerationResult[], dateKey: string) {
-  if (!primary.email) return { delivered: false };
-  const generated = results.filter((result): result is Extract<GenerationResult, { status: "generated" }> => result.status === "generated");
-  const failed = results.filter((result) => result.status === "failed");
-  if (failed.length || !generated.length) return { delivered: false };
+async function sendPrimaryAuthorSummary(primary: ResolvedAuthor, expectedCategorySlugs: string[], dateKey: string) {
+  if (!primary.email) return { delivered: false, reason: "primary-author-has-no-email" };
+  const dailyBlogs = await Blog.find({ aiRunKey: { $regex: `^${dateKey}:` } }).select("title slug category aiRunKey").sort({ category: 1 });
+  const completedCategories = new Set(dailyBlogs.map((blog: any) => String(blog.aiRunKey || "").slice(dateKey.length + 1)));
+  const missingCategories = expectedCategorySlugs.filter((categorySlug) => !completedCategories.has(categorySlug));
+  if (missingCategories.length) return { delivered: false, reason: "generation-incomplete", missingCategories };
   try {
     await AiGenerationSummary.create({ dateKey });
   } catch (error: any) {
-    if (error?.code === 11000) return { delivered: false };
+    if (error?.code === 11000) return { delivered: false, reason: "already-sent" };
     throw error;
   }
   const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.CLIENT_URL || "http://localhost:3000").replace(/\/$/, "");
-  const dailyBlogs = await Blog.find({ aiRunKey: { $regex: `^${dateKey}:` } }).select("title slug category").sort({ category: 1 });
   const lines = dailyBlogs.map((blog: any) => `- ${blog.category}: ${blog.title} (${baseUrl}/blog/${blog.slug})`);
   try {
     const delivery = await sendEmail({
@@ -220,7 +243,7 @@ async function sendPrimaryAuthorSummary(primary: ResolvedAuthor, results: Genera
     });
     if (!delivery.delivered) {
       await AiGenerationSummary.deleteOne({ dateKey });
-      return { delivered: false };
+      return { delivered: false, reason: "email-provider-did-not-deliver" };
     }
     await AiGenerationSummary.updateOne({ dateKey }, { $set: { emailedAt: new Date(), publishedCount: dailyBlogs.length } });
     return { delivered: true };
@@ -230,13 +253,46 @@ async function sendPrimaryAuthorSummary(primary: ResolvedAuthor, results: Genera
   }
 }
 
-export async function generateDailyNewsBlogs() {
+async function prepareDailyNewsRun() {
   if (!process.env.GEMINI_API_KEY) throw new ApiError(503, "GEMINI_API_KEY is not configured");
   await Promise.all([Blog.init(), ProcessedNews.init(), AiGenerationSummary.init()]);
   await ensureDefaultCategories();
   const { authors, mode } = await resolveAuthors();
   const dateKey = new Date().toISOString().slice(0, 10);
-  const assignments = authors.flatMap((author) => author.categories.map((categorySlug) => ({ author, categorySlug })));
+  const assignments = Array.from({ length: Math.max(...authors.map((author) => author.categories.length)) }, (_, categoryIndex) =>
+    authors.map((author) => author.categories[categoryIndex] ? { author, categorySlug: author.categories[categoryIndex] } : null)
+  ).flat().filter((assignment): assignment is { author: ResolvedAuthor; categorySlug: string } => Boolean(assignment));
+  return { authors, mode, dateKey, assignments };
+}
+
+export async function getDailyNewsPlan() {
+  const { mode, dateKey, assignments } = await prepareDailyNewsRun();
+  return { date: dateKey, mode, categories: assignments.map(({ categorySlug }) => categorySlug) };
+}
+
+export async function generateDailyNewsCategory(categorySlug: string) {
+  const { mode, dateKey, assignments } = await prepareDailyNewsRun();
+  const assignment = assignments.find((candidate) => candidate.categorySlug === categorySlug);
+  if (!assignment) throw new ApiError(400, `Category ${categorySlug} is not assigned to an AI author`);
+  let result: GenerationResult;
+  try {
+    result = await generateCategoryBlog(assignment.author, categorySlug, dateKey);
+  } catch (error) {
+    console.error("AI category generation failed", { author: assignment.author.key, categorySlug, error });
+    result = { status: "failed", category: categorySlug, categorySlug, authorId: assignment.author.id, authorName: assignment.author.name, error: error instanceof Error ? error.message : "Unknown generation error" };
+  }
+  return { date: dateKey, mode, result };
+}
+
+export async function finalizeDailyNewsGeneration() {
+  const { authors, mode, dateKey, assignments } = await prepareDailyNewsRun();
+  const expectedCategories = assignments.map(({ categorySlug }) => categorySlug);
+  const summaryEmail = await sendPrimaryAuthorSummary(authors[0], expectedCategories, dateKey);
+  return { date: dateKey, mode, expectedCategories: expectedCategories.length, summaryEmail };
+}
+
+export async function generateDailyNewsBlogs() {
+  const { authors, mode, dateKey, assignments } = await prepareDailyNewsRun();
   const results = await runWithConcurrency(assignments, 2, async ({ author, categorySlug }): Promise<GenerationResult> => {
     try {
       return await generateCategoryBlog(author, categorySlug, dateKey);
@@ -246,9 +302,9 @@ export async function generateDailyNewsBlogs() {
     }
   });
 
-  let summaryEmail = { delivered: false };
+  let summaryEmail: Awaited<ReturnType<typeof sendPrimaryAuthorSummary>> = { delivered: false, reason: "generation-incomplete" };
   try {
-    summaryEmail = await sendPrimaryAuthorSummary(authors[0], results, dateKey);
+    summaryEmail = await sendPrimaryAuthorSummary(authors[0], assignments.map(({ categorySlug }) => categorySlug), dateKey);
   } catch (error) {
     console.error("AI publishing summary email failed", error);
   }
