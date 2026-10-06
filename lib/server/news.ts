@@ -1,99 +1,260 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import mongoose from "mongoose";
-import { after } from "next/server";
-import { Blog, Category, ProcessedNews, User } from "@/lib/server/models";
+import { AiGenerationSummary, Blog, Category, ProcessedNews, User } from "@/lib/server/models";
 import { ensureDefaultCategories, uniqueSlug } from "@/lib/server/content";
 import { ApiError, cleanText, sanitizeBlogHtml } from "@/lib/server/security";
 import { buildEventEmail, sendEmail } from "@/lib/server/email";
 
-const aiNewsTopics: Record<string, { query: string; coverImage: string }> = {
+type JsonRecord = Record<string, any>;
+type NewsItem = { title: string; link: string; summary: string; publisher: string };
+type TopicConfig = { query: string; coverImage: string };
+type AuthorBlueprint = {
+  key: "user1" | "user2" | "user3";
+  envKey: "AI_USER_1_UUID" | "AI_USER_2_UUID" | "AI_USER_3_UUID";
+  categoryEnvKey: "AI_USER_1_CATEGORIES" | "AI_USER_2_CATEGORIES" | "AI_USER_3_CATEGORIES";
+  tasteEnvKey: "AI_USER_1_TASTE" | "AI_USER_2_TASTE" | "AI_USER_3_TASTE";
+  defaultCategories: string[];
+  editorialTaste: string;
+};
+type ResolvedAuthor = AuthorBlueprint & { id: string; name: string; email: string; categories: string[]; taste: string };
+type GenerationResult =
+  | { status: "generated"; category: string; categorySlug: string; authorId: string; authorName: string; blog: { id: string; title: string; slug: string } }
+  | { status: "skipped"; category: string; categorySlug: string; authorId: string; authorName: string; reason: string }
+  | { status: "failed"; category: string; categorySlug: string; authorId: string; authorName: string; error: string };
+
+const aiNewsTopics: Record<string, TopicConfig> = {
   "technology-ai": { query: "artificial intelligence OR software launch OR cybersecurity OR consumer technology", coverImage: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&h=630&q=80" },
   "programming-development": { query: "programming language OR developer tools OR coding framework OR open source", coverImage: "https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "design-creativity": { query: "UI UX design OR product design OR graphic design trends", coverImage: "https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "business-startups": { query: "startup launch OR small business technology OR entrepreneurship innovation", coverImage: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "career-productivity": { query: "future of work OR workplace productivity OR career technology", coverImage: "https://images.unsplash.com/photo-1484417894907-623942c8ea29?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "science-future": { query: "science discovery OR space technology OR engineering innovation", coverImage: "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1200&h=630&q=80" },
+  "design-creativity": { query: "UI UX design OR product design OR graphic design OR creative tools", coverImage: "https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?auto=format&fit=crop&w=1200&h=630&q=80" },
+  "business-startups": { query: "startup launch OR small business OR entrepreneurship OR product strategy", coverImage: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&h=630&q=80" },
+  "career-productivity": { query: "future of work OR workplace productivity OR career development OR freelancing", coverImage: "https://images.unsplash.com/photo-1484417894907-623942c8ea29?auto=format&fit=crop&w=1200&h=630&q=80" },
+  "education-learning": { query: "education innovation OR learning science OR teaching methods OR online learning", coverImage: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&h=630&q=80" },
+  "science-future": { query: "science discovery OR space technology OR climate research OR engineering innovation", coverImage: "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1200&h=630&q=80" },
+  "health-wellness": { query: "wellness research OR fitness science OR sleep health OR mental wellbeing study", coverImage: "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=1200&h=630&q=80" },
+  "money-finance": { query: "personal finance education OR saving trends OR financial literacy OR consumer economics", coverImage: "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?auto=format&fit=crop&w=1200&h=630&q=80" },
+  "culture-society": { query: "culture society OR history discovery OR communities OR social change", coverImage: "https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=1200&h=630&q=80" },
+  "arts-writing-entertainment": { query: "books writing film music art OR gaming culture", coverImage: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1200&h=630&q=80" },
+  "lifestyle-travel": { query: "travel trends OR food culture OR home ideas OR everyday lifestyle", coverImage: "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&h=630&q=80" },
   "typing-keyboards": { query: "typing technology OR mechanical keyboard OR keyboard layout ergonomics", coverImage: "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?auto=format&fit=crop&w=1200&h=630&q=80" },
 };
+
+const authorBlueprints: AuthorBlueprint[] = [
+  {
+    key: "user1", envKey: "AI_USER_1_UUID", categoryEnvKey: "AI_USER_1_CATEGORIES", tasteEnvKey: "AI_USER_1_TASTE",
+    defaultCategories: ["technology-ai", "programming-development", "science-future", "typing-keyboards"],
+    editorialTaste: "Write for builders, developers, makers, and technically curious readers. Prefer practical explanations, concrete examples, architectural trade-offs, and useful takeaways over hype. Explain jargon on first use. When a claim cannot be verified from the supplied news lead, frame it as context or a possibility rather than fact. The voice should be precise, calm, deeply informed, and optimistic without sounding promotional.",
+  },
+  {
+    key: "user2", envKey: "AI_USER_2_UUID", categoryEnvKey: "AI_USER_2_CATEGORIES", tasteEnvKey: "AI_USER_2_TASTE",
+    defaultCategories: ["business-startups", "career-productivity", "education-learning", "money-finance"],
+    editorialTaste: "Write for founders, operators, professionals, students, and people improving how they work and make decisions. Connect the news lead to real-world choices, incentives, risks, and second-order effects. Use clear frameworks, balanced pros and cons, and actionable questions. Avoid hustle-culture clichés, guaranteed outcomes, investment recommendations, and exaggerated claims. The voice should feel strategic, grounded, encouraging, and commercially aware.",
+  },
+  {
+    key: "user3", envKey: "AI_USER_3_UUID", categoryEnvKey: "AI_USER_3_CATEGORIES", tasteEnvKey: "AI_USER_3_TASTE",
+    defaultCategories: ["design-creativity", "health-wellness", "culture-society", "arts-writing-entertainment", "lifestyle-travel"],
+    editorialTaste: "Write for a broad, thoughtful audience interested in creativity, culture, wellbeing, and everyday life. Use a human-centered angle, vivid but restrained storytelling, inclusive language, and accessible explanations. Explore why the subject matters to people and communities without stereotyping or manufacturing personal anecdotes. For health topics, provide general educational context only, acknowledge uncertainty, and never diagnose or prescribe. The voice should be warm, observant, culturally sensitive, and reflective.",
+  },
+];
+
+const legacyTopicSlugs = ["technology-ai", "programming-development", "design-creativity", "business-startups", "career-productivity", "science-future", "typing-keyboards"];
 
 function decodeXml(value: string) {
   return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/&amp;/g, "&").replace(/&quot;/g, "\"").replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 }
 
+function stripMarkup(value: string) {
+  return decodeXml(value).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+}
+
 async function latestNews(query: string) {
   const response = await fetch(`https://news.google.com/rss/search?q=${encodeURIComponent(query)}+when:1d&hl=en-US&gl=US&ceid=US:en`, {
-    headers: { "User-Agent": "OrangeTypeBlogBot/1.0" }, cache: "no-store"
+    headers: { "User-Agent": "OrangeTypeBlogBot/2.0" }, cache: "no-store"
   });
   if (!response.ok) throw new Error(`Google News returned ${response.status}`);
   const xml = await response.text();
   return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((match) => {
     const title = match[1].match(/<title>([\s\S]*?)<\/title>/)?.[1];
     const link = match[1].match(/<link>([\s\S]*?)<\/link>/)?.[1];
-    return title && link ? { title: decodeXml(title.trim()), link: decodeXml(link.trim()) } : null;
-  }).filter((item): item is { title: string; link: string } => Boolean(item));
+    const description = match[1].match(/<description>([\s\S]*?)<\/description>/)?.[1] || "";
+    const source = match[1].match(/<source[^>]*>([\s\S]*?)<\/source>/)?.[1] || "";
+    return title && link ? { title: decodeXml(title.trim()), link: decodeXml(link.trim()), summary: cleanText(stripMarkup(description), 600), publisher: cleanText(stripMarkup(source), 100) } : null;
+  }).filter((item): item is NewsItem => Boolean(item));
 }
 
-export async function generateNewsBlog() {
-  if (!process.env.GEMINI_API_KEY) throw new ApiError(503, "GEMINI_API_KEY is not configured");
-  const authorId = process.env.AI_USER_UUID;
-  if (!authorId) throw new ApiError(503, "AI_USER_UUID is not configured");
-  const author = mongoose.isValidObjectId(authorId) ? await User.findById(authorId).select("name email") : null;
-  if (!author) {
-    throw new ApiError(503, "AI_USER_UUID must reference an existing user");
-  }
-  await ensureDefaultCategories();
-  const categories = await Category.find({ slug: { $in: Object.keys(aiNewsTopics) } }).select("name slug");
-  const selected = categories[Math.floor(Math.random() * categories.length)];
-  if (!selected) throw new ApiError(503, "No AI news categories are configured");
-  const topic = aiNewsTopics[selected.slug];
-  const news = await latestNews(topic.query);
-  let item: { title: string; link: string } | undefined;
-  for (const candidate of news) {
-    if (!(await ProcessedNews.exists({ url: candidate.link }))) { item = candidate; break; }
-  }
-  if (!item) return null;
+function configuredCategories(blueprint: AuthorBlueprint) {
+  const configured = process.env[blueprint.categoryEnvKey]?.split(",").map((value) => value.trim().toLowerCase()).filter(Boolean);
+  const categories = Array.from(new Set(configured?.length ? configured : blueprint.defaultCategories));
+  const unknown = categories.filter((slug) => !aiNewsTopics[slug]);
+  if (unknown.length) throw new ApiError(503, `${blueprint.categoryEnvKey} contains unsupported categories: ${unknown.join(", ")}`);
+  return categories;
+}
 
-  const model = new GoogleGenerativeAI(process.env.GEMINI_API_KEY).getGenerativeModel({ model: "gemini-2.5-flash", generationConfig: { responseMimeType: "application/json" } });
-  const prompt = `Write an original, factual article for the ${JSON.stringify(selected.name)} category inspired by this headline: ${JSON.stringify(item.title)}. Source URL: ${JSON.stringify(item.link)}. Return JSON with title (max 110 chars), excerpt (max 250 chars), content (semantic HTML, at least 600 words), and tags (3-5 strings). Distinguish known facts from analysis, avoid medical or financial advice, and do not include scripts, embeds, forms, tracking markup, unsupported claims, or pretend you read material not provided.`;
-  const result = await model.generateContent(prompt);
-  const parsed = JSON.parse(result.response.text().replace(/^```json\s*|\s*```$/g, "").trim()) as JsonRecord;
-  const title = cleanText(parsed.title, 110);
-  const excerpt = cleanText(parsed.excerpt, 250);
-  const content = sanitizeBlogHtml(parsed.content);
-  if (!title || !excerpt || !content) throw new Error("Gemini returned incomplete blog content");
-  const blog = await Blog.create({
-    title, slug: await uniqueSlug(title), excerpt, content, category: selected.name,
-    coverImage: topic.coverImage,
-    tags: Array.isArray(parsed.tags) ? parsed.tags.map((tag: unknown) => cleanText(tag, 40).toLowerCase()).filter(Boolean).slice(0, 5) : [],
-    author: authorId, status: "published", publishedAt: new Date(),
-    aiGenerated: true, sourceUrl: item.link, sourceTitle: item.title
-  });
-  await ProcessedNews.create({ url: item.link, title: item.title });
-  if (author.email) {
-    const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.CLIENT_URL || "http://localhost:3000").replace(/\/$/, "");
-    const blogUrl = `${baseUrl}/blog/${blog.slug}`;
-    after(async () => {
-      try {
-        await sendEmail({
-          to: author.email,
-          subject: `AI blog published: ${blog.title}`,
-          text: `Your automated news blog is now live: ${blogUrl}`,
-          html: buildEventEmail({
-            title: "Your AI blog is live",
-            greetingName: author.name,
-            intro: "OrangeType generated and published a new automated news article.",
-            highlightLabel: "Published blog",
-            highlightValue: blog.title,
-            ctaLabel: "View blog",
-            ctaUrl: blogUrl
-          })
-        });
-      } catch (error) {
-        console.error("AI blog notification email failed", error);
-      }
+async function resolveAuthors() {
+  const configuredIds = authorBlueprints.map((blueprint, index) => process.env[blueprint.envKey] || (index === 0 ? process.env.AI_USER_UUID : undefined));
+  const hasSecondaryAuthors = Boolean(configuredIds[1] || configuredIds[2]);
+  if (hasSecondaryAuthors && (!configuredIds[0] || !configuredIds[1] || !configuredIds[2])) throw new ApiError(503, "AI_USER_1_UUID, AI_USER_2_UUID, and AI_USER_3_UUID must all be configured for multi-author generation");
+  if (!configuredIds[0]) throw new ApiError(503, "AI_USER_1_UUID (or legacy AI_USER_UUID) is not configured");
+  if (hasSecondaryAuthors && new Set(configuredIds).size !== 3) throw new ApiError(503, "Each AI author environment variable must reference a different user");
+
+  const activeBlueprints = hasSecondaryAuthors ? authorBlueprints : [authorBlueprints[0]];
+  const authors = await Promise.all(activeBlueprints.map(async (blueprint, index) => {
+    const id = configuredIds[index] as string;
+    const user = mongoose.isValidObjectId(id) ? await User.findById(id).select("name email") : null;
+    if (!user) throw new ApiError(503, `${blueprint.envKey} must reference an existing user`);
+    return { ...blueprint, id, name: user.name, email: user.email || "", categories: hasSecondaryAuthors ? configuredCategories(blueprint) : [], taste: [blueprint.editorialTaste, process.env[blueprint.tasteEnvKey]?.trim()].filter(Boolean).join("\n\nAdditional editor direction: ") } satisfies ResolvedAuthor;
+  }));
+
+  if (hasSecondaryAuthors) {
+    const assignments = authors.flatMap((author) => author.categories.map((category) => ({ author: author.key, category })));
+    const duplicates = assignments.filter((assignment, index) => assignments.findIndex((candidate) => candidate.category === assignment.category) !== index);
+    if (duplicates.length) throw new ApiError(503, `AI author categories must not overlap: ${Array.from(new Set(duplicates.map((item) => item.category))).join(", ")}`);
+    const missing = Object.keys(aiNewsTopics).filter((slug) => !assignments.some((assignment) => assignment.category === slug));
+    if (missing.length) throw new ApiError(503, `Every AI category must have exactly one author. Missing: ${missing.join(", ")}`);
+  } else {
+    authors[0].categories = [legacyTopicSlugs[Math.floor(Math.random() * legacyTopicSlugs.length)]];
+  }
+  return { authors, mode: hasSecondaryAuthors ? "multi-author" as const : "legacy-single-author" as const };
+}
+
+async function reserveNewsItem(query: string) {
+  const candidates = await latestNews(query);
+  for (const candidate of candidates) {
+    try {
+      await ProcessedNews.create({ url: candidate.link, title: candidate.title });
+      return candidate;
+    } catch (error: any) {
+      if (error?.code !== 11000) throw error;
+    }
+  }
+  return null;
+}
+
+async function generateCategoryBlog(author: ResolvedAuthor, categorySlug: string, dateKey: string): Promise<GenerationResult> {
+  const category = await Category.findOne({ slug: categorySlug }).select("name slug");
+  if (!category) throw new Error(`Category ${categorySlug} is not configured`);
+  const runKey = `${dateKey}:${categorySlug}`;
+  if (await Blog.exists({ aiRunKey: runKey })) return { status: "skipped", category: category.name, categorySlug, authorId: author.id, authorName: author.name, reason: "Already generated today" };
+
+  const topic = aiNewsTopics[categorySlug];
+  const item = await reserveNewsItem(topic.query);
+  if (!item) return { status: "skipped", category: category.name, categorySlug, authorId: author.id, authorName: author.name, reason: "No unprocessed news lead was available" };
+
+  let published = false;
+  try {
+    const model = new GoogleGenerativeAI(process.env.GEMINI_API_KEY as string).getGenerativeModel({ model: "gemini-2.5-flash", generationConfig: { responseMimeType: "application/json" } });
+    const prompt = `You are writing as a distinct OrangeType editorial voice.
+
+AUTHOR VOICE AND TASTE
+${author.taste}
+
+ASSIGNMENT
+Write an original article for the ${JSON.stringify(category.name)} category using only the supplied news lead as the timely starting point.
+Headline: ${JSON.stringify(item.title)}
+Publisher: ${JSON.stringify(item.publisher || "Not provided")}
+News-feed summary: ${JSON.stringify(item.summary || "Not provided")}
+Source URL: ${JSON.stringify(item.link)}
+
+EDITORIAL REQUIREMENTS
+- Produce a self-contained article of roughly 900–1,300 words with a strong introduction, descriptive section headings, and a useful conclusion.
+- Clearly separate facts present in the supplied lead from analysis, background knowledge, possibilities, and opinion.
+- Never claim to have opened, interviewed, tested, or independently verified anything that was not supplied.
+- Do not invent quotations, statistics, research findings, product capabilities, personal experiences, or named expert reactions.
+- Avoid clickbait, keyword stuffing, promotional language, plagiarism, and close paraphrasing of the headline.
+- For health content, provide general education only and state that readers should consult qualified professionals for personal decisions.
+- For money content, provide general financial education only, explain risk and uncertainty, and never recommend a specific transaction.
+- Use semantic HTML limited to headings, paragraphs, lists, blockquotes, strong/emphasis, and links. Do not include scripts, embeds, forms, tracking markup, an H1, or a duplicate title inside content.
+- Return valid JSON only with: title (max 110 characters), excerpt (max 250 characters), content (semantic HTML), and tags (3–5 concise strings).`;
+    const result = await model.generateContent(prompt);
+    const parsed = JSON.parse(result.response.text().replace(/^```json\s*|\s*```$/g, "").trim()) as JsonRecord;
+    const title = cleanText(parsed.title, 110);
+    const excerpt = cleanText(parsed.excerpt, 250);
+    const content = sanitizeBlogHtml(parsed.content);
+    if (!title || !excerpt || !content) throw new Error("Gemini returned incomplete blog content");
+    const blog = await Blog.create({
+      title, slug: await uniqueSlug(title), excerpt, content, category: category.name, coverImage: topic.coverImage,
+      tags: Array.isArray(parsed.tags) ? parsed.tags.map((tag: unknown) => cleanText(tag, 40).toLowerCase()).filter(Boolean).slice(0, 5) : [],
+      author: author.id, status: "published", publishedAt: new Date(), aiGenerated: true, sourceUrl: item.link, sourceTitle: item.title, aiRunKey: runKey,
     });
+    published = true;
+    return { status: "generated", category: category.name, categorySlug, authorId: author.id, authorName: author.name, blog: { id: String(blog._id), title: blog.title, slug: blog.slug } };
+  } catch (error: any) {
+    if (error?.code === 11000 && error?.keyPattern?.aiRunKey) return { status: "skipped", category: category.name, categorySlug, authorId: author.id, authorName: author.name, reason: "Already generated today" };
+    throw error;
+  } finally {
+    if (!published) await ProcessedNews.deleteOne({ url: item.link }).catch(() => undefined);
   }
-  return blog;
 }
 
-type JsonRecord = Record<string, any>;
+async function runWithConcurrency<T, R>(items: T[], concurrency: number, worker: (item: T) => Promise<R>) {
+  const results = new Array<R>(items.length);
+  let cursor = 0;
+  await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+    while (cursor < items.length) {
+      const index = cursor++;
+      results[index] = await worker(items[index]);
+    }
+  }));
+  return results;
+}
+
+async function sendPrimaryAuthorSummary(primary: ResolvedAuthor, results: GenerationResult[], dateKey: string) {
+  if (!primary.email) return { delivered: false };
+  const generated = results.filter((result): result is Extract<GenerationResult, { status: "generated" }> => result.status === "generated");
+  const failed = results.filter((result) => result.status === "failed");
+  if (failed.length || !generated.length) return { delivered: false };
+  try {
+    await AiGenerationSummary.create({ dateKey });
+  } catch (error: any) {
+    if (error?.code === 11000) return { delivered: false };
+    throw error;
+  }
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.CLIENT_URL || "http://localhost:3000").replace(/\/$/, "");
+  const dailyBlogs = await Blog.find({ aiRunKey: { $regex: `^${dateKey}:` } }).select("title slug category").sort({ category: 1 });
+  const lines = dailyBlogs.map((blog: any) => `- ${blog.category}: ${blog.title} (${baseUrl}/blog/${blog.slug})`);
+  try {
+    const delivery = await sendEmail({
+      to: primary.email,
+      subject: `AI publishing summary: ${dailyBlogs.length} published on ${dateKey}`,
+      text: ["OrangeType daily AI publishing completed.", `Published: ${dailyBlogs.length}`, "", ...lines].join("\n"),
+      html: buildEventEmail({ title: "Daily AI publishing complete", greetingName: primary.name, intro: `OrangeType completed today's multi-author generation run. ${dailyBlogs.length} articles were published successfully.`, highlightLabel: "Daily result", highlightValue: `${dailyBlogs.length} published across ${new Set(dailyBlogs.map((blog: any) => blog.category)).size} categories`, ctaLabel: "View latest stories", ctaUrl: `${baseUrl}/latest-posts`, secondary: "This summary is sent only to the primary AI author account." }),
+    });
+    if (!delivery.delivered) {
+      await AiGenerationSummary.deleteOne({ dateKey });
+      return { delivered: false };
+    }
+    await AiGenerationSummary.updateOne({ dateKey }, { $set: { emailedAt: new Date(), publishedCount: dailyBlogs.length } });
+    return { delivered: true };
+  } catch (error) {
+    await AiGenerationSummary.deleteOne({ dateKey }).catch(() => undefined);
+    throw error;
+  }
+}
+
+export async function generateDailyNewsBlogs() {
+  if (!process.env.GEMINI_API_KEY) throw new ApiError(503, "GEMINI_API_KEY is not configured");
+  await Promise.all([Blog.init(), ProcessedNews.init(), AiGenerationSummary.init()]);
+  await ensureDefaultCategories();
+  const { authors, mode } = await resolveAuthors();
+  const dateKey = new Date().toISOString().slice(0, 10);
+  const assignments = authors.flatMap((author) => author.categories.map((categorySlug) => ({ author, categorySlug })));
+  const results = await runWithConcurrency(assignments, 2, async ({ author, categorySlug }): Promise<GenerationResult> => {
+    try {
+      return await generateCategoryBlog(author, categorySlug, dateKey);
+    } catch (error) {
+      console.error("AI category generation failed", { author: author.key, categorySlug, error });
+      return { status: "failed", category: categorySlug, categorySlug, authorId: author.id, authorName: author.name, error: error instanceof Error ? error.message : "Unknown generation error" };
+    }
+  });
+
+  let summaryEmail = { delivered: false };
+  try {
+    summaryEmail = await sendPrimaryAuthorSummary(authors[0], results, dateKey);
+  } catch (error) {
+    console.error("AI publishing summary email failed", error);
+  }
+  return {
+    date: dateKey, mode,
+    totals: { assigned: assignments.length, generated: results.filter((result) => result.status === "generated").length, skipped: results.filter((result) => result.status === "skipped").length, failed: results.filter((result) => result.status === "failed").length },
+    summaryEmail, results,
+  };
+}

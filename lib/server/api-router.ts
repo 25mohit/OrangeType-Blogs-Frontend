@@ -14,7 +14,7 @@ import {
   safeHttpUrl, sanitizeBlogHtml, slugify, validatePassword
 } from "@/lib/server/security";
 import { buildEventEmail, sendEmail } from "@/lib/server/email";
-import { generateNewsBlog } from "@/lib/server/news";
+import { generateDailyNewsBlogs } from "@/lib/server/news";
 
 type JsonRecord = Record<string, any>;
 type NotificationEmailType = "follow" | "comment" | "like" | "favorite" | "commentLike";
@@ -784,8 +784,9 @@ function authorizeCron(request: Request) {
 
 async function newsPublisher(request: Request) {
   authorizeCron(request);
-  const blog = await generateNewsBlog();
-  return json(blog ? { message: "News blog generated", blog: { id: blog._id, title: blog.title, slug: blog.slug } } : { message: "No unprocessed news was available" }, blog ? 201 : 200);
+  const run = await generateDailyNewsBlogs();
+  if (run.totals.failed > 0) throw new ApiError(502, `AI generation completed with ${run.totals.failed} failed categor${run.totals.failed === 1 ? "y" : "ies"}; the scheduler should retry`);
+  return json({ message: `AI generation completed: ${run.totals.generated} published, ${run.totals.skipped} skipped`, run }, run.totals.generated ? 201 : 200);
 }
 
 export async function handleApiRequest(request: Request, segments: string[]) {
@@ -799,7 +800,9 @@ export async function handleApiRequest(request: Request, segments: string[]) {
       service: "orangetype-next-api",
       database: "connected",
       scheduler: process.env.CRON_SECRET ? "configured" : "not-configured",
-      aiNews: process.env.GEMINI_API_KEY && process.env.AI_USER_UUID ? "configured" : "not-configured"
+      aiNews: process.env.GEMINI_API_KEY && (process.env.AI_USER_1_UUID || process.env.AI_USER_UUID)
+        ? process.env.AI_USER_2_UUID && process.env.AI_USER_3_UUID ? "multi-author-configured" : "legacy-single-author"
+        : "not-configured"
     });
     if (root === "app-auth" && second === "register" && method === "POST") return register(request);
     if (root === "app-auth" && second === "login" && method === "POST") return login(request);

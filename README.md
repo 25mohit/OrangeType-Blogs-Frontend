@@ -63,7 +63,15 @@ See [AWS_DEPLOYMENT.md](./AWS_DEPLOYMENT.md) for Amplify and SAM deployment inst
 
 ## Automated news posts
 
-The SAM stack also invokes `/api/cron/generate-news` once per day at 06:00 UTC. The endpoint selects from an explicit set of AI-supported topics, fetches an unprocessed headline, asks Gemini to create an original article, and publishes it under the user identified by `AI_USER_UUID`. Generated posts are labelled as AI-assisted and retain the originating news lead. Set `GEMINI_API_KEY` and `AI_USER_UUID` in the Amplify environment; `AI_USER_UUID` must be the MongoDB `_id` of an existing user. The schedule can be changed through the SAM `NewsGenerationSchedule` parameter. `/api/health` reports `aiNews: "configured"` when both variables are available to the deployed server.
+The SAM stack invokes `/api/cron/generate-news` once per day at 06:00 UTC. In multi-author mode the endpoint generates one article for every configured category, with concurrency limited to two Gemini calls. Each category has exactly one author, a distinct editorial prompt, and a UTC-day run key that prevents duplicate publication during retries. Generated posts are labelled as AI-assisted and retain the originating news lead.
+
+Set `GEMINI_API_KEY`, `AI_USER_1_UUID`, `AI_USER_2_UUID`, and `AI_USER_3_UUID` in Amplify. Each ID must be a different existing MongoDB user `_id`. `AI_USER_UUID` remains a backward-compatible alias for user 1; when users 2 and 3 are absent, the job preserves the legacy behavior of producing one article per day. Default multi-author assignments cover all categories without overlap:
+
+- User 1: Technology & AI, Programming & Development, Science & Future, Typing & Keyboards
+- User 2: Business & Startups, Career & Productivity, Education & Learning, Money & Finance
+- User 3: Design & Creativity, Health & Wellness, Culture & Society, Arts/Writing/Entertainment, Lifestyle & Travel
+
+Override assignments with the comma-separated `AI_USER_1_CATEGORIES`, `AI_USER_2_CATEGORIES`, and `AI_USER_3_CATEGORIES` variables. The combined assignments must still cover every supported category exactly once. Optional `AI_USER_1_TASTE`, `AI_USER_2_TASTE`, and `AI_USER_3_TASTE` values append project-specific direction to the built-in editorial prompts. Only user 1 receives one deduplicated daily summary email; users 2 and 3 never receive AI publication emails. `/api/health` reports `aiNews: "multi-author-configured"` when all three authors are ready.
 
 ## Security
 

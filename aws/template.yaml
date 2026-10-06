@@ -24,8 +24,8 @@ Resources:
       Architectures: [arm64]
       Handler: index.handler
       CodeUri: scheduled-publisher/
-      MemorySize: 128
-      Timeout: 60
+      MemorySize: 256
+      Timeout: 900
       Environment:
         Variables:
           APP_BASE_URL: !Ref AppBaseUrl
@@ -45,13 +45,13 @@ Resources:
           Type: ScheduleV2
           Properties:
             Name: orangetype-generate-news
-            Description: Generates and publishes an OrangeType news post with Gemini
+            Description: Generates the daily multi-author OrangeType article batch with Gemini
             ScheduleExpression: !Ref NewsGenerationSchedule
             State: ENABLED
             Input: '{"job":"generate-news"}'
             RetryPolicy:
               MaximumRetryAttempts: 1
-              MaximumEventAgeInSeconds: 300
+              MaximumEventAgeInSeconds: 3600
 
 Outputs:
   FunctionName:
