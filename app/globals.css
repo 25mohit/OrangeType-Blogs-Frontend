@@ -386,7 +386,7 @@ body {
 
 /* Rich Content Styling */
 .blog-rich-content {
-  @apply prose prose-stone max-w-none;
+  @apply prose prose-stone max-w-none whitespace-normal;
 }
 
 .blog-rich-content h1,
@@ -427,6 +427,14 @@ body {
 
 .blog-rich-content ol {
   @apply list-decimal;
+}
+
+.blog-rich-content ul > li {
+  list-style-type: disc;
+}
+
+.blog-rich-content ol > li:not([data-list]) {
+  list-style-type: decimal;
 }
 
 .blog-rich-content ul ul,
@@ -477,7 +485,7 @@ body {
 }
 
 .blog-rich-content pre {
-  @apply overflow-x-auto rounded-xl bg-stone-950 p-6 text-stone-100;
+  @apply whitespace-pre-wrap overflow-x-auto rounded-xl bg-stone-950 p-6 text-stone-100;
 }
 
 /* Custom Scrollbar */

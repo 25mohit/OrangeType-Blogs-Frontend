@@ -45,7 +45,7 @@ Resources:
           Type: ScheduleV2
           Properties:
             Name: orangetype-generate-news
-            Description: Generates the daily multi-author OrangeType article batch with Gemini
+            Description: Generates the daily multi-author category and brand-focused article batch with Gemini
             ScheduleExpression: !Ref NewsGenerationSchedule
             State: ENABLED
             Input: '{"job":"generate-news"}'

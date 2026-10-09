@@ -172,6 +172,23 @@ function hasContentLink(content: string, url: string) {
   return new RegExp(`href=["']${escapeRegex(url)}["']`, "i").test(content);
 }
 
+function unapprovedCampaignLinks(content: string, campaign?: BrandCampaign) {
+  if (!campaign) return [];
+  const allowed = new Set(campaign.links.map((link) => link.url));
+  if (campaign.inlineImage) allowed.add(campaign.inlineImage.href);
+  const brandHosts = campaign.brand === "OrangeType"
+    ? new Set(["orangetype.in", "blogs.orangetype.in"])
+    : new Set(["seonova.io"]);
+  return [...content.matchAll(/href=["']([^"']+)["']/gi)].map((match) => match[1]).filter((href) => {
+    try {
+      const url = new URL(href);
+      return brandHosts.has(url.hostname.toLowerCase()) && !allowed.has(url.toString());
+    } catch {
+      return false;
+    }
+  });
+}
+
 function ensureCampaignContent(content: string, campaign?: BrandCampaign) {
   if (!campaign) return content;
   let enriched = content;
@@ -391,6 +408,7 @@ NATURAL WRITING AND STRUCTURE
 
 OUTPUT
 - Use semantic HTML limited to headings, paragraphs, lists, blockquotes, strong/emphasis, and links. Do not include scripts, embeds, forms, tracking markup, an H1, or a duplicate title inside content.
+- Return compact HTML without indentation-only lines or formatting whitespace between block elements. Use HTML elements, not spaces or blank lines, to create structure.
 - Return valid JSON only with: title (max 110 characters), excerpt (max 250 characters), content (semantic HTML), and tags (3–5 concise strings).`;
     let draft: { parsed: JsonRecord; title: string; excerpt: string; content: string } | null = null;
     let draftError = "Gemini returned incomplete blog content";
@@ -401,7 +419,13 @@ OUTPUT
         const parsed = JSON.parse(result.response.text().replace(/^```json\s*|\s*```$/g, "").trim()) as JsonRecord;
         const title = cleanText(normalizeGeneratedDashes(parsed.title), 110);
         const excerpt = cleanText(normalizeGeneratedDashes(parsed.excerpt), 250);
-        const content = ensureCampaignContent(sanitizeBlogHtml(normalizeGeneratedDashes(parsed.content)), campaign);
+        const sanitizedContent = sanitizeBlogHtml(normalizeGeneratedDashes(parsed.content));
+        const unapprovedLinks = unapprovedCampaignLinks(sanitizedContent, campaign);
+        if (unapprovedLinks.length) {
+          draftError = `Gemini returned unapproved ${campaign?.brand || "brand"} links: ${unapprovedLinks.join(", ")}`;
+          continue;
+        }
+        const content = ensureCampaignContent(sanitizedContent, campaign);
         const wordCount = htmlWordCount(content);
         const listCount = htmlListCount(content);
         if (!title || !excerpt || !content) {
@@ -500,12 +524,12 @@ async function prepareDailyNewsRun() {
     authors.map((author) => author.categories[categoryIndex] ? { key: author.categories[categoryIndex], author, categorySlug: author.categories[categoryIndex] } : null)
   ).flat().filter((assignment): assignment is GenerationAssignment => Boolean(assignment));
   const dayNumber = Math.floor(Date.parse(`${dateKey}T00:00:00.000Z`) / 86_400_000);
-  const campaignAssignments: GenerationAssignment[] = brandCampaigns.map((campaign, index) => ({
+  const campaignAssignments: GenerationAssignment[] = mode === "multi-author" ? brandCampaigns.map((campaign, index) => ({
     key: campaign.key,
     author: authors[(dayNumber + index) % authors.length],
     categorySlug: campaign.categorySlug,
     campaign,
-  }));
+  })) : [];
   const assignments = [...categoryAssignments, ...campaignAssignments];
   return { authors, mode, dateKey, assignments };
 }
