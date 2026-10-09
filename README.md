@@ -63,7 +63,7 @@ See [AWS_DEPLOYMENT.md](./AWS_DEPLOYMENT.md) for Amplify and SAM deployment inst
 
 ## Automated news posts
 
-The SAM stack invokes `/api/cron/generate-news` once per day at 06:00 UTC. In multi-author mode the endpoint generates one article for every configured category, with concurrency limited to two Gemini calls. Each category has exactly one author, a distinct editorial prompt, and a UTC-day run key that prevents duplicate publication during retries. Generated posts are labelled as AI-assisted and retain the originating news lead.
+The SAM stack invokes `/api/cron/generate-news` once per day at 06:00 UTC. In multi-author mode the endpoint generates one article for every configured category plus five brand-focused articles: two for OrangeType and three for SEONova. The normal 13-category configuration therefore produces 18 articles in a complete daily run. Concurrency is limited to two Gemini calls. Each generation job has a distinct editorial prompt and UTC-day run key that prevents duplicate publication during retries.
 
 Set `GEMINI_API_KEY`, `AI_USER_1_UUID`, `AI_USER_2_UUID`, and `AI_USER_3_UUID` in Amplify. Each ID must be a different existing MongoDB user `_id`. `AI_USER_UUID` remains a backward-compatible alias for user 1; when users 2 and 3 are absent, the job preserves the legacy behavior of producing one article per day. Default multi-author assignments cover all categories without overlap:
 
@@ -72,6 +72,8 @@ Set `GEMINI_API_KEY`, `AI_USER_1_UUID`, `AI_USER_2_UUID`, and `AI_USER_3_UUID` i
 - User 3: Design & Creativity, Health & Wellness, Culture & Society, Arts/Writing/Entertainment, Lifestyle & Travel
 
 Override assignments with the comma-separated `AI_USER_1_CATEGORIES`, `AI_USER_2_CATEGORIES`, and `AI_USER_3_CATEGORIES` variables. The combined assignments must still cover every supported category exactly once. Optional `AI_USER_1_TASTE`, `AI_USER_2_TASTE`, and `AI_USER_3_TASTE` values append project-specific direction to the built-in editorial prompts. Only user 1 receives one deduplicated daily summary email; users 2 and 3 never receive AI publication emails. `/api/health` reports `aiNews: "multi-author-configured"` when all three authors are ready.
+
+Brand-focused jobs rotate deterministically across all configured authors each UTC day, using each selected author's taste. OrangeType posts include contextual links to `orangetype.in` tools and `blogs.orangetype.in`; SEONova posts include verified product links from `seonova.io` and a linked SEONova brand visual. The links are enforced after HTML sanitization, while the prompts require useful, evidence-led editorial content rather than advertisements. Brand jobs use their own run keys, so they do not collide with the ordinary category article for the same category.
 
 ## Security
 

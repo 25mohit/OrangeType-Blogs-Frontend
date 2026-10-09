@@ -50,6 +50,8 @@ export function formatBlog(blog: any, explicitUser?: any) {
     content: sanitizeBlogHtml(blog.content),
     category: blog.category,
     coverImage: blog.coverImage,
+    coverImageCredit: blog.coverImageCredit || "",
+    coverImageCreditUrl: safeHttpUrl(blog.coverImageCreditUrl, true),
     tags: blog.tags || [],
     aiGenerated: Boolean(blog.aiGenerated),
     sourceUrl: safeHttpUrl(blog.sourceUrl, true),

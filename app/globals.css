@@ -386,7 +386,7 @@ body {
 
 /* Rich Content Styling */
 .blog-rich-content {
-  @apply prose prose-stone max-w-none;
+  @apply prose prose-stone max-w-none whitespace-normal;
 }
 
 .blog-rich-content h1,
@@ -395,8 +395,85 @@ body {
   @apply font-display font-bold tracking-tight text-stone-950;
 }
 
+.blog-rich-content h2 {
+  @apply mb-4 mt-12 text-3xl leading-tight;
+}
+
+.blog-rich-content h3 {
+  @apply mb-3 mt-9 text-2xl leading-tight;
+}
+
 .blog-rich-content p {
-  @apply text-lg leading-8 text-stone-700;
+  @apply my-5 text-lg leading-8 text-stone-700;
+}
+
+.blog-rich-content h2 + p,
+.blog-rich-content h3 + p {
+  @apply mt-0;
+}
+
+.blog-rich-content > :first-child {
+  margin-top: 0;
+}
+
+.blog-rich-content ul,
+.blog-rich-content ol {
+  @apply my-6 pl-8 text-lg leading-8 text-stone-700;
+}
+
+.blog-rich-content ul {
+  @apply list-disc;
+}
+
+.blog-rich-content ol {
+  @apply list-decimal;
+}
+
+.blog-rich-content ul > li {
+  list-style-type: disc;
+}
+
+.blog-rich-content ol > li:not([data-list]) {
+  list-style-type: decimal;
+}
+
+.blog-rich-content ul ul,
+.blog-rich-content ul ol,
+.blog-rich-content ol ul,
+.blog-rich-content ol ol {
+  @apply my-2 pl-7;
+}
+
+.blog-rich-content li {
+  @apply pl-2 marker:font-semibold marker:text-orange-600;
+}
+
+.blog-rich-content li + li {
+  @apply mt-3;
+}
+
+.blog-rich-content li > p {
+  @apply my-1;
+}
+
+.blog-rich-content strong {
+  @apply font-bold text-stone-900;
+}
+
+.blog-rich-content .brand-visual {
+  @apply my-10 flex justify-center rounded-2xl border border-stone-200 bg-stone-50 px-8 py-6;
+}
+
+.blog-rich-content .brand-visual a {
+  @apply inline-flex;
+}
+
+.blog-rich-content .brand-visual img {
+  @apply m-0 max-h-20 w-auto max-w-full object-contain;
+}
+
+.blog-rich-content .brand-resources {
+  @apply mt-10 rounded-xl border-l-4 border-orange-500 bg-orange-50/60 px-5 py-4;
 }
 
 .blog-rich-content a {
@@ -408,7 +485,7 @@ body {
 }
 
 .blog-rich-content pre {
-  @apply overflow-x-auto rounded-xl bg-stone-950 p-6 text-stone-100;
+  @apply whitespace-pre-wrap overflow-x-auto rounded-xl bg-stone-950 p-6 text-stone-100;
 }
 
 /* Custom Scrollbar */

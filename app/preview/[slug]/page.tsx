@@ -213,6 +213,15 @@ export default function PreviewBlogPage() {
             className="object-cover" 
           />
         </div>
+        {post.coverImageCredit && (
+          <p className="mt-2 text-right text-xs text-stone-500">
+            Photo by{" "}
+            <a className="underline hover:text-stone-800" href={post.coverImageCreditUrl || "https://unsplash.com"} target="_blank" rel="noopener noreferrer">
+              {post.coverImageCredit}
+            </a>{" "}
+            on Unsplash
+          </p>
+        )}
         <div className="mx-auto max-w-4xl px-2 py-10 sm:px-8 sm:py-14">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange">{post.category}</p>
           <h1 className="mt-4 font-display text-4xl font-semibold text-ink sm:text-5xl">{post.title}</h1>

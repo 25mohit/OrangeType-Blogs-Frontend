@@ -154,21 +154,50 @@ async function socialLogin(request: Request) {
   const session = await getServerSession(authOptions);
   const provider = session?.user?.provider;
   const providerId = session?.user?.providerId;
+  const emailVerified = session?.user?.emailVerified === true;
   const email = normalizeEmail(session?.user?.email);
   const name = cleanText(session?.user?.name, 100);
   if (!session || !provider || !providerId || !email || !name || !["google", "github", "gitlab"].includes(provider)) {
     throw new ApiError(401, "A verified social session is required");
   }
 
-  let user = await User.findOne({ email });
-  if (user?.authProvider === "local") throw new ApiError(400, "This email is registered with password login.");
-  if (user && user.authProvider !== provider) throw new ApiError(400, `This email is registered with ${user.authProvider}.`);
-  if (user && user.providerAccountId && user.providerAccountId !== providerId) throw new ApiError(403, "Social account identity does not match");
+  const identityKey = `${provider}:${providerId}`;
+  const [identityUser, emailUser] = await Promise.all([
+    User.findOne({
+      $or: [
+        { "linkedAccounts.identityKey": identityKey },
+        { authProvider: provider, providerAccountId: providerId }
+      ]
+    }).select("+providerAccountId +linkedAccounts"),
+    User.findOne({ email }).select("+providerAccountId +linkedAccounts")
+  ]);
+
+  if (identityUser && emailUser && String(identityUser._id) !== String(emailUser._id)) {
+    throw new ApiError(409, "This social account is already linked to another OrangeType account.");
+  }
+
+  let user = identityUser || emailUser;
+
+  if (emailUser && !identityUser) {
+    if (emailUser.authProvider === "local" && (provider !== "google" || !emailVerified)) {
+      throw new ApiError(409, "Sign in with your password first before linking this social account.");
+    }
+    if (emailUser.authProvider !== "local" && emailUser.authProvider !== provider) {
+      throw new ApiError(409, `This email is registered with ${emailUser.authProvider}.`);
+    }
+    if (emailUser.authProvider === provider && emailUser.providerAccountId && emailUser.providerAccountId !== providerId) {
+      throw new ApiError(403, "Social account identity does not match.");
+    }
+  }
 
   if (user) {
     user.name = name;
     user.avatar = safeHttpUrl(session.user?.image, true);
-    user.providerAccountId = providerId;
+    user.linkedAccounts ??= [];
+    if (!user.linkedAccounts.some((account: { identityKey?: string }) => account.identityKey === identityKey)) {
+      user.linkedAccounts.push({ provider, providerAccountId: providerId, identityKey, linkedAt: new Date() });
+    }
+    if (user.authProvider === provider) user.providerAccountId = providerId;
     await ensureUserPublicId(user);
     await user.save();
   } else {
@@ -178,10 +207,21 @@ async function socialLogin(request: Request) {
       email,
       avatar: safeHttpUrl(session.user?.image, true),
       authProvider: provider,
-      providerAccountId: providerId
+      providerAccountId: providerId,
+      linkedAccounts: [{ provider, providerAccountId: providerId, identityKey, linkedAt: new Date() }]
     });
   }
-  return authenticatedJson({ _id: user._id, publicId: user.publicId, name: user.name, email, authProvider: provider }, user._id);
+  return authenticatedJson({
+    _id: user._id,
+    publicId: user.publicId,
+    name: user.name,
+    email: user.email,
+    authProvider: user.authProvider,
+    connectedProviders: Array.from(new Set([
+      user.authProvider,
+      ...user.linkedAccounts.map((account: { provider: string }) => account.provider)
+    ]))
+  }, user._id);
 }
 
 async function forgotPassword(request: Request) {
@@ -784,7 +824,7 @@ function authorizeCron(request: Request) {
 
 async function newsPublisher(request: Request) {
   authorizeCron(request);
-  const payload = await request.json().catch(() => ({})) as { action?: string; categorySlug?: string };
+  const payload = await request.json().catch(() => ({})) as { action?: string; generationKey?: string; categorySlug?: string };
   if (payload.action === "plan") return json({ plan: await getDailyNewsPlan() });
   if (payload.action === "finalize") {
     const run = await finalizeDailyNewsGeneration();
@@ -792,10 +832,11 @@ async function newsPublisher(request: Request) {
     return json({ message: "AI generation finalized", run });
   }
   if (payload.action === "generate-category") {
-    if (!payload.categorySlug) throw new ApiError(400, "categorySlug is required");
-    const run = await generateDailyNewsCategory(payload.categorySlug);
-    if (run.result.status === "failed") throw new ApiError(502, `AI generation failed for ${payload.categorySlug}: ${run.result.error}`);
-    return json({ message: run.result.status === "generated" ? `Published ${payload.categorySlug}` : `Skipped ${payload.categorySlug}`, run }, run.result.status === "generated" ? 201 : 200);
+    const generationKey = payload.generationKey || payload.categorySlug;
+    if (!generationKey) throw new ApiError(400, "generationKey is required");
+    const run = await generateDailyNewsCategory(generationKey);
+    if (run.result.status === "failed") throw new ApiError(502, `AI generation failed for ${generationKey}: ${run.result.error}`);
+    return json({ message: run.result.status === "generated" ? `Published ${generationKey}` : `Skipped ${generationKey}`, run }, run.result.status === "generated" ? 201 : 200);
   }
   const run = await generateDailyNewsBlogs();
   if (run.totals.failed > 0) throw new ApiError(502, `AI generation completed with ${run.totals.failed} failed categor${run.totals.failed === 1 ? "y" : "ies"}; the scheduler should retry`);

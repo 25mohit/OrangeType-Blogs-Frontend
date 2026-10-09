@@ -7,7 +7,25 @@ import { buildEventEmail, sendEmail } from "@/lib/server/email";
 
 type JsonRecord = Record<string, any>;
 type NewsItem = { title: string; link: string; summary: string; publisher: string };
-type TopicConfig = { query: string; coverImage: string };
+type TopicConfig = { query: string; imageQuery: string };
+type CampaignLink = { url: string; label: string; context: string };
+type BrandCampaign = {
+  key: string;
+  brand: "OrangeType" | "SEONova";
+  categorySlug: string;
+  query: string;
+  imageQuery: string;
+  editorialBrief: string;
+  links: CampaignLink[];
+  inlineImage?: { src: string; alt: string; href: string };
+};
+type CoverPhoto = {
+  id: string;
+  imageUrl: string;
+  photographer: string;
+  photographerUrl: string;
+  downloadLocation: string;
+};
 type AuthorBlueprint = {
   key: "user1" | "user2" | "user3";
   envKey: "AI_USER_1_UUID" | "AI_USER_2_UUID" | "AI_USER_3_UUID";
@@ -17,26 +35,94 @@ type AuthorBlueprint = {
   editorialTaste: string;
 };
 type ResolvedAuthor = AuthorBlueprint & { id: string; name: string; email: string; categories: string[]; taste: string };
+type GenerationAssignment = { key: string; author: ResolvedAuthor; categorySlug: string; campaign?: BrandCampaign };
 type GenerationResult =
-  | { status: "generated"; category: string; categorySlug: string; authorId: string; authorName: string; blog: { id: string; title: string; slug: string } }
-  | { status: "skipped"; category: string; categorySlug: string; authorId: string; authorName: string; reason: string }
-  | { status: "failed"; category: string; categorySlug: string; authorId: string; authorName: string; error: string };
+  | { status: "generated"; generationKey: string; category: string; categorySlug: string; authorId: string; authorName: string; blog: { id: string; title: string; slug: string } }
+  | { status: "skipped"; generationKey: string; category: string; categorySlug: string; authorId: string; authorName: string; reason: string }
+  | { status: "failed"; generationKey: string; category: string; categorySlug: string; authorId: string; authorName: string; error: string };
 
 const aiNewsTopics: Record<string, TopicConfig> = {
-  "technology-ai": { query: "artificial intelligence OR software launch OR cybersecurity OR consumer technology", coverImage: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "programming-development": { query: "programming language OR developer tools OR coding framework OR open source", coverImage: "https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "design-creativity": { query: "UI UX design OR product design OR graphic design OR creative tools", coverImage: "https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "business-startups": { query: "startup launch OR small business OR entrepreneurship OR product strategy", coverImage: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "career-productivity": { query: "future of work OR workplace productivity OR career development OR freelancing", coverImage: "https://images.unsplash.com/photo-1484417894907-623942c8ea29?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "education-learning": { query: "education innovation OR learning science OR teaching methods OR online learning", coverImage: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "science-future": { query: "science discovery OR space technology OR climate research OR engineering innovation", coverImage: "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "health-wellness": { query: "wellness research OR fitness science OR sleep health OR mental wellbeing study", coverImage: "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "money-finance": { query: "personal finance education OR saving trends OR financial literacy OR consumer economics", coverImage: "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "culture-society": { query: "culture society OR history discovery OR communities OR social change", coverImage: "https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "arts-writing-entertainment": { query: "books writing film music art OR gaming culture", coverImage: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "lifestyle-travel": { query: "travel trends OR food culture OR home ideas OR everyday lifestyle", coverImage: "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "typing-keyboards": { query: "keyboard OR mechanical keyboard OR typing speed OR keyboard ergonomics OR computer input", coverImage: "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?auto=format&fit=crop&w=1200&h=630&q=80" },
+  "technology-ai": { query: "artificial intelligence OR software launch OR cybersecurity OR consumer technology", imageQuery: "artificial intelligence technology" },
+  "programming-development": { query: "programming language OR developer tools OR coding framework OR open source", imageQuery: "software development programming" },
+  "design-creativity": { query: "UI UX design OR product design OR graphic design OR creative tools", imageQuery: "creative design studio" },
+  "business-startups": { query: "startup launch OR small business OR entrepreneurship OR product strategy", imageQuery: "startup business team" },
+  "career-productivity": { query: "future of work OR workplace productivity OR career development OR freelancing", imageQuery: "productive workspace career" },
+  "education-learning": { query: "education innovation OR learning science OR teaching methods OR online learning", imageQuery: "education learning classroom" },
+  "science-future": { query: "science discovery OR space technology OR climate research OR engineering innovation", imageQuery: "science research future" },
+  "health-wellness": { query: "wellness research OR fitness science OR sleep health OR mental wellbeing study", imageQuery: "health wellness fitness" },
+  "money-finance": { query: "personal finance education OR saving trends OR financial literacy OR consumer economics", imageQuery: "personal finance money" },
+  "culture-society": { query: "culture society OR history discovery OR communities OR social change", imageQuery: "culture community society" },
+  "arts-writing-entertainment": { query: "books writing film music art OR gaming culture", imageQuery: "books writing arts entertainment" },
+  "lifestyle-travel": { query: "travel trends OR food culture OR home ideas OR everyday lifestyle", imageQuery: "travel lifestyle destination" },
+  "typing-keyboards": { query: "keyboard OR mechanical keyboard OR typing speed OR keyboard ergonomics OR computer input", imageQuery: "mechanical keyboard typing" },
 };
+
+const brandCampaigns: BrandCampaign[] = [
+  {
+    key: "brand-orangetype-practice",
+    brand: "OrangeType",
+    categorySlug: "typing-keyboards",
+    query: "typing practice OR touch typing OR typing accuracy OR typing education",
+    imageQuery: "typing practice keyboard",
+    editorialBrief: "Turn a current typing, learning, accessibility, or keyboard lead into a useful article about deliberate practice, accuracy, technique, or measurable improvement. OrangeType should appear as a relevant way to apply the article's advice, not as the subject of an advertisement.",
+    links: [
+      { url: "https://orangetype.in/practice", label: "OrangeType typing practice", context: "interactive typing practice with real-time feedback" },
+      { url: "https://blogs.orangetype.in/", label: "OrangeType Blogs", context: "related practical guides and community articles" },
+    ],
+  },
+  {
+    key: "brand-orangetype-performance",
+    brand: "OrangeType",
+    categorySlug: "career-productivity",
+    query: "typing speed productivity OR keyboard skills workplace OR typing test education",
+    imageQuery: "typing speed productivity workspace",
+    editorialBrief: "Connect a current work, education, productivity, or keyboard lead to typing performance, accuracy, sustainable practice, or skill measurement. Keep the article useful even for a reader who never clicks a product link.",
+    links: [
+      { url: "https://orangetype.in/typing-speed-test", label: "OrangeType typing speed test", context: "measuring WPM, accuracy, and consistency" },
+      { url: "https://orangetype.in/features", label: "OrangeType features", context: "the platform's practice and progress-tracking capabilities" },
+      { url: "https://blogs.orangetype.in/", label: "OrangeType Blogs", context: "more typing, keyboard, and productivity reading" },
+    ],
+  },
+  {
+    key: "brand-seonova-technical-audit",
+    brand: "SEONova",
+    categorySlug: "programming-development",
+    query: "technical SEO OR website crawlability OR Core Web Vitals OR search indexing",
+    imageQuery: "technical SEO website analytics",
+    editorialBrief: "Use a current technical-search or web-platform lead to explain crawl evidence, indexability, performance, structured data, or prioritization. Describe SEONova narrowly and accurately as a tool for inspecting evidence and deciding what to improve; never promise rankings or automatic fixes.",
+    links: [
+      { url: "https://seonova.io/product/site-audit", label: "SEONova Site Audit", context: "reviewing crawl findings, affected pages, and prioritized technical issues" },
+      { url: "https://seonova.io/", label: "SEONova", context: "connecting SEO evidence to a next action" },
+    ],
+    inlineImage: { src: "https://seonova.io/assets/L1.svg", alt: "SEONova", href: "https://seonova.io/" },
+  },
+  {
+    key: "brand-seonova-keyword-strategy",
+    brand: "SEONova",
+    categorySlug: "business-startups",
+    query: "SEO strategy OR keyword research OR search demand OR organic growth",
+    imageQuery: "keyword research SEO strategy",
+    editorialBrief: "Use a current search, content, or small-business lead to explain how teams can research demand, maintain focused keyword lists, and interpret first-party search performance without treating rankings as guaranteed outcomes.",
+    links: [
+      { url: "https://seonova.io/product/keyword-tracking", label: "SEONova Keyword Tracking", context: "researching terms and reviewing connected Search Console evidence" },
+      { url: "https://seonova.io/", label: "SEONova", context: "bringing search signals into one decision workflow" },
+    ],
+    inlineImage: { src: "https://seonova.io/assets/L1.svg", alt: "SEONova", href: "https://seonova.io/" },
+  },
+  {
+    key: "brand-seonova-ai-visibility",
+    brand: "SEONova",
+    categorySlug: "technology-ai",
+    query: "AI search visibility OR answer engine optimization OR brand mentions AI search",
+    imageQuery: "AI search analytics visibility",
+    editorialBrief: "Use a current AI-search or discovery lead to examine prompt-level brand visibility, source inspection, competitor comparisons, and the limits of answer-engine tracking. Avoid implying universal provider coverage or guaranteed visibility gains.",
+    links: [
+      { url: "https://seonova.io/product/ai-visibility", label: "SEONova AI Visibility", context: "reviewing stored, timestamped brand and competitor mention runs" },
+      { url: "https://seonova.io/", label: "SEONova", context: "prioritizing SEO and AI-search evidence" },
+    ],
+    inlineImage: { src: "https://seonova.io/assets/L1.svg", alt: "SEONova", href: "https://seonova.io/" },
+  },
+];
 
 const authorBlueprints: AuthorBlueprint[] = [
   {
@@ -68,6 +154,116 @@ function stripMarkup(value: string) {
 
 function normalizeGeneratedDashes(value: unknown) {
   return String(value ?? "").replace(/\s*[\u2013\u2014]\s*/g, " - ");
+}
+
+function htmlWordCount(value: string) {
+  return value.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length;
+}
+
+function htmlListCount(value: string) {
+  return (value.match(/<(?:ul|ol)(?:\s[^>]*)?>/gi) || []).length;
+}
+
+function escapeHtmlText(value: string) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function hasContentLink(content: string, url: string) {
+  return new RegExp(`href=["']${escapeRegex(url)}["']`, "i").test(content);
+}
+
+function unapprovedCampaignLinks(content: string, campaign?: BrandCampaign) {
+  if (!campaign) return [];
+  const allowed = new Set(campaign.links.map((link) => link.url));
+  if (campaign.inlineImage) allowed.add(campaign.inlineImage.href);
+  const brandHosts = campaign.brand === "OrangeType"
+    ? new Set(["orangetype.in", "blogs.orangetype.in"])
+    : new Set(["seonova.io"]);
+  return [...content.matchAll(/href=["']([^"']+)["']/gi)].map((match) => match[1]).filter((href) => {
+    try {
+      const url = new URL(href);
+      return brandHosts.has(url.hostname.toLowerCase()) && !allowed.has(url.toString());
+    } catch {
+      return false;
+    }
+  });
+}
+
+function ensureCampaignContent(content: string, campaign?: BrandCampaign) {
+  if (!campaign) return content;
+  let enriched = content;
+  const missingLinks = campaign.links.filter((link) => !hasContentLink(enriched, link.url));
+  if (missingLinks.length) {
+    const resources = missingLinks.map((link) => `<a href="${escapeHtmlText(link.url)}">${escapeHtmlText(link.label)}</a> for ${escapeHtmlText(link.context)}`);
+    const lead = resources.length === 1 ? resources[0] : `${resources.slice(0, -1).join(", ")}, and ${resources.at(-1)}`;
+    enriched += `<p class="brand-resources"><strong>Useful next step:</strong> Explore ${lead}.</p>`;
+  }
+  if (campaign.inlineImage && !enriched.includes(campaign.inlineImage.src)) {
+    const image = campaign.inlineImage;
+    const visual = `<p class="brand-visual"><a href="${escapeHtmlText(image.href)}"><img src="${escapeHtmlText(image.src)}" alt="${escapeHtmlText(image.alt)}"></a></p>`;
+    const firstParagraphEnd = enriched.indexOf("</p>");
+    enriched = firstParagraphEnd >= 0
+      ? `${enriched.slice(0, firstParagraphEnd + 4)}${visual}${enriched.slice(firstParagraphEnd + 4)}`
+      : `${visual}${enriched}`;
+  }
+  return sanitizeBlogHtml(enriched);
+}
+
+function unsplashHeaders(accessKey: string) {
+  return { Authorization: `Client-ID ${accessKey}`, "Accept-Version": "v1" };
+}
+
+function escapeRegex(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+async function selectUniqueCoverPhoto(query: string): Promise<CoverPhoto> {
+  const accessKey = process.env.UNSPLASH_ACCESS_KEY?.trim();
+  if (!accessKey) throw new Error("UNSPLASH_ACCESS_KEY is not configured");
+
+  const endpoint = new URL("https://api.unsplash.com/photos/random");
+  endpoint.searchParams.set("query", query);
+  endpoint.searchParams.set("orientation", "landscape");
+  endpoint.searchParams.set("content_filter", "high");
+  endpoint.searchParams.set("count", "30");
+  const response = await fetch(endpoint, { headers: unsplashHeaders(accessKey), cache: "no-store" });
+  if (!response.ok) throw new Error(`Unsplash returned ${response.status}`);
+
+  const photos = await response.json() as Array<{
+    id?: string;
+    urls?: { regular?: string };
+    links?: { download_location?: string };
+    user?: { name?: string; links?: { html?: string } };
+  }>;
+  for (const photo of photos) {
+    if (!photo.id || !photo.urls?.regular || !photo.links?.download_location) continue;
+    const imageKey = `unsplash:${photo.id}`;
+    const imageBaseUrl = photo.urls.regular.split("?")[0];
+    if (await Blog.exists({
+      $or: [
+        { coverImageKey: imageKey },
+        { coverImage: { $regex: `^${escapeRegex(imageBaseUrl)}(?:\\?|$)` } },
+      ],
+    })) continue;
+    const photographerUrl = new URL(photo.user?.links?.html || "https://unsplash.com");
+    photographerUrl.searchParams.set("utm_source", "orangetype_blogs");
+    photographerUrl.searchParams.set("utm_medium", "referral");
+    return {
+      id: imageKey,
+      imageUrl: photo.urls.regular,
+      photographer: cleanText(photo.user?.name || "Unsplash photographer", 100),
+      photographerUrl: photographerUrl.toString(),
+      downloadLocation: photo.links.download_location,
+    };
+  }
+  throw new Error(`Unsplash did not return an unused cover image for ${query}`);
+}
+
+async function trackUnsplashDownload(downloadLocation: string) {
+  const accessKey = process.env.UNSPLASH_ACCESS_KEY?.trim();
+  if (!accessKey) return;
+  const response = await fetch(downloadLocation, { headers: unsplashHeaders(accessKey), cache: "no-store" });
+  if (!response.ok) console.warn("Unsplash download tracking failed", { status: response.status });
 }
 
 async function latestNews(query: string, recency: "1d" | "7d" | "30d") {
@@ -138,15 +334,16 @@ async function reserveNewsItem(query: string) {
   return null;
 }
 
-async function generateCategoryBlog(author: ResolvedAuthor, categorySlug: string, dateKey: string): Promise<GenerationResult> {
+async function generateCategoryBlog(author: ResolvedAuthor, categorySlug: string, dateKey: string, campaign?: BrandCampaign): Promise<GenerationResult> {
   const category = await Category.findOne({ slug: categorySlug }).select("name slug");
   if (!category) throw new Error(`Category ${categorySlug} is not configured`);
-  const runKey = `${dateKey}:${categorySlug}`;
-  if (await Blog.exists({ aiRunKey: runKey })) return { status: "skipped", category: category.name, categorySlug, authorId: author.id, authorName: author.name, reason: "Already generated today" };
+  const generationKey = campaign?.key || categorySlug;
+  const runKey = `${dateKey}:${generationKey}`;
+  if (await Blog.exists({ aiRunKey: runKey })) return { status: "skipped", generationKey, category: category.name, categorySlug, authorId: author.id, authorName: author.name, reason: "Already generated today" };
 
-  const topic = aiNewsTopics[categorySlug];
+  const topic = campaign || aiNewsTopics[categorySlug];
   const item = await reserveNewsItem(topic.query);
-  if (!item) return { status: "skipped", category: category.name, categorySlug, authorId: author.id, authorName: author.name, reason: "No unprocessed news lead was available" };
+  if (!item) return { status: "skipped", generationKey, category: category.name, categorySlug, authorId: author.id, authorName: author.name, reason: "No unprocessed news lead was available" };
 
   let published = false;
   try {
@@ -154,6 +351,18 @@ async function generateCategoryBlog(author: ResolvedAuthor, categorySlug: string
       model: process.env.GEMINI_MODEL?.trim() || "gemini-3.1-flash-lite",
       generationConfig: { responseMimeType: "application/json", temperature: 0.55 }
     });
+    const campaignDirection = campaign ? `
+
+BRAND-FOCUSED ASSIGNMENT
+This is one of the daily ${campaign.brand} editorial articles.
+Editorial angle: ${campaign.editorialBrief}
+Include every following link exactly once or where naturally useful. The anchor text must describe the destination, and the surrounding sentence must be relevant to the article:
+${campaign.links.map((link) => `- ${link.url} - suggested anchor: ${link.label}; use when discussing ${link.context}`).join("\n")}
+- The article must remain independently useful and evidence-led. Do not write an advertisement, a product review, a fake testimonial, or a sales pitch.
+- Do not claim first-hand use of the product. Do not invent features, results, customers, prices, guarantees, endorsements, or comparisons.
+- Keep promotional brand mentions limited. Use the supplied links contextually instead of repeating the brand name or calls to action.
+- Do not add any other link for this brand and do not alter the supplied URLs.
+` : "";
     const prompt = `You are writing as a distinct OrangeType editorial voice.
 
 AUTHOR VOICE AND TASTE
@@ -165,9 +374,11 @@ Headline: ${JSON.stringify(item.title)}
 Publisher: ${JSON.stringify(item.publisher || "Not provided")}
 News-feed summary: ${JSON.stringify(item.summary || "Not provided")}
 Source URL: ${JSON.stringify(item.link)}
+${campaignDirection}
 
 EDITORIAL REQUIREMENTS
-- Let the evidence determine the length. Aim for 600–1,000 words when the lead supports it; write a shorter, focused article rather than padding a thin lead.
+- Write a substantial article of 900–1,200 words. The article body must contain at least 850 words.
+- If the supplied lead is brief, develop the article with relevant general background, clearly labelled analysis, practical implications, comparisons, and open questions. Never pad by repeating claims or inventing facts.
 - Clearly separate facts present in the supplied lead from analysis, background knowledge, possibilities, and opinion.
 - Never claim to have opened, interviewed, tested, or independently verified anything that was not supplied.
 - Do not invent quotations, statistics, research findings, product capabilities, personal experiences, or named expert reactions.
@@ -180,36 +391,78 @@ NATURAL WRITING AND STRUCTURE
 - Write in plain, direct English with a specific point of view grounded in the supplied lead. Prefer concrete nouns and active verbs over abstract language.
 - Vary sentence and paragraph length naturally. Do not make every paragraph follow the same rhythm or number of sentences.
 - Open with the most relevant fact or consequence. Do not begin with a sweeping statement about the modern world, a rhetorical question, or a summary of what the article will cover.
-- Use zero to four descriptive H2/H3 headings only where the subject genuinely changes. Never use generic headings such as Introduction, Overview, Conclusion, Key Takeaways, The Road Ahead, or Looking Forward.
+- Use three to five descriptive H2/H3 headings where the subject genuinely changes, normally with two or more developed paragraphs in each major section. Never use generic headings such as Introduction, Overview, Conclusion, Key Takeaways, The Road Ahead, or Looking Forward.
 - Do not force a recap conclusion. End with a specific implication, unresolved question, practical next step, or grounded observation that adds something new.
-- Use lists only for information that readers would naturally scan as a list. Do not turn ordinary paragraphs into repeated bold-label entries.
+- Include at least two purposeful, well-spaced list blocks in the article wherever readers would naturally scan steps, examples, checks, comparisons, or practical actions. Use three to six useful items per list, choosing ordered lists for sequences and unordered lists for grouped points.
+- Introduce every list with a complete sentence and follow it with a paragraph that interprets or connects the items. Lists must support the surrounding argument rather than repeat it.
+- Use <strong> sparingly inside paragraphs or list items to highlight a short lead phrase, key term, or distinction. Do not bold entire sentences or every list item.
+- Nested lists are allowed when a point genuinely has sub-points, but keep nesting to one level. Do not indent ordinary paragraphs with spaces or empty elements.
 - Do not repeatedly name or address the intended audience. The author voice is internal guidance; never write phrases such as "for builders," "for founders," or "for today's readers" merely to signal relevance.
 - Avoid mechanical balance formulas such as "while X has benefits, challenges remain," "not only X but also Y," and repeated pros-and-cons framing unless the evidence truly requires it.
 - Avoid filler transitions and canned framing, including "In today's rapidly evolving world," "In an era of," "It is important to note," "This article explores," "Let's delve," "Moreover," "Furthermore," "In addition," and "Ultimately."
 - Avoid stereotypical AI vocabulary and vague uplift, including delve, landscape, realm, pivotal, underscore, navigate, foster, transformative, multifaceted, testament, tapestry, game-changer, valuable signal, tangible progress, and unlock potential.
 - Do not repeat the same claim in the introduction, body, and ending. Each paragraph must contribute a new fact, distinction, example, implication, or clearly labelled analysis.
-- Do not manufacture specificity. If the lead is sparse, acknowledge the narrow evidence once in natural language and keep the article concise.
+- Do not manufacture specificity. If the lead is sparse, acknowledge the narrow evidence once and add responsible context, analysis, examples, trade-offs, or practical implications instead of shortening the article.
 - Prefer a natural headline under 90 characters. Avoid a colon-and-subtitle construction unless it is essential for clarity.
 - Before returning, silently edit the draft once: remove repetition, generic filler, unsupported claims, canned transitions, unnecessary headings, audience labels, and overly polished symmetry.
 
 OUTPUT
 - Use semantic HTML limited to headings, paragraphs, lists, blockquotes, strong/emphasis, and links. Do not include scripts, embeds, forms, tracking markup, an H1, or a duplicate title inside content.
+- Return compact HTML without indentation-only lines or formatting whitespace between block elements. Use HTML elements, not spaces or blank lines, to create structure.
 - Return valid JSON only with: title (max 110 characters), excerpt (max 250 characters), content (semantic HTML), and tags (3–5 concise strings).`;
-    const result = await model.generateContent(prompt);
-    const parsed = JSON.parse(result.response.text().replace(/^```json\s*|\s*```$/g, "").trim()) as JsonRecord;
-    const title = cleanText(normalizeGeneratedDashes(parsed.title), 110);
-    const excerpt = cleanText(normalizeGeneratedDashes(parsed.excerpt), 250);
-    const content = sanitizeBlogHtml(normalizeGeneratedDashes(parsed.content));
-    if (!title || !excerpt || !content) throw new Error("Gemini returned incomplete blog content");
+    let draft: { parsed: JsonRecord; title: string; excerpt: string; content: string } | null = null;
+    let draftError = "Gemini returned incomplete blog content";
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const retryInstruction = attempt === 0 ? "" : `\n\nREVISION REQUIREMENT\nThe previous response was too short, incomplete, or insufficiently structured. Rewrite it from the original evidence as a fully developed 900–1,200 word article with at least 850 words, three to five meaningful section headings, and at least two purposeful list blocks containing three to six items each. Introduce and interpret each list. Use occasional short <strong> lead phrases, with no repetition or invented facts.`;
+        const result = await model.generateContent(`${prompt}${retryInstruction}`);
+        const parsed = JSON.parse(result.response.text().replace(/^```json\s*|\s*```$/g, "").trim()) as JsonRecord;
+        const title = cleanText(normalizeGeneratedDashes(parsed.title), 110);
+        const excerpt = cleanText(normalizeGeneratedDashes(parsed.excerpt), 250);
+        const sanitizedContent = sanitizeBlogHtml(normalizeGeneratedDashes(parsed.content));
+        const unapprovedLinks = unapprovedCampaignLinks(sanitizedContent, campaign);
+        if (unapprovedLinks.length) {
+          draftError = `Gemini returned unapproved ${campaign?.brand || "brand"} links: ${unapprovedLinks.join(", ")}`;
+          continue;
+        }
+        const content = ensureCampaignContent(sanitizedContent, campaign);
+        const wordCount = htmlWordCount(content);
+        const listCount = htmlListCount(content);
+        if (!title || !excerpt || !content) {
+          draftError = "Gemini returned incomplete blog content";
+          continue;
+        }
+        if (wordCount < 850) {
+          draftError = `Gemini returned only ${wordCount} article words; at least 850 are required`;
+          continue;
+        }
+        if (listCount < 2) {
+          draftError = `Gemini returned only ${listCount} structured list blocks; at least 2 are required`;
+          continue;
+        }
+        draft = { parsed, title, excerpt, content };
+        break;
+      } catch (error) {
+        draftError = error instanceof Error ? error.message : "Gemini returned invalid blog content";
+      }
+    }
+    if (!draft) throw new Error(draftError);
+    const { parsed, title, excerpt, content } = draft;
+    const coverPhoto = await selectUniqueCoverPhoto(topic.imageQuery);
     const blog = await Blog.create({
-      title, slug: await uniqueSlug(title), excerpt, content, category: category.name, coverImage: topic.coverImage,
+      title, slug: await uniqueSlug(title), excerpt, content, category: category.name,
+      coverImage: coverPhoto.imageUrl,
+      coverImageKey: coverPhoto.id,
+      coverImageCredit: coverPhoto.photographer,
+      coverImageCreditUrl: coverPhoto.photographerUrl,
       tags: Array.isArray(parsed.tags) ? parsed.tags.map((tag: unknown) => cleanText(tag, 40).toLowerCase()).filter(Boolean).slice(0, 5) : [],
       author: author.id, status: "published", publishedAt: new Date(), aiGenerated: true, sourceUrl: item.link, sourceTitle: item.title, aiRunKey: runKey,
     });
+    await trackUnsplashDownload(coverPhoto.downloadLocation).catch((error) => console.warn("Unsplash download tracking failed", error));
     published = true;
-    return { status: "generated", category: category.name, categorySlug, authorId: author.id, authorName: author.name, blog: { id: String(blog._id), title: blog.title, slug: blog.slug } };
+    return { status: "generated", generationKey, category: category.name, categorySlug, authorId: author.id, authorName: author.name, blog: { id: String(blog._id), title: blog.title, slug: blog.slug } };
   } catch (error: any) {
-    if (error?.code === 11000 && error?.keyPattern?.aiRunKey) return { status: "skipped", category: category.name, categorySlug, authorId: author.id, authorName: author.name, reason: "Already generated today" };
+    if (error?.code === 11000 && error?.keyPattern?.aiRunKey) return { status: "skipped", generationKey, category: category.name, categorySlug, authorId: author.id, authorName: author.name, reason: "Already generated today" };
     throw error;
   } finally {
     if (!published) await ProcessedNews.deleteOne({ url: item.link }).catch(() => undefined);
@@ -228,12 +481,12 @@ async function runWithConcurrency<T, R>(items: T[], concurrency: number, worker:
   return results;
 }
 
-async function sendPrimaryAuthorSummary(primary: ResolvedAuthor, expectedCategorySlugs: string[], dateKey: string) {
+async function sendPrimaryAuthorSummary(primary: ResolvedAuthor, expectedGenerationKeys: string[], dateKey: string) {
   if (!primary.email) return { delivered: false, reason: "primary-author-has-no-email" };
   const dailyBlogs = await Blog.find({ aiRunKey: { $regex: `^${dateKey}:` } }).select("title slug category aiRunKey").sort({ category: 1 });
-  const completedCategories = new Set(dailyBlogs.map((blog: any) => String(blog.aiRunKey || "").slice(dateKey.length + 1)));
-  const missingCategories = expectedCategorySlugs.filter((categorySlug) => !completedCategories.has(categorySlug));
-  if (missingCategories.length) return { delivered: false, reason: "generation-incomplete", missingCategories };
+  const completedGenerationKeys = new Set(dailyBlogs.map((blog: any) => String(blog.aiRunKey || "").slice(dateKey.length + 1)));
+  const missingGenerationKeys = expectedGenerationKeys.filter((generationKey) => !completedGenerationKeys.has(generationKey));
+  if (missingGenerationKeys.length) return { delivered: false, reason: "generation-incomplete", missingCategories: missingGenerationKeys };
   try {
     await AiGenerationSummary.create({ dateKey });
   } catch (error: any) {
@@ -267,55 +520,64 @@ async function prepareDailyNewsRun() {
   await ensureDefaultCategories();
   const { authors, mode } = await resolveAuthors();
   const dateKey = new Date().toISOString().slice(0, 10);
-  const assignments = Array.from({ length: Math.max(...authors.map((author) => author.categories.length)) }, (_, categoryIndex) =>
-    authors.map((author) => author.categories[categoryIndex] ? { author, categorySlug: author.categories[categoryIndex] } : null)
-  ).flat().filter((assignment): assignment is { author: ResolvedAuthor; categorySlug: string } => Boolean(assignment));
+  const categoryAssignments: GenerationAssignment[] = Array.from({ length: Math.max(...authors.map((author) => author.categories.length)) }, (_, categoryIndex) =>
+    authors.map((author) => author.categories[categoryIndex] ? { key: author.categories[categoryIndex], author, categorySlug: author.categories[categoryIndex] } : null)
+  ).flat().filter((assignment): assignment is GenerationAssignment => Boolean(assignment));
+  const dayNumber = Math.floor(Date.parse(`${dateKey}T00:00:00.000Z`) / 86_400_000);
+  const campaignAssignments: GenerationAssignment[] = mode === "multi-author" ? brandCampaigns.map((campaign, index) => ({
+    key: campaign.key,
+    author: authors[(dayNumber + index) % authors.length],
+    categorySlug: campaign.categorySlug,
+    campaign,
+  })) : [];
+  const assignments = [...categoryAssignments, ...campaignAssignments];
   return { authors, mode, dateKey, assignments };
 }
 
 export async function getDailyNewsPlan() {
   const { mode, dateKey, assignments } = await prepareDailyNewsRun();
-  return { date: dateKey, mode, categories: assignments.map(({ categorySlug }) => categorySlug) };
+  const generationKeys = assignments.map(({ key }) => key);
+  return { date: dateKey, mode, jobs: generationKeys, categories: generationKeys };
 }
 
-export async function generateDailyNewsCategory(categorySlug: string) {
+export async function generateDailyNewsCategory(generationKey: string) {
   const { mode, dateKey, assignments } = await prepareDailyNewsRun();
-  const assignment = assignments.find((candidate) => candidate.categorySlug === categorySlug);
-  if (!assignment) throw new ApiError(400, `Category ${categorySlug} is not assigned to an AI author`);
+  const assignment = assignments.find((candidate) => candidate.key === generationKey);
+  if (!assignment) throw new ApiError(400, `Generation job ${generationKey} is not assigned to an AI author`);
   let result: GenerationResult;
   try {
-    result = await generateCategoryBlog(assignment.author, categorySlug, dateKey);
+    result = await generateCategoryBlog(assignment.author, assignment.categorySlug, dateKey, assignment.campaign);
   } catch (error) {
-    console.error("AI category generation failed", { author: assignment.author.key, categorySlug, error });
-    result = { status: "failed", category: categorySlug, categorySlug, authorId: assignment.author.id, authorName: assignment.author.name, error: error instanceof Error ? error.message : "Unknown generation error" };
+    console.error("AI generation job failed", { author: assignment.author.key, generationKey, categorySlug: assignment.categorySlug, error });
+    result = { status: "failed", generationKey, category: assignment.categorySlug, categorySlug: assignment.categorySlug, authorId: assignment.author.id, authorName: assignment.author.name, error: error instanceof Error ? error.message : "Unknown generation error" };
   }
   if (result.status === "skipped") {
-    console.info("AI category generation skipped", { author: assignment.author.key, categorySlug, reason: result.reason });
+    console.info("AI generation job skipped", { author: assignment.author.key, generationKey, categorySlug: assignment.categorySlug, reason: result.reason });
   }
   return { date: dateKey, mode, result };
 }
 
 export async function finalizeDailyNewsGeneration() {
   const { authors, mode, dateKey, assignments } = await prepareDailyNewsRun();
-  const expectedCategories = assignments.map(({ categorySlug }) => categorySlug);
-  const summaryEmail = await sendPrimaryAuthorSummary(authors[0], expectedCategories, dateKey);
-  return { date: dateKey, mode, expectedCategories: expectedCategories.length, summaryEmail };
+  const expectedGenerationKeys = assignments.map(({ key }) => key);
+  const summaryEmail = await sendPrimaryAuthorSummary(authors[0], expectedGenerationKeys, dateKey);
+  return { date: dateKey, mode, expectedCategories: expectedGenerationKeys.length, summaryEmail };
 }
 
 export async function generateDailyNewsBlogs() {
   const { authors, mode, dateKey, assignments } = await prepareDailyNewsRun();
-  const results = await runWithConcurrency(assignments, 2, async ({ author, categorySlug }): Promise<GenerationResult> => {
+  const results = await runWithConcurrency(assignments, 2, async ({ key, author, categorySlug, campaign }): Promise<GenerationResult> => {
     try {
-      return await generateCategoryBlog(author, categorySlug, dateKey);
+      return await generateCategoryBlog(author, categorySlug, dateKey, campaign);
     } catch (error) {
-      console.error("AI category generation failed", { author: author.key, categorySlug, error });
-      return { status: "failed", category: categorySlug, categorySlug, authorId: author.id, authorName: author.name, error: error instanceof Error ? error.message : "Unknown generation error" };
+      console.error("AI generation job failed", { author: author.key, generationKey: key, categorySlug, error });
+      return { status: "failed", generationKey: key, category: categorySlug, categorySlug, authorId: author.id, authorName: author.name, error: error instanceof Error ? error.message : "Unknown generation error" };
     }
   });
 
   let summaryEmail: Awaited<ReturnType<typeof sendPrimaryAuthorSummary>> = { delivered: false, reason: "generation-incomplete" };
   try {
-    summaryEmail = await sendPrimaryAuthorSummary(authors[0], assignments.map(({ categorySlug }) => categorySlug), dateKey);
+    summaryEmail = await sendPrimaryAuthorSummary(authors[0], assignments.map(({ key }) => key), dateKey);
   } catch (error) {
     console.error("AI publishing summary email failed", error);
   }

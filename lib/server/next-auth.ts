@@ -7,6 +7,7 @@ declare module "next-auth/jwt" {
   interface JWT {
     provider?: string;
     providerId?: string;
+    emailVerified?: boolean;
   }
 }
 
@@ -18,6 +19,7 @@ declare module "next-auth" {
       image?: string | null;
       provider?: string;
       providerId?: string;
+      emailVerified?: boolean;
     };
   }
 }
@@ -48,10 +50,12 @@ export const authOptions: NextAuthOptions = {
   secret: required("NEXTAUTH_SECRET"),
   session: { strategy: "jwt" },
   callbacks: {
-    async jwt({ token, account, user }) {
+    async jwt({ token, account, user, profile }) {
       if (account) {
         token.provider = account.provider;
         token.providerId = account.providerAccountId;
+        token.emailVerified = account.provider === "google"
+          && (profile as { email_verified?: boolean } | undefined)?.email_verified === true;
       }
       if (user) {
         token.email = user.email;
@@ -64,6 +68,7 @@ export const authOptions: NextAuthOptions = {
       if (session.user) {
         session.user.provider = token.provider;
         session.user.providerId = token.providerId;
+        session.user.emailVerified = token.emailVerified;
       }
       return session;
     }
