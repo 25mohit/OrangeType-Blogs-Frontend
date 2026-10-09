@@ -145,7 +145,10 @@ async function generateCategoryBlog(author: ResolvedAuthor, categorySlug: string
 
   let published = false;
   try {
-    const model = new GoogleGenerativeAI(process.env.GEMINI_API_KEY as string).getGenerativeModel({ model: "gemini-2.5-flash", generationConfig: { responseMimeType: "application/json", temperature: 0.55 } });
+    const model = new GoogleGenerativeAI(process.env.GEMINI_API_KEY as string).getGenerativeModel({
+      model: process.env.GEMINI_MODEL?.trim() || "gemini-3.1-flash-lite",
+      generationConfig: { responseMimeType: "application/json", temperature: 0.55 }
+    });
     const prompt = `You are writing as a distinct OrangeType editorial voice.
 
 AUTHOR VOICE AND TASTE
