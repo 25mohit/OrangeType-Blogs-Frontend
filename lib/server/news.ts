@@ -35,7 +35,7 @@ const aiNewsTopics: Record<string, TopicConfig> = {
   "culture-society": { query: "culture society OR history discovery OR communities OR social change", coverImage: "https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=1200&h=630&q=80" },
   "arts-writing-entertainment": { query: "books writing film music art OR gaming culture", coverImage: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1200&h=630&q=80" },
   "lifestyle-travel": { query: "travel trends OR food culture OR home ideas OR everyday lifestyle", coverImage: "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "typing-keyboards": { query: "typing technology OR mechanical keyboard OR keyboard layout ergonomics", coverImage: "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?auto=format&fit=crop&w=1200&h=630&q=80" },
+  "typing-keyboards": { query: "keyboard OR mechanical keyboard OR typing speed OR keyboard ergonomics OR computer input", coverImage: "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?auto=format&fit=crop&w=1200&h=630&q=80" },
 };
 
 const authorBlueprints: AuthorBlueprint[] = [
@@ -70,8 +70,8 @@ function normalizeGeneratedDashes(value: unknown) {
   return String(value ?? "").replace(/\s*[\u2013\u2014]\s*/g, " - ");
 }
 
-async function latestNews(query: string) {
-  const response = await fetch(`https://news.google.com/rss/search?q=${encodeURIComponent(query)}+when:1d&hl=en-US&gl=US&ceid=US:en`, {
+async function latestNews(query: string, recency: "1d" | "7d" | "30d") {
+  const response = await fetch(`https://news.google.com/rss/search?q=${encodeURIComponent(query)}+when:${recency}&hl=en-US&gl=US&ceid=US:en`, {
     headers: { "User-Agent": "OrangeTypeBlogBot/2.0" }, cache: "no-store"
   });
   if (!response.ok) throw new Error(`Google News returned ${response.status}`);
@@ -121,13 +121,18 @@ async function resolveAuthors() {
 }
 
 async function reserveNewsItem(query: string) {
-  const candidates = await latestNews(query);
-  for (const candidate of candidates) {
-    try {
-      await ProcessedNews.create({ url: candidate.link, title: candidate.title });
-      return candidate;
-    } catch (error: any) {
-      if (error?.code !== 11000) throw error;
+  const seenUrls = new Set<string>();
+  for (const recency of ["1d", "7d", "30d"] as const) {
+    const candidates = await latestNews(query, recency);
+    for (const candidate of candidates) {
+      if (seenUrls.has(candidate.link)) continue;
+      seenUrls.add(candidate.link);
+      try {
+        await ProcessedNews.create({ url: candidate.link, title: candidate.title });
+        return candidate;
+      } catch (error: any) {
+        if (error?.code !== 11000) throw error;
+      }
     }
   }
   return null;
@@ -283,6 +288,9 @@ export async function generateDailyNewsCategory(categorySlug: string) {
   } catch (error) {
     console.error("AI category generation failed", { author: assignment.author.key, categorySlug, error });
     result = { status: "failed", category: categorySlug, categorySlug, authorId: assignment.author.id, authorName: assignment.author.name, error: error instanceof Error ? error.message : "Unknown generation error" };
+  }
+  if (result.status === "skipped") {
+    console.info("AI category generation skipped", { author: assignment.author.key, categorySlug, reason: result.reason });
   }
   return { date: dateKey, mode, result };
 }
