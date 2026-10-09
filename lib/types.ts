@@ -27,6 +27,8 @@ export type BlogPost = {
   content: string;
   category: string;
   coverImage: string;
+  coverImageCredit?: string;
+  coverImageCreditUrl?: string;
   tags: string[];
   aiGenerated?: boolean;
   sourceUrl?: string;

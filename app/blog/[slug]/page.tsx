@@ -127,6 +127,18 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
                 className="object-cover"
               />
             </div>
+            {post.coverImageCredit && (
+              <p className="mt-2 text-right text-xs text-stone-500">
+                Photo by{" "}
+                <a className="underline hover:text-stone-800" href={post.coverImageCreditUrl || "https://unsplash.com"} target="_blank" rel="noopener noreferrer">
+                  {post.coverImageCredit}
+                </a>{" "}
+                on{" "}
+                <a className="underline hover:text-stone-800" href="https://unsplash.com/?utm_source=orangetype_blogs&utm_medium=referral" target="_blank" rel="noopener noreferrer">
+                  Unsplash
+                </a>
+              </p>
+            )}
           </div>
           <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
             <BlogActions

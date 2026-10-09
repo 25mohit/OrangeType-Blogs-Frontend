@@ -7,7 +7,14 @@ import { buildEventEmail, sendEmail } from "@/lib/server/email";
 
 type JsonRecord = Record<string, any>;
 type NewsItem = { title: string; link: string; summary: string; publisher: string };
-type TopicConfig = { query: string; coverImage: string };
+type TopicConfig = { query: string; imageQuery: string };
+type CoverPhoto = {
+  id: string;
+  imageUrl: string;
+  photographer: string;
+  photographerUrl: string;
+  downloadLocation: string;
+};
 type AuthorBlueprint = {
   key: "user1" | "user2" | "user3";
   envKey: "AI_USER_1_UUID" | "AI_USER_2_UUID" | "AI_USER_3_UUID";
@@ -23,19 +30,19 @@ type GenerationResult =
   | { status: "failed"; category: string; categorySlug: string; authorId: string; authorName: string; error: string };
 
 const aiNewsTopics: Record<string, TopicConfig> = {
-  "technology-ai": { query: "artificial intelligence OR software launch OR cybersecurity OR consumer technology", coverImage: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "programming-development": { query: "programming language OR developer tools OR coding framework OR open source", coverImage: "https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "design-creativity": { query: "UI UX design OR product design OR graphic design OR creative tools", coverImage: "https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "business-startups": { query: "startup launch OR small business OR entrepreneurship OR product strategy", coverImage: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "career-productivity": { query: "future of work OR workplace productivity OR career development OR freelancing", coverImage: "https://images.unsplash.com/photo-1484417894907-623942c8ea29?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "education-learning": { query: "education innovation OR learning science OR teaching methods OR online learning", coverImage: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "science-future": { query: "science discovery OR space technology OR climate research OR engineering innovation", coverImage: "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "health-wellness": { query: "wellness research OR fitness science OR sleep health OR mental wellbeing study", coverImage: "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "money-finance": { query: "personal finance education OR saving trends OR financial literacy OR consumer economics", coverImage: "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "culture-society": { query: "culture society OR history discovery OR communities OR social change", coverImage: "https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "arts-writing-entertainment": { query: "books writing film music art OR gaming culture", coverImage: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "lifestyle-travel": { query: "travel trends OR food culture OR home ideas OR everyday lifestyle", coverImage: "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1200&h=630&q=80" },
-  "typing-keyboards": { query: "keyboard OR mechanical keyboard OR typing speed OR keyboard ergonomics OR computer input", coverImage: "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?auto=format&fit=crop&w=1200&h=630&q=80" },
+  "technology-ai": { query: "artificial intelligence OR software launch OR cybersecurity OR consumer technology", imageQuery: "artificial intelligence technology" },
+  "programming-development": { query: "programming language OR developer tools OR coding framework OR open source", imageQuery: "software development programming" },
+  "design-creativity": { query: "UI UX design OR product design OR graphic design OR creative tools", imageQuery: "creative design studio" },
+  "business-startups": { query: "startup launch OR small business OR entrepreneurship OR product strategy", imageQuery: "startup business team" },
+  "career-productivity": { query: "future of work OR workplace productivity OR career development OR freelancing", imageQuery: "productive workspace career" },
+  "education-learning": { query: "education innovation OR learning science OR teaching methods OR online learning", imageQuery: "education learning classroom" },
+  "science-future": { query: "science discovery OR space technology OR climate research OR engineering innovation", imageQuery: "science research future" },
+  "health-wellness": { query: "wellness research OR fitness science OR sleep health OR mental wellbeing study", imageQuery: "health wellness fitness" },
+  "money-finance": { query: "personal finance education OR saving trends OR financial literacy OR consumer economics", imageQuery: "personal finance money" },
+  "culture-society": { query: "culture society OR history discovery OR communities OR social change", imageQuery: "culture community society" },
+  "arts-writing-entertainment": { query: "books writing film music art OR gaming culture", imageQuery: "books writing arts entertainment" },
+  "lifestyle-travel": { query: "travel trends OR food culture OR home ideas OR everyday lifestyle", imageQuery: "travel lifestyle destination" },
+  "typing-keyboards": { query: "keyboard OR mechanical keyboard OR typing speed OR keyboard ergonomics OR computer input", imageQuery: "mechanical keyboard typing" },
 };
 
 const authorBlueprints: AuthorBlueprint[] = [
@@ -68,6 +75,63 @@ function stripMarkup(value: string) {
 
 function normalizeGeneratedDashes(value: unknown) {
   return String(value ?? "").replace(/\s*[\u2013\u2014]\s*/g, " - ");
+}
+
+function unsplashHeaders(accessKey: string) {
+  return { Authorization: `Client-ID ${accessKey}`, "Accept-Version": "v1" };
+}
+
+function escapeRegex(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+async function selectUniqueCoverPhoto(query: string): Promise<CoverPhoto> {
+  const accessKey = process.env.UNSPLASH_ACCESS_KEY?.trim();
+  if (!accessKey) throw new Error("UNSPLASH_ACCESS_KEY is not configured");
+
+  const endpoint = new URL("https://api.unsplash.com/photos/random");
+  endpoint.searchParams.set("query", query);
+  endpoint.searchParams.set("orientation", "landscape");
+  endpoint.searchParams.set("content_filter", "high");
+  endpoint.searchParams.set("count", "30");
+  const response = await fetch(endpoint, { headers: unsplashHeaders(accessKey), cache: "no-store" });
+  if (!response.ok) throw new Error(`Unsplash returned ${response.status}`);
+
+  const photos = await response.json() as Array<{
+    id?: string;
+    urls?: { regular?: string };
+    links?: { download_location?: string };
+    user?: { name?: string; links?: { html?: string } };
+  }>;
+  for (const photo of photos) {
+    if (!photo.id || !photo.urls?.regular || !photo.links?.download_location) continue;
+    const imageKey = `unsplash:${photo.id}`;
+    const imageBaseUrl = photo.urls.regular.split("?")[0];
+    if (await Blog.exists({
+      $or: [
+        { coverImageKey: imageKey },
+        { coverImage: { $regex: `^${escapeRegex(imageBaseUrl)}(?:\\?|$)` } },
+      ],
+    })) continue;
+    const photographerUrl = new URL(photo.user?.links?.html || "https://unsplash.com");
+    photographerUrl.searchParams.set("utm_source", "orangetype_blogs");
+    photographerUrl.searchParams.set("utm_medium", "referral");
+    return {
+      id: imageKey,
+      imageUrl: photo.urls.regular,
+      photographer: cleanText(photo.user?.name || "Unsplash photographer", 100),
+      photographerUrl: photographerUrl.toString(),
+      downloadLocation: photo.links.download_location,
+    };
+  }
+  throw new Error(`Unsplash did not return an unused cover image for ${query}`);
+}
+
+async function trackUnsplashDownload(downloadLocation: string) {
+  const accessKey = process.env.UNSPLASH_ACCESS_KEY?.trim();
+  if (!accessKey) return;
+  const response = await fetch(downloadLocation, { headers: unsplashHeaders(accessKey), cache: "no-store" });
+  if (!response.ok) console.warn("Unsplash download tracking failed", { status: response.status });
 }
 
 async function latestNews(query: string, recency: "1d" | "7d" | "30d") {
@@ -201,11 +265,17 @@ OUTPUT
     const excerpt = cleanText(normalizeGeneratedDashes(parsed.excerpt), 250);
     const content = sanitizeBlogHtml(normalizeGeneratedDashes(parsed.content));
     if (!title || !excerpt || !content) throw new Error("Gemini returned incomplete blog content");
+    const coverPhoto = await selectUniqueCoverPhoto(topic.imageQuery);
     const blog = await Blog.create({
-      title, slug: await uniqueSlug(title), excerpt, content, category: category.name, coverImage: topic.coverImage,
+      title, slug: await uniqueSlug(title), excerpt, content, category: category.name,
+      coverImage: coverPhoto.imageUrl,
+      coverImageKey: coverPhoto.id,
+      coverImageCredit: coverPhoto.photographer,
+      coverImageCreditUrl: coverPhoto.photographerUrl,
       tags: Array.isArray(parsed.tags) ? parsed.tags.map((tag: unknown) => cleanText(tag, 40).toLowerCase()).filter(Boolean).slice(0, 5) : [],
       author: author.id, status: "published", publishedAt: new Date(), aiGenerated: true, sourceUrl: item.link, sourceTitle: item.title, aiRunKey: runKey,
     });
+    await trackUnsplashDownload(coverPhoto.downloadLocation).catch((error) => console.warn("Unsplash download tracking failed", error));
     published = true;
     return { status: "generated", category: category.name, categorySlug, authorId: author.id, authorName: author.name, blog: { id: String(blog._id), title: blog.title, slug: blog.slug } };
   } catch (error: any) {
