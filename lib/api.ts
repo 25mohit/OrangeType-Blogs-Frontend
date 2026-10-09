@@ -41,7 +41,12 @@ async function parseJsonResponse(response: Response) {
   }
 
   if (!response.ok) {
-    throw new Error(data.message || "Request failed");
+    const message = typeof data.message === "string"
+      ? data.message
+      : typeof data.error === "string"
+        ? data.error
+        : `Request failed (${response.status})`;
+    throw new Error(message);
   }
 
   return data;
@@ -369,19 +374,9 @@ export async function toggleBlogFavorite(slug: string, token: string): Promise<B
   return parseJsonResponse(response);
 }
 
-export async function socialLogin(payload: {
-  email: string;
-  name: string;
-  image?: string;
-  provider: "google" | "github" | "gitlab";
-  providerId: string;
-}) {
+export async function socialLogin() {
   const response = await fetch(`${API_BASE}/app-auth/social`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(payload)
+    method: "POST"
   });
 
   return parseJsonResponse(response);

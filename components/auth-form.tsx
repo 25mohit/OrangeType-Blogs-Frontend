@@ -71,13 +71,7 @@ export function AuthForm({ mode }: AuthFormProps) {
       setIsSubmitting(true);
 
       try {
-        const result = await socialLogin({
-          email,
-          name,
-          image: data?.user?.image || "",
-          provider,
-          providerId
-        });
+        const result = await socialLogin();
 
         if (result.authenticated) {
           window.localStorage.setItem("orangetype_token", "cookie");

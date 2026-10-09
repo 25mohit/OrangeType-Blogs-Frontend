@@ -12,13 +12,21 @@ const socialLinks = {
   website: { type: String, default: "" }
 };
 
+const linkedAccountSchema = new Schema({
+  provider: { type: String, enum: ["google", "github", "gitlab"], required: true },
+  providerAccountId: { type: String, required: true, trim: true },
+  identityKey: { type: String, required: true, trim: true },
+  linkedAt: { type: Date, default: Date.now }
+}, { _id: false });
+
 const userSchema = new Schema({
   name: { type: String, required: true, trim: true, maxlength: 100 },
   publicId: { type: String, required: true, unique: true, trim: true, minlength: 7, maxlength: 10 },
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
   password: { type: String, default: "" },
   authProvider: { type: String, enum: ["local", "google", "github", "gitlab"], default: "local" },
-  providerAccountId: { type: String, default: "" },
+  providerAccountId: { type: String, default: "", select: false },
+  linkedAccounts: { type: [linkedAccountSchema], default: [], select: false },
   bio: { type: String, default: "", maxlength: 500 },
   avatar: { type: String, default: "" },
   interests: { type: [String], default: [] },
@@ -31,6 +39,8 @@ const userSchema = new Schema({
   pendingPasswordHash: { type: String, default: null },
   socialLinks
 }, { timestamps: true });
+
+userSchema.index({ "linkedAccounts.identityKey": 1 }, { unique: true, sparse: true });
 
 const blogSchema = new Schema({
   title: { type: String, required: true, trim: true, maxlength: 110 },
