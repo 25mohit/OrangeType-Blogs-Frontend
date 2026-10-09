@@ -38,7 +38,8 @@ export async function handler(event = {}) {
   }
 
   const { plan } = await postJob(baseUrl, secret, "generate-news", { action: "plan" }, 50_000);
-  if (!plan || !Array.isArray(plan.categories)) throw new Error("generate-news returned an invalid generation plan");
+  const jobs = Array.isArray(plan?.jobs) ? plan.jobs : plan?.categories;
+  if (!Array.isArray(jobs)) throw new Error("generate-news returned an invalid generation plan");
 
   if (plan.mode === "legacy-single-author") {
     const result = await postJob(baseUrl, secret, "generate-news", {}, 180_000);
@@ -46,11 +47,11 @@ export async function handler(event = {}) {
     return { statusCode: 200, body: JSON.stringify(result) };
   }
 
-  const categoryRuns = await runWithConcurrency(plan.categories, 2, (categorySlug) =>
-    postJob(baseUrl, secret, "generate-news", { action: "generate-category", categorySlug }, 180_000)
+  const categoryRuns = await runWithConcurrency(jobs, 2, (generationKey) =>
+    postJob(baseUrl, secret, "generate-news", { action: "generate-category", generationKey }, 180_000)
   );
   const failures = categoryRuns
-    .map((result, index) => result.status === "rejected" ? { category: plan.categories[index], error: result.reason } : null)
+    .map((result, index) => result.status === "rejected" ? { generationKey: jobs[index], error: result.reason } : null)
     .filter(Boolean);
   if (failures.length) {
     console.error("AI category generation failures", JSON.stringify(failures));

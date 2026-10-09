@@ -784,7 +784,7 @@ function authorizeCron(request: Request) {
 
 async function newsPublisher(request: Request) {
   authorizeCron(request);
-  const payload = await request.json().catch(() => ({})) as { action?: string; categorySlug?: string };
+  const payload = await request.json().catch(() => ({})) as { action?: string; generationKey?: string; categorySlug?: string };
   if (payload.action === "plan") return json({ plan: await getDailyNewsPlan() });
   if (payload.action === "finalize") {
     const run = await finalizeDailyNewsGeneration();
@@ -792,10 +792,11 @@ async function newsPublisher(request: Request) {
     return json({ message: "AI generation finalized", run });
   }
   if (payload.action === "generate-category") {
-    if (!payload.categorySlug) throw new ApiError(400, "categorySlug is required");
-    const run = await generateDailyNewsCategory(payload.categorySlug);
-    if (run.result.status === "failed") throw new ApiError(502, `AI generation failed for ${payload.categorySlug}: ${run.result.error}`);
-    return json({ message: run.result.status === "generated" ? `Published ${payload.categorySlug}` : `Skipped ${payload.categorySlug}`, run }, run.result.status === "generated" ? 201 : 200);
+    const generationKey = payload.generationKey || payload.categorySlug;
+    if (!generationKey) throw new ApiError(400, "generationKey is required");
+    const run = await generateDailyNewsCategory(generationKey);
+    if (run.result.status === "failed") throw new ApiError(502, `AI generation failed for ${generationKey}: ${run.result.error}`);
+    return json({ message: run.result.status === "generated" ? `Published ${generationKey}` : `Skipped ${generationKey}`, run }, run.result.status === "generated" ? 201 : 200);
   }
   const run = await generateDailyNewsBlogs();
   if (run.totals.failed > 0) throw new ApiError(502, `AI generation completed with ${run.totals.failed} failed categor${run.totals.failed === 1 ? "y" : "ies"}; the scheduler should retry`);
