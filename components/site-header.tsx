@@ -99,7 +99,11 @@ export function SiteHeader() {
 
     void loadNotifications();
     const interval = window.setInterval(loadNotifications, 20000);
-    return () => window.clearInterval(interval);
+    window.addEventListener("orangetype-notifications-change", loadNotifications);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("orangetype-notifications-change", loadNotifications);
+    };
   }, [isLoggedIn]);
 
   useEffect(() => {

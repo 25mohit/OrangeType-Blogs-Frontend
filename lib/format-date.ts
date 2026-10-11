@@ -15,3 +15,20 @@ export function formatPublishedDate(dateInput: string) {
     timeZone: "Asia/Kolkata"
   });
 }
+
+export function formatPublishedDateTime(dateInput: string) {
+  const date = new Date(dateInput);
+
+  if (Number.isNaN(date.getTime())) {
+    return "—";
+  }
+
+  return date.toLocaleString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Asia/Kolkata"
+  });
+}

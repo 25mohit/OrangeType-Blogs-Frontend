@@ -173,7 +173,7 @@ export function BlogSearch({ className = "", autoFocus = false, onNavigate }: Bl
               </button>
             ))}
           </div>
-          <p className="mt-6 text-sm leading-6 text-stone-500">Start typing to search across published story titles and descriptions.</p>
+          <p className="mt-6 text-sm leading-6 text-stone-500">Start typing to search across published story titles, descriptions, and topics.</p>
         </div>
       ) : (
         <div id="blog-search-results" role="listbox" className="mt-5">

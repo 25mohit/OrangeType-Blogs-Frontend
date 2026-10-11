@@ -374,6 +374,19 @@ export async function toggleBlogFavorite(slug: string, token: string): Promise<B
   return parseJsonResponse(response);
 }
 
+export async function reportBlog(slug: string, token: string, input: { reason: string; details?: string }): Promise<{ message: string }> {
+  const response = await fetch(`${API_BASE}/blogs/${slug}/report`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...authHeaders(token)
+    },
+    body: JSON.stringify(input)
+  });
+
+  return parseJsonResponse(response);
+}
+
 export async function socialLogin() {
   const response = await fetch(`${API_BASE}/app-auth/social`, {
     method: "POST"
@@ -436,8 +449,16 @@ export async function toggleFollow(publicId: string, token: string): Promise<{ i
   return parseJsonResponse(response);
 }
 
-export async function getNotifications(token: string): Promise<{ unreadCount: number; notifications: NotificationItem[] }> {
-  const response = await fetch(`${API_BASE}/users/notifications`, {
+export async function getNotifications(
+  token: string,
+  params?: { startDate?: string; endDate?: string; sort?: "newest" | "oldest" }
+): Promise<{ unreadCount: number; availableYears: number[]; notifications: NotificationItem[] }> {
+  const query = new URLSearchParams();
+  if (params?.startDate) query.set("startDate", params.startDate);
+  if (params?.endDate) query.set("endDate", params.endDate);
+  if (params?.sort) query.set("sort", params.sort);
+  const queryString = query.toString();
+  const response = await fetch(`${API_BASE}/users/notifications${queryString ? `?${queryString}` : ""}`, {
     headers: authHeaders(token),
     cache: "no-store"
   });
@@ -448,6 +469,15 @@ export async function getNotifications(token: string): Promise<{ unreadCount: nu
 export async function markNotificationRead(notificationId: string, token: string) {
   const response = await fetch(`${API_BASE}/users/notifications/${notificationId}/read`, {
     method: "PATCH",
+    headers: authHeaders(token)
+  });
+
+  return parseJsonResponse(response);
+}
+
+export async function deleteNotification(notificationId: string, token: string) {
+  const response = await fetch(`${API_BASE}/users/notifications/${notificationId}`, {
+    method: "DELETE",
     headers: authHeaders(token)
   });
 

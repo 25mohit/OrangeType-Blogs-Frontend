@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { CalendarDays, Clock3 } from "lucide-react";
 import type { BlogPost } from "@/lib/types";
-import { formatPublishedDate } from "@/lib/format-date";
+import { formatPublishedDate, formatPublishedDateTime } from "@/lib/format-date";
 import { getFallbackPostCoverImage, getPostCoverImage } from "@/lib/post-cover";
 import { PostCoverImage } from "@/components/post-cover-image";
+import { AuthorByline } from "@/components/author-byline";
 
 export function HomeStoryCard({ post }: { post: BlogPost }) {
   return (
@@ -16,8 +17,11 @@ export function HomeStoryCard({ post }: { post: BlogPost }) {
         <Link href={`/blog/${post.slug}`}><h3 className="mt-2 font-display text-2xl font-bold leading-tight tracking-[-0.015em] text-stone-950 transition-colors group-hover:text-orange-700">{post.title}</h3></Link>
         <p className="mt-3 line-clamp-2 text-sm leading-6 text-stone-600">{post.excerpt}</p>
         <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-5 text-xs font-medium text-stone-500">
-          <Link href={`/u/${post.author.publicId}`} className="font-semibold text-stone-700 hover:text-orange-700">{post.author.name}</Link>
-          <span className="inline-flex items-center gap-1.5"><CalendarDays aria-hidden="true" className="h-3.5 w-3.5" />{formatPublishedDate(post.createdAt)}</span>
+          <AuthorByline author={post.author} />
+          <span className="inline-flex items-center gap-1.5">
+            <CalendarDays aria-hidden="true" className="h-3.5 w-3.5" />
+            <time dateTime={post.createdAt} title={`Published ${formatPublishedDateTime(post.createdAt)}`}>{formatPublishedDate(post.createdAt)}</time>
+          </span>
           <span className="inline-flex items-center gap-1.5"><Clock3 aria-hidden="true" className="h-3.5 w-3.5" />{post.readTime}</span>
         </div>
       </div>

@@ -3,6 +3,7 @@ import { BlogPost } from "@/lib/types";
 import { getFallbackPostCoverImage, getPostCoverImage } from "@/lib/post-cover";
 import { PostCoverImage } from "@/components/post-cover-image";
 import { BlogMeta } from "@/components/blog-meta";
+import { AuthorByline } from "@/components/author-byline";
 
 type PostCardProps = {
   post: BlogPost;
@@ -37,12 +38,7 @@ export function PostCard({ post }: PostCardProps) {
         </p>
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
-          <Link 
-            href={`/u/${post.author.publicId}`} 
-            className="text-sm font-semibold text-stone-700 transition-colors hover:text-orange-700"
-          >
-            {post.author.name}
-          </Link>
+          <AuthorByline author={post.author} size="md" />
           <BlogMeta createdAt={post.createdAt} readTime={post.readTime} showViews={false} className="text-xs" />
         </div>
       </div>

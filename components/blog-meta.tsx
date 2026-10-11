@@ -1,5 +1,5 @@
 import { CalendarDays, Clock3, Eye } from "lucide-react";
-import { formatPublishedDate } from "@/lib/format-date";
+import { formatPublishedDate, formatPublishedDateTime } from "@/lib/format-date";
 
 type BlogMetaProps = {
   createdAt?: string;
@@ -25,7 +25,7 @@ export function BlogMeta({
   return (
     <div className={`flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-stone-500 ${className}`}>
       {showDate && createdAt && (
-        <span className="inline-flex items-center gap-1.5 font-medium" title={`${dateLabel} ${formatPublishedDate(createdAt)}`}>
+        <span className="inline-flex items-center gap-1.5 font-medium" title={`${dateLabel} ${formatPublishedDateTime(createdAt)}`}>
           <CalendarDays aria-hidden="true" className="h-4 w-4 shrink-0" />
           <span className="sr-only">{dateLabel}: </span>
           <time dateTime={createdAt}>{formatPublishedDate(createdAt)}</time>

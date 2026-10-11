@@ -61,7 +61,7 @@ export default async function TopicsPage() {
 
   return (
     <main className="bg-[#f7f5f2]">
-      <section className="border-b border-stone-200 bg-[#fcfbf9] py-14 sm:py-20">
+      <section className="bg-[#fcfbf9] py-14 sm:py-20">
         <div className="page-shell">
           <p className="text-sm font-semibold text-orange-700">Explore OrangeType</p>
           <h1 className="mt-3 max-w-4xl font-display text-5xl font-bold tracking-[-0.04em] text-stone-950 sm:text-7xl">Find the ideas that move you.</h1>

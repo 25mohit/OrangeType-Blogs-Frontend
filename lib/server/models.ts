@@ -94,6 +94,16 @@ const notificationSchema = new Schema({
   isRead: { type: Boolean, default: false }
 }, { timestamps: true });
 
+const blogReportSchema = new Schema({
+  blog: { type: Schema.Types.ObjectId, ref: "Blog", required: true, index: true },
+  reporter: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
+  reason: { type: String, enum: ["spam", "harassment", "misinformation", "copyright", "other"], required: true },
+  details: { type: String, default: "", trim: true, maxlength: 1000 },
+  status: { type: String, enum: ["pending", "reviewed", "dismissed"], default: "pending", index: true }
+}, { timestamps: true });
+
+blogReportSchema.index({ blog: 1, reporter: 1 }, { unique: true });
+
 const processedNewsSchema = new Schema({
   url: { type: String, required: true, unique: true, trim: true },
   title: { type: String, required: true, trim: true },
@@ -117,6 +127,7 @@ export const Blog = mongoose.models.Blog || mongoose.model("Blog", blogSchema);
 export const Category = mongoose.models.Category || mongoose.model("Category", categorySchema);
 export const Comment = mongoose.models.Comment || mongoose.model("Comment", commentSchema);
 export const Notification = mongoose.models.Notification || mongoose.model("Notification", notificationSchema);
+export const BlogReport = mongoose.models.BlogReport || mongoose.model("BlogReport", blogReportSchema);
 export const ProcessedNews = mongoose.models.ProcessedNews || mongoose.model("ProcessedNews", processedNewsSchema);
 export const AiGenerationSummary = mongoose.models.AiGenerationSummary || mongoose.model("AiGenerationSummary", aiGenerationSummarySchema);
 export const RateLimit = mongoose.models.RateLimit || mongoose.model("RateLimit", rateLimitSchema);

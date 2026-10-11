@@ -8,7 +8,7 @@ import { PublicFollowButton } from "@/components/public-follow-button";
 import PublicProfileBlogs from "@/components/public-profile-blogs";
 import { SocialBrandIcon, type SocialNetwork } from "@/components/social-brand-icon";
 import { Suspense } from "react";
-import { formatPublishedDate } from "@/lib/format-date";
+import { formatPublishedDate, formatPublishedDateTime } from "@/lib/format-date";
 import { Avatar } from "@/components/avatar";
 
 const socialNetworks: Array<{ key: SocialNetwork; label: string }> = [
@@ -88,7 +88,7 @@ export default async function PublicProfilePage({
               {profile.user.bio || "This writer hasn't added a public bio yet."}
             </p>
             <p className="mt-3 text-sm font-medium text-stone-500">
-              Writing since <time dateTime={profile.user.createdAt}>{formatPublishedDate(profile.user.createdAt)}</time>
+              Writing since <time dateTime={profile.user.createdAt} title={`Writing since ${formatPublishedDateTime(profile.user.createdAt)}`}>{formatPublishedDate(profile.user.createdAt)}</time>
             </p>
             {profile.user.socialLinks && (
               <div className="mt-6 flex flex-wrap items-center gap-4">

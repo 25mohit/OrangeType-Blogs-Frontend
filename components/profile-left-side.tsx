@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight, Settings2 } from "lucide-react";
 import type { ProfileResponse } from "@/lib/types";
 import { SocialBrandIcon, type SocialNetwork } from "@/components/social-brand-icon";
-import { formatPublishedDate } from "@/lib/format-date";
+import { formatPublishedDate, formatPublishedDateTime } from "@/lib/format-date";
 import { Avatar } from "@/components/avatar";
 
 interface ProfileLeftSideProps {
@@ -48,7 +48,7 @@ export default function ProfileLeftSide({ data }: ProfileLeftSideProps) {
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3 text-sm text-stone-400">
               <span>blogs.orangetype.in/u/{data.user.publicId}</span>
               <span>
-                Writing since <time dateTime={data.user.createdAt}>{formatPublishedDate(data.user.createdAt)}</time>
+                Writing since <time dateTime={data.user.createdAt} title={`Writing since ${formatPublishedDateTime(data.user.createdAt)}`}>{formatPublishedDate(data.user.createdAt)}</time>
               </span>
               {socialItems.length > 0 && (
                 <span className="flex items-center gap-3">
