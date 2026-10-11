@@ -27,6 +27,8 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
   const [title, setTitle] = useState("");
   const [excerpt, setExcerpt] = useState("");
   const [coverImage, setCoverImage] = useState("");
+  const [coverImageCredit, setCoverImageCredit] = useState("");
+  const [coverImageCreditUrl, setCoverImageCreditUrl] = useState("");
   const [tagsInput, setTagsInput] = useState("");
   const [currentSlug, setCurrentSlug] = useState(slug);
 
@@ -65,6 +67,8 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
         setContent(post.content || "");
         setSelectedCategory(post.category || "");
         setCoverImage(post.coverImage || "");
+        setCoverImageCredit(post.coverImageCredit || "");
+        setCoverImageCreditUrl(post.coverImageCreditUrl || "");
         setTagsInput((post.tags || []).join(", "));
         setCurrentSlug(post.slug || slug);
       } catch (error) {
@@ -121,6 +125,8 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
         content,
         category: selectedCategory,
         coverImage: coverImage.trim(),
+        coverImageCredit: coverImageCredit.trim(),
+        coverImageCreditUrl: coverImageCreditUrl.trim(),
         tags: tagsInput
           .split(/[,\s]+/) // split by comma OR any whitespace
           .map((tag) => tag.replace(/^#/, "").trim()) // remove starting #
@@ -218,6 +224,19 @@ export function WritePageClient({ mode = "create", slug = "" }: WritePageClientP
                     <span className="mb-2 block text-sm font-semibold text-stone-800">Cover image URL</span>
                     <input name="coverImage" value={coverImage} onChange={(event) => setCoverImage(event.target.value)} placeholder="https://…" className="field-control w-full px-4 py-3" />
                   </label>
+                </div>
+                <div>
+                  <div className="grid gap-5 md:grid-cols-2">
+                    <label className="block">
+                      <span className="mb-2 block text-sm font-semibold text-stone-800">Cover image creator <span className="font-normal text-stone-400">(optional)</span></span>
+                      <input name="coverImageCredit" value={coverImageCredit} maxLength={100} onChange={(event) => setCoverImageCredit(event.target.value)} placeholder="Photographer or creator name" className="field-control w-full px-4 py-3" />
+                    </label>
+                    <label className="block">
+                      <span className="mb-2 block text-sm font-semibold text-stone-800">Creator credit URL <span className="font-normal text-stone-400">(optional)</span></span>
+                      <input name="coverImageCreditUrl" value={coverImageCreditUrl} onChange={(event) => setCoverImageCreditUrl(event.target.value)} placeholder="https://…" className="field-control w-full px-4 py-3" />
+                    </label>
+                  </div>
+                  <p className="mt-2 text-xs leading-5 text-stone-500">This credits the cover image creator, not the blog author. Leave both fields empty when you own the image. Unsplash image URLs require the photographer name and their Unsplash profile URL.</p>
                 </div>
                 <label className="block">
                   <span className="mb-2 block text-sm font-semibold text-stone-800">Tags</span>

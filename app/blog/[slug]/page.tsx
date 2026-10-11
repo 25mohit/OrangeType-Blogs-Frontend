@@ -5,6 +5,7 @@ import { BlogActions } from "@/components/blog-actions";
 import { getPostBySlug } from "@/lib/api";
 import { getFallbackPostCoverImage, getPostCoverImage } from "@/lib/post-cover";
 import { PostCoverImage } from "@/components/post-cover-image";
+import { CoverImageAttribution } from "@/components/cover-image-attribution";
 import { absoluteAssetUrl } from "@/lib/seo-metadata";
 import { isProductionSeo } from "@/lib/seo-environment";
 import { getSiteUrl } from "@/lib/site-url";
@@ -127,25 +128,16 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
                 className="object-cover"
               />
             </div>
-            {post.coverImageCredit && (
-              <p className="mt-2 text-right text-xs text-stone-500">
-                Photo by{" "}
-                <a className="underline hover:text-stone-800" href={post.coverImageCreditUrl || "https://unsplash.com"} target="_blank" rel="noopener noreferrer">
-                  {post.coverImageCredit}
-                </a>{" "}
-                on{" "}
-                <a className="underline hover:text-stone-800" href="https://unsplash.com/?utm_source=orangetype_blogs&utm_medium=referral" target="_blank" rel="noopener noreferrer">
-                  Unsplash
-                </a>
-              </p>
-            )}
+            <CoverImageAttribution imageUrl={post.coverImage} credit={post.coverImageCredit} creditUrl={post.coverImageCreditUrl} />
           </div>
-          <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
+          <div className="mx-auto w-full max-w-5xl px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
             <BlogActions
               slug={post.slug}
               initialLikesCount={post.likesCount || 0}
               initialFavoritesCount={post.favoritesCount || 0}
             />
+          </div>
+          <div className="mx-auto w-full max-w-4xl px-4 pb-8 sm:px-6 sm:pb-12">
             <div
               className="blog-rich-content mt-10 max-w-none font-display text-lg leading-8 ql-editor"
               dangerouslySetInnerHTML={{ __html: post.content }}

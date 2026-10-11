@@ -70,6 +70,24 @@ function siteUrl() {
   return (process.env.NEXT_PUBLIC_SITE_URL || process.env.CLIENT_URL || "http://localhost:3000").replace(/\/$/, "");
 }
 
+function isUnsplashUrl(value: string) {
+  if (!value) return false;
+  const hostname = new URL(value).hostname.toLowerCase();
+  return hostname === "unsplash.com" || hostname.endsWith(".unsplash.com");
+}
+
+function coverImageFields(input: JsonRecord) {
+  const coverImage = safeHttpUrl(input.coverImage, true);
+  if (!coverImage) return { coverImage: "", coverImageCredit: "", coverImageCreditUrl: "" };
+
+  const coverImageCredit = cleanText(input.coverImageCredit, 100);
+  const coverImageCreditUrl = coverImageCredit ? safeHttpUrl(input.coverImageCreditUrl, true) : "";
+  if (isUnsplashUrl(coverImage) && (!coverImageCredit || !coverImageCreditUrl || !isUnsplashUrl(coverImageCreditUrl))) {
+    throw new ApiError(400, "Unsplash cover images require the photographer name and their Unsplash profile URL");
+  }
+  return { coverImage, coverImageCredit, coverImageCreditUrl };
+}
+
 async function sendNotificationEmail(options: NotificationEmailOptions) {
   try {
     const recipient = await User.findById(options.recipientId).select("name email");
@@ -393,9 +411,10 @@ async function createBlog(request: Request) {
   const categoryValue = cleanText(input.category, 80);
   const category = await Category.findOne({ $or: [{ name: categoryValue }, { slug: slugify(categoryValue) }] });
   if (!category) throw new ApiError(400, "Please choose a valid category");
+  const cover = coverImageFields(input);
   const blog = await Blog.create({
     title, slug: await uniqueSlug(title), excerpt, content, category: category.name,
-    coverImage: safeHttpUrl(input.coverImage, true),
+    ...cover,
     tags: Array.isArray(input.tags) ? input.tags.map((tag: unknown) => cleanText(tag, 40)).filter(Boolean).slice(0, 10) : [],
     featured: false, status: "draft", author: user._id
   });
@@ -412,6 +431,7 @@ async function updateBlog(request: Request, slug: string) {
   const categoryValue = cleanText(input.category, 80);
   const category = await Category.findOne({ $or: [{ name: categoryValue }, { slug: slugify(categoryValue) }] });
   if (!category) throw new ApiError(400, "Please choose a valid category");
+  const cover = coverImageFields(input);
   const blog = await Blog.findOne({ slug, author: user._id });
   if (!blog) throw new ApiError(404, "Blog not found");
   blog.title = title;
@@ -419,7 +439,9 @@ async function updateBlog(request: Request, slug: string) {
   blog.excerpt = excerpt;
   blog.content = content;
   blog.category = category.name;
-  blog.coverImage = safeHttpUrl(input.coverImage, true);
+  blog.coverImage = cover.coverImage;
+  blog.coverImageCredit = cover.coverImageCredit;
+  blog.coverImageCreditUrl = cover.coverImageCreditUrl;
   blog.tags = Array.isArray(input.tags) ? input.tags.map((tag: unknown) => cleanText(tag, 40)).filter(Boolean).slice(0, 10) : [];
   blog.editedAt = new Date();
   await blog.save();
@@ -478,7 +500,7 @@ export async function publishDueScheduledBlogs() {
     blog.scheduledFor = null;
     blog.status = "published";
     await blog.save();
-    const author = await User.findById(blog.author).select("name email");
+    const author = blog.aiGenerated ? null : await User.findById(blog.author).select("name email");
     if (author?.email) {
       const blogUrl = `${siteUrl()}/blog/${blog.slug}`;
       await sendEmail({
@@ -976,11 +998,11 @@ async function newsPublisher(request: Request) {
     if (!generationKey) throw new ApiError(400, "generationKey is required");
     const run = await generateDailyNewsCategory(generationKey);
     if (run.result.status === "failed") throw new ApiError(502, `AI generation failed for ${generationKey}: ${run.result.error}`);
-    return json({ message: run.result.status === "generated" ? `Published ${generationKey}` : `Skipped ${generationKey}`, run }, run.result.status === "generated" ? 201 : 200);
+    return json({ message: run.result.status === "generated" ? `Generated and scheduled ${generationKey}` : `Skipped ${generationKey}`, run }, run.result.status === "generated" ? 201 : 200);
   }
   const run = await generateDailyNewsBlogs();
   if (run.totals.failed > 0) throw new ApiError(502, `AI generation completed with ${run.totals.failed} failed categor${run.totals.failed === 1 ? "y" : "ies"}; the scheduler should retry`);
-  return json({ message: `AI generation completed: ${run.totals.generated} published, ${run.totals.skipped} skipped`, run }, run.totals.generated ? 201 : 200);
+  return json({ message: `AI generation completed: ${run.totals.generated} scheduled, ${run.totals.skipped} skipped`, run }, run.totals.generated ? 201 : 200);
 }
 
 export async function handleApiRequest(request: Request, segments: string[]) {

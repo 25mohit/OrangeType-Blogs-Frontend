@@ -60,9 +60,9 @@ sam deploy --guided
 1. Create a draft and schedule it two or three minutes ahead.
 2. Check the `orangetype-scheduled-publisher` Lambda logs in CloudWatch.
 3. Confirm the post becomes published within roughly one minute after `scheduledFor`.
-4. Configure `GEMINI_API_KEY`, `AI_USER_1_UUID`, `AI_USER_2_UUID`, and `AI_USER_3_UUID` in Amplify. Each user variable must contain a different existing MongoDB user `_id`. Optional category and taste overrides are documented in `.env.example`.
+4. Configure `GEMINI_API_KEY`, `AI_USER_1_UUID`, `AI_USER_2_UUID`, and `AI_USER_3_UUID` in Amplify. Each user variable must contain a different existing MongoDB user `_id`. Configure `AI_PUBLISH_WINDOW_START_UTC` and `AI_PUBLISH_WINDOW_END_UTC` when the default 06:30–17:30 UTC publication window is not suitable. Optional category and taste overrides are documented in `.env.example`.
 5. Redeploy the SAM stack so the news Lambda receives the 15-minute batch timeout, then invoke the `orangetype-generate-news` schedule once from the EventBridge console.
-6. Confirm `/api/health` reports `aiNews: "multi-author-configured"`, verify one new post per category plus two OrangeType and three SEONova brand-focused posts, and confirm that only user 1 receives the daily summary email. With the default category assignments, a complete run publishes 18 posts.
+6. Confirm `/api/health` reports `aiNews: "multi-author-configured"`, verify one scheduled post per category plus two OrangeType and three SEONova brand-focused posts, and confirm that only user 1 receives the daily summary email. With the default category assignments, a complete run schedules 18 posts at distributed random times.
 7. Configure AWS Budget alerts at small thresholds such as USD 1 and USD 5. The default run makes 18 initial Gemini requests per day, with at most one additional request for any draft that fails the length or structure checks. Review Gemini, Unsplash, and AWS usage after enabling it.
 
 ## 5. Retire Express
