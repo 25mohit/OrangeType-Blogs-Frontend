@@ -1,4 +1,5 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import crypto from "crypto";
 import mongoose from "mongoose";
 import { AiGenerationSummary, Blog, Category, ProcessedNews, User } from "@/lib/server/models";
 import { ensureDefaultCategories, uniqueSlug } from "@/lib/server/content";
@@ -35,9 +36,10 @@ type AuthorBlueprint = {
   editorialTaste: string;
 };
 type ResolvedAuthor = AuthorBlueprint & { id: string; name: string; email: string; categories: string[]; taste: string };
-type GenerationAssignment = { key: string; author: ResolvedAuthor; categorySlug: string; campaign?: BrandCampaign };
+type GenerationAssignment = { key: string; author: ResolvedAuthor; categorySlug: string; campaign?: BrandCampaign; scheduledFor: Date };
+type PendingGenerationAssignment = Omit<GenerationAssignment, "scheduledFor">;
 type GenerationResult =
-  | { status: "generated"; generationKey: string; category: string; categorySlug: string; authorId: string; authorName: string; blog: { id: string; title: string; slug: string } }
+  | { status: "generated"; generationKey: string; category: string; categorySlug: string; authorId: string; authorName: string; blog: { id: string; title: string; slug: string; scheduledFor: string } }
   | { status: "skipped"; generationKey: string; category: string; categorySlug: string; authorId: string; authorName: string; reason: string }
   | { status: "failed"; generationKey: string; category: string; categorySlug: string; authorId: string; authorName: string; error: string };
 
@@ -143,6 +145,42 @@ const authorBlueprints: AuthorBlueprint[] = [
 ];
 
 const legacyTopicSlugs = ["technology-ai", "programming-development", "design-creativity", "business-startups", "career-productivity", "science-future", "typing-keyboards"];
+const DEFAULT_PUBLISH_WINDOW_START_UTC = "06:30";
+const DEFAULT_PUBLISH_WINDOW_END_UTC = "17:30";
+
+function utcWindowTime(dateKey: string, value: string, variableName: string) {
+  if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)) {
+    throw new ApiError(503, `${variableName} must use 24-hour UTC time in HH:mm format`);
+  }
+  const timestamp = new Date(`${dateKey}T${value}:00.000Z`);
+  if (Number.isNaN(timestamp.getTime())) throw new ApiError(503, `${variableName} is invalid`);
+  return timestamp;
+}
+
+function deterministicFraction(seed: string) {
+  const value = crypto.createHash("sha256").update(seed).digest().readUInt32BE(0);
+  return value / 0x1_0000_0000;
+}
+
+function assignRandomPublishTimes(dateKey: string, assignments: PendingGenerationAssignment[]): GenerationAssignment[] {
+  if (!assignments.length) return [];
+  const startValue = process.env.AI_PUBLISH_WINDOW_START_UTC?.trim() || DEFAULT_PUBLISH_WINDOW_START_UTC;
+  const endValue = process.env.AI_PUBLISH_WINDOW_END_UTC?.trim() || DEFAULT_PUBLISH_WINDOW_END_UTC;
+  const start = utcWindowTime(dateKey, startValue, "AI_PUBLISH_WINDOW_START_UTC");
+  const end = utcWindowTime(dateKey, endValue, "AI_PUBLISH_WINDOW_END_UTC");
+  if (end <= start) throw new ApiError(503, "AI_PUBLISH_WINDOW_END_UTC must be later than AI_PUBLISH_WINDOW_START_UTC");
+
+  const randomizedOrder = [...assignments].sort((left, right) =>
+    deterministicFraction(`${dateKey}:order:${left.key}`) - deterministicFraction(`${dateKey}:order:${right.key}`)
+  );
+  const slotDuration = (end.getTime() - start.getTime()) / randomizedOrder.length;
+
+  return randomizedOrder.map((assignment, index) => {
+    const positionWithinSlot = 0.2 + deterministicFraction(`${dateKey}:time:${assignment.key}`) * 0.6;
+    const scheduledFor = new Date(start.getTime() + slotDuration * (index + positionWithinSlot));
+    return { ...assignment, scheduledFor };
+  });
+}
 
 function decodeXml(value: string) {
   return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/&amp;/g, "&").replace(/&quot;/g, "\"").replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
@@ -334,7 +372,7 @@ async function reserveNewsItem(query: string) {
   return null;
 }
 
-async function generateCategoryBlog(author: ResolvedAuthor, categorySlug: string, dateKey: string, campaign?: BrandCampaign): Promise<GenerationResult> {
+async function generateCategoryBlog(author: ResolvedAuthor, categorySlug: string, dateKey: string, scheduledFor: Date, campaign?: BrandCampaign): Promise<GenerationResult> {
   const category = await Category.findOne({ slug: categorySlug }).select("name slug");
   if (!category) throw new Error(`Category ${categorySlug} is not configured`);
   const generationKey = campaign?.key || categorySlug;
@@ -456,11 +494,11 @@ OUTPUT
       coverImageCredit: coverPhoto.photographer,
       coverImageCreditUrl: coverPhoto.photographerUrl,
       tags: Array.isArray(parsed.tags) ? parsed.tags.map((tag: unknown) => cleanText(tag, 40).toLowerCase()).filter(Boolean).slice(0, 5) : [],
-      author: author.id, status: "published", publishedAt: new Date(), aiGenerated: true, sourceUrl: item.link, sourceTitle: item.title, aiRunKey: runKey,
+      author: author.id, status: "scheduled", scheduledFor, publishedAt: null, aiGenerated: true, sourceUrl: item.link, sourceTitle: item.title, aiRunKey: runKey,
     });
     await trackUnsplashDownload(coverPhoto.downloadLocation).catch((error) => console.warn("Unsplash download tracking failed", error));
     published = true;
-    return { status: "generated", generationKey, category: category.name, categorySlug, authorId: author.id, authorName: author.name, blog: { id: String(blog._id), title: blog.title, slug: blog.slug } };
+    return { status: "generated", generationKey, category: category.name, categorySlug, authorId: author.id, authorName: author.name, blog: { id: String(blog._id), title: blog.title, slug: blog.slug, scheduledFor: scheduledFor.toISOString() } };
   } catch (error: any) {
     if (error?.code === 11000 && error?.keyPattern?.aiRunKey) return { status: "skipped", generationKey, category: category.name, categorySlug, authorId: author.id, authorName: author.name, reason: "Already generated today" };
     throw error;
@@ -483,7 +521,7 @@ async function runWithConcurrency<T, R>(items: T[], concurrency: number, worker:
 
 async function sendPrimaryAuthorSummary(primary: ResolvedAuthor, expectedGenerationKeys: string[], dateKey: string) {
   if (!primary.email) return { delivered: false, reason: "primary-author-has-no-email" };
-  const dailyBlogs = await Blog.find({ aiRunKey: { $regex: `^${dateKey}:` } }).select("title slug category aiRunKey").sort({ category: 1 });
+  const dailyBlogs = await Blog.find({ aiRunKey: { $regex: `^${dateKey}:` } }).select("title slug category aiRunKey scheduledFor").sort({ scheduledFor: 1 });
   const completedGenerationKeys = new Set(dailyBlogs.map((blog: any) => String(blog.aiRunKey || "").slice(dateKey.length + 1)));
   const missingGenerationKeys = expectedGenerationKeys.filter((generationKey) => !completedGenerationKeys.has(generationKey));
   if (missingGenerationKeys.length) return { delivered: false, reason: "generation-incomplete", missingCategories: missingGenerationKeys };
@@ -494,13 +532,13 @@ async function sendPrimaryAuthorSummary(primary: ResolvedAuthor, expectedGenerat
     throw error;
   }
   const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.CLIENT_URL || "http://localhost:3000").replace(/\/$/, "");
-  const lines = dailyBlogs.map((blog: any) => `- ${blog.category}: ${blog.title} (${baseUrl}/blog/${blog.slug})`);
+  const lines = dailyBlogs.map((blog: any) => `- ${blog.category}: ${blog.title} - ${new Date(blog.scheduledFor).toISOString()} (${baseUrl}/blog/${blog.slug})`);
   try {
     const delivery = await sendEmail({
       to: primary.email,
-      subject: `AI publishing summary: ${dailyBlogs.length} published on ${dateKey}`,
-      text: ["OrangeType daily AI publishing completed.", `Published: ${dailyBlogs.length}`, "", ...lines].join("\n"),
-      html: buildEventEmail({ title: "Daily AI publishing complete", greetingName: primary.name, intro: `OrangeType completed today's multi-author generation run. ${dailyBlogs.length} articles were published successfully.`, highlightLabel: "Daily result", highlightValue: `${dailyBlogs.length} published across ${new Set(dailyBlogs.map((blog: any) => blog.category)).size} categories`, ctaLabel: "View latest stories", ctaUrl: `${baseUrl}/latest-posts`, secondary: "This summary is sent only to the primary AI author account." }),
+      subject: `AI generation summary: ${dailyBlogs.length} scheduled on ${dateKey}`,
+      text: ["OrangeType daily AI generation completed.", `Scheduled: ${dailyBlogs.length}`, "", ...lines].join("\n"),
+      html: buildEventEmail({ title: "Daily AI generation complete", greetingName: primary.name, intro: `OrangeType generated ${dailyBlogs.length} articles and distributed their publication times across today's configured window.`, highlightLabel: "Daily result", highlightValue: `${dailyBlogs.length} scheduled across ${new Set(dailyBlogs.map((blog: any) => blog.category)).size} categories`, ctaLabel: "Open OrangeType Blogs", ctaUrl: baseUrl, secondary: "Articles become public individually when their scheduled publication times arrive. This summary is sent only to the primary AI author account." }),
     });
     if (!delivery.delivered) {
       await AiGenerationSummary.deleteOne({ dateKey });
@@ -520,24 +558,30 @@ async function prepareDailyNewsRun() {
   await ensureDefaultCategories();
   const { authors, mode } = await resolveAuthors();
   const dateKey = new Date().toISOString().slice(0, 10);
-  const categoryAssignments: GenerationAssignment[] = Array.from({ length: Math.max(...authors.map((author) => author.categories.length)) }, (_, categoryIndex) =>
+  const categoryAssignments: PendingGenerationAssignment[] = Array.from({ length: Math.max(...authors.map((author) => author.categories.length)) }, (_, categoryIndex) =>
     authors.map((author) => author.categories[categoryIndex] ? { key: author.categories[categoryIndex], author, categorySlug: author.categories[categoryIndex] } : null)
-  ).flat().filter((assignment): assignment is GenerationAssignment => Boolean(assignment));
+  ).flat().filter((assignment): assignment is PendingGenerationAssignment => Boolean(assignment));
   const dayNumber = Math.floor(Date.parse(`${dateKey}T00:00:00.000Z`) / 86_400_000);
-  const campaignAssignments: GenerationAssignment[] = mode === "multi-author" ? brandCampaigns.map((campaign, index) => ({
+  const campaignAssignments: PendingGenerationAssignment[] = mode === "multi-author" ? brandCampaigns.map((campaign, index) => ({
     key: campaign.key,
     author: authors[(dayNumber + index) % authors.length],
     categorySlug: campaign.categorySlug,
     campaign,
   })) : [];
-  const assignments = [...categoryAssignments, ...campaignAssignments];
+  const assignments = assignRandomPublishTimes(dateKey, [...categoryAssignments, ...campaignAssignments]);
   return { authors, mode, dateKey, assignments };
 }
 
 export async function getDailyNewsPlan() {
   const { mode, dateKey, assignments } = await prepareDailyNewsRun();
   const generationKeys = assignments.map(({ key }) => key);
-  return { date: dateKey, mode, jobs: generationKeys, categories: generationKeys };
+  return {
+    date: dateKey,
+    mode,
+    jobs: generationKeys,
+    categories: generationKeys,
+    publicationSchedule: assignments.map(({ key, scheduledFor }) => ({ generationKey: key, scheduledFor: scheduledFor.toISOString() }))
+  };
 }
 
 export async function generateDailyNewsCategory(generationKey: string) {
@@ -546,7 +590,7 @@ export async function generateDailyNewsCategory(generationKey: string) {
   if (!assignment) throw new ApiError(400, `Generation job ${generationKey} is not assigned to an AI author`);
   let result: GenerationResult;
   try {
-    result = await generateCategoryBlog(assignment.author, assignment.categorySlug, dateKey, assignment.campaign);
+    result = await generateCategoryBlog(assignment.author, assignment.categorySlug, dateKey, assignment.scheduledFor, assignment.campaign);
   } catch (error) {
     console.error("AI generation job failed", { author: assignment.author.key, generationKey, categorySlug: assignment.categorySlug, error });
     result = { status: "failed", generationKey, category: assignment.categorySlug, categorySlug: assignment.categorySlug, authorId: assignment.author.id, authorName: assignment.author.name, error: error instanceof Error ? error.message : "Unknown generation error" };
@@ -566,9 +610,9 @@ export async function finalizeDailyNewsGeneration() {
 
 export async function generateDailyNewsBlogs() {
   const { authors, mode, dateKey, assignments } = await prepareDailyNewsRun();
-  const results = await runWithConcurrency(assignments, 2, async ({ key, author, categorySlug, campaign }): Promise<GenerationResult> => {
+  const results = await runWithConcurrency(assignments, 2, async ({ key, author, categorySlug, campaign, scheduledFor }): Promise<GenerationResult> => {
     try {
-      return await generateCategoryBlog(author, categorySlug, dateKey, campaign);
+      return await generateCategoryBlog(author, categorySlug, dateKey, scheduledFor, campaign);
     } catch (error) {
       console.error("AI generation job failed", { author: author.key, generationKey: key, categorySlug, error });
       return { status: "failed", generationKey: key, category: categorySlug, categorySlug, authorId: author.id, authorName: author.name, error: error instanceof Error ? error.message : "Unknown generation error" };

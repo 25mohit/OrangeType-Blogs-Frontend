@@ -226,6 +226,8 @@ export async function createPost(
     content: string;
     category: string;
     coverImage: string;
+    coverImageCredit: string;
+    coverImageCreditUrl: string;
     tags: string[];
   },
   token: string
@@ -250,6 +252,8 @@ export async function updatePost(
     content: string;
     category: string;
     coverImage: string;
+    coverImageCredit: string;
+    coverImageCreditUrl: string;
     tags: string[];
   },
   token: string
