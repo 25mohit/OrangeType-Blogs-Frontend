@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, CalendarDays, Clock3 } from "lucide-react";
 import type { BlogPost } from "@/lib/types";
-import { formatPublishedDate } from "@/lib/format-date";
+import { formatPublishedDate, formatPublishedDateTime } from "@/lib/format-date";
 import { getFallbackPostCoverImage, getPostCoverImage } from "@/lib/post-cover";
 import { PostCoverImage } from "@/components/post-cover-image";
 import { Avatar } from "@/components/avatar";
@@ -66,7 +66,10 @@ export function Hero({ leadPost, storyCount, writerCount }: HeroProps) {
                     <span className="text-sm">{leadPost.author.name}</span>
                   </Link>
                   <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-stone-500">
-                    <span className="inline-flex items-center gap-1.5"><CalendarDays aria-hidden="true" className="h-4 w-4" />{formatPublishedDate(leadPost.createdAt)}</span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <CalendarDays aria-hidden="true" className="h-4 w-4" />
+                      <time dateTime={leadPost.createdAt} title={`Published ${formatPublishedDateTime(leadPost.createdAt)}`}>{formatPublishedDate(leadPost.createdAt)}</time>
+                    </span>
                     <span className="inline-flex items-center gap-1.5"><Clock3 aria-hidden="true" className="h-4 w-4" />{leadPost.readTime}</span>
                   </div>
                 </div>

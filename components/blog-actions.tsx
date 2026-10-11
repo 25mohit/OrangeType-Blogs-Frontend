@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Heart, Link2, Share2, Star } from "lucide-react";
-import { getBlogReactions, toggleBlogFavorite, toggleBlogLike, type BlogReactionState } from "@/lib/api";
+import { getBlogReactions, reportBlog, toggleBlogFavorite, toggleBlogLike, type BlogReactionState } from "@/lib/api";
 import { useToast } from "@/components/toast-provider";
+import { ReportBlogDialog } from "@/components/report-blog-dialog";
 
 type BlogActionsProps = {
   slug: string;
@@ -12,7 +13,7 @@ type BlogActionsProps = {
 };
 
 const baseButtonClass =
-  "inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm max-sm:text-xs max-sm:gap-1 max-sm:px-3 font-semibold transition-colors disabled:pointer-events-none disabled:opacity-60";
+  "inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-stone-500 transition-colors hover:text-stone-950 disabled:pointer-events-none disabled:opacity-50 max-sm:text-xs";
 
 function getBlogUrl(slug: string) {
   if (typeof window === "undefined") {
@@ -33,6 +34,8 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
   const toast = useToast();
   const [isLiking, setIsLiking] = useState(false);
   const [isFavoriting, setIsFavoriting] = useState(false);
+  const [isReportOpen, setIsReportOpen] = useState(false);
+  const [isReporting, setIsReporting] = useState(false);
   const likeLockRef = useRef(false);
   const favoriteLockRef = useRef(false);
 
@@ -155,55 +158,78 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
     await handleCopyLink();
   }
 
+  function openReportDialog() {
+    const token = window.localStorage.getItem("orangetype_token");
+    if (!token) {
+      toast.info("Please sign in to report this blog.");
+      return;
+    }
+    if (reactionState.canReact === false) {
+      toast.info("You cannot report your own blog.");
+      return;
+    }
+    setIsReportOpen(true);
+  }
+
+  async function handleReport(reason: string, details: string) {
+    const token = window.localStorage.getItem("orangetype_token");
+    if (!token || isReporting) return;
+    setIsReporting(true);
+    try {
+      const result = await reportBlog(slug, token, { reason, details });
+      setIsReportOpen(false);
+      toast.success(result.message || "Report submitted.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unable to submit the report.");
+    } finally {
+      setIsReporting(false);
+    }
+  }
+
   return (
     <div className="mt-6">
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex items-start justify-between gap-6">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+          <button
+            type="button"
+            onClick={handleLike}
+            disabled={!reactionState.canReact || isLiking}
+            aria-label={reactionState.canReact ? "Like this blog" : "Like count"}
+            title={reactionState.canReact ? undefined : "Authors cannot like their own blog"}
+            className={`${baseButtonClass} ${reactionState.isLiked ? "text-stone-950" : ""} ${!reactionState.canReact ? "cursor-default" : ""}`}
+          >
+            <Heart className={`h-4 w-4 shrink-0 ${reactionState.isLiked ? "fill-current" : ""}`} />
+            {isLiking ? "Updating..." : likeLabel}
+          </button>
+          <button
+            type="button"
+            onClick={handleFavorite}
+            disabled={!reactionState.canReact || isFavoriting}
+            aria-label={reactionState.canReact ? "Favorite this blog" : "Favorite count"}
+            title={reactionState.canReact ? undefined : "Authors cannot favorite their own blog"}
+            className={`${baseButtonClass} ${reactionState.isFavorited ? "text-stone-950" : ""} ${!reactionState.canReact ? "cursor-default" : ""}`}
+          >
+            <Star className={`h-4 w-4 shrink-0 ${reactionState.isFavorited ? "fill-current" : ""}`} />
+            {isFavoriting ? "Updating..." : favoriteLabel}
+          </button>
+          <button type="button" onClick={handleCopyLink} className={baseButtonClass}>
+            <Link2 className="h-4 w-4 shrink-0" />
+            Copy Link
+          </button>
+          <button type="button" onClick={handleShare} className={baseButtonClass}>
+            <Share2 className="h-4 w-4 shrink-0" />
+            Share
+          </button>
+        </div>
         <button
           type="button"
-          onClick={handleLike}
-          disabled={!reactionState.canReact || isLiking}
-          aria-label={reactionState.canReact ? "Like this blog" : "Like count"}
-          title={reactionState.canReact ? undefined : "Authors cannot like their own blog"}
-          className={`${baseButtonClass} ${reactionState.isLiked
-            ? "bg-rose-100 text-rose-800"
-            : "bg-rose-50 text-rose-700 hover:bg-rose-100 hover:text-rose-800"
-            } ${!reactionState.canReact ? "cursor-default opacity-80 hover:bg-rose-50 hover:text-rose-700" : ""}`}
+          onClick={openReportDialog}
+          className={`${baseButtonClass} shrink-0 text-stone-400 hover:text-rose-700`}
         >
-          <Heart className={`h-4 w-4 max-sm:h-3 max-sm:w-3 ${reactionState.isLiked ? "fill-current" : ""}`} />
-          {isLiking ? "Updating..." : likeLabel}
-        </button>
-        <button
-          type="button"
-          onClick={handleFavorite}
-          disabled={!reactionState.canReact || isFavoriting}
-          aria-label={reactionState.canReact ? "Favorite this blog" : "Favorite count"}
-          title={reactionState.canReact ? undefined : "Authors cannot favorite their own blog"}
-          className={`${baseButtonClass} ${reactionState.isFavorited
-            ? "bg-amber-100 text-amber-900"
-            : "bg-amber-50 text-amber-800 hover:bg-amber-100 hover:text-amber-900"
-            } ${!reactionState.canReact ? "cursor-default opacity-80 hover:bg-amber-50 hover:text-amber-800" : ""}`}
-        >
-          <Star className={`h-4 w-4 max-sm:h-3 max-sm:w-3 ${reactionState.isFavorited ? "fill-current" : ""}`} />
-          {isFavoriting ? "Updating..." : favoriteLabel}
-        </button>
-
-        <button
-          type="button"
-          onClick={handleShare}
-          className={`${baseButtonClass} bg-sky-50 text-sky-800 hover:bg-sky-100 hover:text-sky-900`}
-        >
-          <Share2 className="h-4 w-4 max-sm:h-3 max-sm:w-3" />
-          Share
-        </button>
-        <button
-          type="button"
-          onClick={handleCopyLink}
-          className={`${baseButtonClass} bg-violet-50 text-violet-800 hover:bg-violet-100 hover:text-violet-900`}
-        >
-          <Link2 className="h-4 w-4 max-sm:h-3 max-sm:w-3" />
-          Copy Link
+          Report
         </button>
       </div>
+      <ReportBlogDialog open={isReportOpen} isSubmitting={isReporting} onClose={() => setIsReportOpen(false)} onSubmit={handleReport} />
     </div>
   );
 }

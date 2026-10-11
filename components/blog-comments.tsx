@@ -223,8 +223,6 @@ function CommentItem({
 export function BlogComments({ slug }: BlogCommentsProps) {
   const [comments, setComments] = useState<BlogComment[]>([]);
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(30);
-  const [totalComments, setTotalComments] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [sortOrder, setSortOrder] = useState<CommentSort>("newest");
   const toast = useToast();
@@ -240,13 +238,11 @@ export function BlogComments({ slug }: BlogCommentsProps) {
 
   const loadComments = useCallback(async (nextPage: number) => {
     const token = window.localStorage.getItem("orangetype_token");
-    const result = await getComments(slug, nextPage, pageSize, sortOrder, token);
+    const result = await getComments(slug, nextPage, 30, sortOrder, token);
     setComments(result.comments);
     setPage(result.page);
-    setPageSize(result.limit);
-    setTotalComments(result.total);
     setTotalPages(result.totalPages);
-  }, [pageSize, slug, sortOrder]);
+  }, [slug, sortOrder]);
 
   useEffect(() => {
     loadComments(1);
@@ -264,12 +260,6 @@ export function BlogComments({ slug }: BlogCommentsProps) {
   }, [comments]);
 
   const hasComments = useMemo(() => comments.length > 0, [comments]);
-
-  function selectCommentPageSize(nextPageSize: number) {
-    setPageSize(nextPageSize);
-    setPage(1);
-    setActiveReplyId(null);
-  }
 
   async function handleCommentSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -430,11 +420,7 @@ export function BlogComments({ slug }: BlogCommentsProps) {
         <PaginationControls
           currentPage={page}
           totalPages={totalPages}
-          pageSize={pageSize}
-          totalItems={totalComments}
-          pageSizeOptions={[10, 20, 30]}
           onPageChange={loadComments}
-          onPageSizeChange={selectCommentPageSize}
           className="mt-10"
         />
       </div>

@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { getAllAuthors } from "@/lib/api";
 import { SectionHeading } from "@/components/section-heading";
 import { buildPageMetadata } from "@/lib/seo-metadata";
-import { formatPublishedDate } from "@/lib/format-date";
+import { formatPublishedDate, formatPublishedDateTime } from "@/lib/format-date";
 import { Avatar } from "@/components/avatar";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -42,7 +42,7 @@ export default async function AuthorsPage() {
                       {meta.length > 0 && <p className="mt-4 text-xs font-medium text-stone-500">{meta.join(" · ")}</p>}
                       {author.createdAt && (
                         <p className="mt-1 text-xs text-stone-400">
-                          Writing since <time dateTime={author.createdAt}>{formatPublishedDate(author.createdAt)}</time>
+                          Writing since <time dateTime={author.createdAt} title={`Writing since ${formatPublishedDateTime(author.createdAt)}`}>{formatPublishedDate(author.createdAt)}</time>
                         </p>
                       )}
                     </div>

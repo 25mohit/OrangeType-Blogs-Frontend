@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { PostCard } from "@/components/post-card";
+import { PaginationControls } from "@/components/pagination-controls";
 import { CATEGORY_DEFINITIONS, findCategory } from "@/lib/categories";
 import { getPaginatedPosts } from "@/lib/api";
 import { buildPageMetadata } from "@/lib/seo-metadata";
@@ -51,13 +52,14 @@ export default async function TopicPage({ params, searchParams }: { params: Prom
         {posts.length ? (
           <>
             <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">{posts.map((post) => <PostCard key={post._id} post={post} />)}</div>
-            {pagination.totalPages > 1 && (
-              <nav aria-label={`${category.name} pagination`} className="mt-12 flex items-center justify-between gap-4 border-t border-stone-200 pt-7">
-                {pagination.page > 1 ? <Link href={`/topics/${category.slug}?page=${pagination.page - 1}`} className="inline-flex items-center gap-2 text-sm font-semibold text-stone-700 hover:text-orange-700"><ArrowLeft aria-hidden="true" className="h-4 w-4" />Previous</Link> : <span />}
-                <span className="text-sm text-stone-500">Page {pagination.page} of {pagination.totalPages}</span>
-                {pagination.page < pagination.totalPages ? <Link href={`/topics/${category.slug}?page=${pagination.page + 1}`} className="inline-flex items-center gap-2 text-sm font-semibold text-stone-700 hover:text-orange-700">Next<ArrowRight aria-hidden="true" className="h-4 w-4" /></Link> : <span />}
-              </nav>
-            )}
+            <PaginationControls
+              currentPage={pagination.page}
+              totalPages={pagination.totalPages}
+              totalItems={pagination.totalPosts}
+              basePath={`/topics/${category.slug}`}
+              ariaLabel={`${category.name} pagination`}
+              className="mt-12 border-t border-stone-200 pt-7"
+            />
           </>
         ) : (
           <div className="rounded-2xl border border-dashed border-stone-300 bg-stone-50 px-6 py-16 text-center">
@@ -70,4 +72,3 @@ export default async function TopicPage({ params, searchParams }: { params: Prom
     </main>
   );
 }
-

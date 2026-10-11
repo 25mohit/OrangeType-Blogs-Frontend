@@ -41,7 +41,7 @@ function HighlightText({ text, query }: { text: string; query: string }) {
 
 export const metadata: Metadata = {
   title: "Search Blogs",
-  description: "Search blogs by title and excerpt on OrangeType Blogs."
+  description: "Search blogs by title, summary, and topic on OrangeType Blogs."
 };
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
@@ -51,7 +51,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
   return (
     <section>
-      <div className="bg-[#f5f1eb] py-12 sm:py-16"><div className="page-shell"><SectionHeading eyebrow="Search" title={query ? `Results for “${query}”` : "Find a useful story"} description={query ? `${results.length} ${results.length === 1 ? "story" : "stories"} matched your search.` : "Search titles and summaries across the OrangeType archive."} /></div></div>
+      <div className="bg-[#f5f1eb] py-12 sm:py-16"><div className="page-shell"><SectionHeading eyebrow="Search" title={query ? `Results for “${query}”` : "Find a useful story"} description={query ? `${results.length} ${results.length === 1 ? "story" : "stories"} matched your search.` : "Search titles, summaries, and topics across the OrangeType archive."} /></div></div>
       <div className="page-shell py-10 sm:py-14">
       {!query ? (
         <div className="rounded-3xl bg-stone-100 px-6 py-12 text-sm text-stone-600">Open search from the navigation and enter a title or keyword.</div>

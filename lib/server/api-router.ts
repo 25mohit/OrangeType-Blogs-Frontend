@@ -5,7 +5,7 @@ import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { authOptions } from "@/lib/server/next-auth";
 import { connectDatabase } from "@/lib/server/database";
-import { Blog, Category, Comment, Notification, User } from "@/lib/server/models";
+import { Blog, BlogReport, Category, Comment, Notification, User } from "@/lib/server/models";
 import { canonicalCategoryName, validCategoryInterests } from "@/lib/categories";
 import { APP_SESSION_COOKIE, authenticatedUser, createAppToken, createUniquePublicId, ensureUserPublicId } from "@/lib/server/auth";
 import { ensureDefaultCategories, formatBlog, formatBlogSummary, populateAndFormat, uniqueSlug } from "@/lib/server/content";
@@ -114,6 +114,76 @@ async function sendNotificationEmail(options: NotificationEmailOptions) {
     });
   } catch (error) {
     console.error("Notification email failed", error);
+  }
+}
+
+async function sendBlogReportEmail(options: {
+  blogTitle: string;
+  blogSlug: string;
+  reporterName: string;
+  reporterEmail?: string;
+  reason: string;
+  details: string;
+}) {
+  try {
+    const moderatorId = (process.env.AI_USER_1_UUID || process.env.AI_USER_UUID || "").trim();
+    if (!moderatorId || !mongoose.isValidObjectId(moderatorId)) {
+      console.warn("Blog report email skipped because AI_USER_1_UUID is not configured with a valid user ID");
+      return;
+    }
+
+    const moderator = await User.findById(moderatorId).select("name email");
+    if (!moderator?.email) {
+      console.warn("Blog report email skipped because AI_USER_1_UUID does not resolve to a user with an email address");
+      return;
+    }
+
+    const reasonLabels: Record<string, string> = {
+      spam: "Spam or misleading content",
+      harassment: "Harassment or harmful content",
+      misinformation: "Misinformation",
+      copyright: "Copyright violation",
+      other: "Other"
+    };
+    const reasonLabel = reasonLabels[options.reason] || options.reason;
+    const blogUrl = `${siteUrl()}/blog/${options.blogSlug}`;
+    const reporter = options.reporterEmail
+      ? `${options.reporterName} (${options.reporterEmail})`
+      : options.reporterName;
+    const context = [
+      `Reported by: ${reporter}.`,
+      options.details ? `Additional details: ${options.details}` : "No additional details were provided."
+    ].join(" ");
+
+    const delivery = await sendEmail({
+      to: moderator.email,
+      subject: `Blog report: ${options.blogTitle}`,
+      text: [
+        "A blog was reported on OrangeType.",
+        `Blog: ${options.blogTitle}`,
+        `Reason: ${reasonLabel}`,
+        `Reported by: ${reporter}`,
+        options.details ? `Additional details: ${options.details}` : "Additional details: None",
+        `Review blog: ${blogUrl}`
+      ].join("\n"),
+      html: buildEventEmail({
+        preheader: `${options.blogTitle} was reported for ${reasonLabel}`,
+        eyebrow: "Content moderation",
+        title: "A blog was reported",
+        greetingName: moderator.name,
+        intro: "A reader submitted a new report that needs moderation review.",
+        highlightLabel: "Report",
+        highlightValue: `${options.blogTitle} — ${reasonLabel}`,
+        secondary: context,
+        ctaLabel: "Review blog",
+        ctaUrl: blogUrl,
+        outro: "This moderation alert was sent because your account is configured as AI_USER_1_UUID."
+      })
+    });
+
+    if (!delivery.delivered) console.warn("Blog report email was not delivered because no email provider is configured");
+  } catch (error) {
+    console.error("Blog report email failed", error);
   }
 }
 
@@ -296,7 +366,10 @@ async function searchBlogs(request: Request) {
   const limit = Math.min(20, Math.max(1, Number(url.searchParams.get("limit")) || 7));
   const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const regex = new RegExp(escaped, "i");
-  const blogs = await Blog.find({ status: "published", $or: [{ title: regex }, { excerpt: regex }] })
+  const blogs = await Blog.find({
+    status: "published",
+    $or: [{ title: regex }, { excerpt: regex }, { category: regex }]
+  })
     .populate("author", "name bio publicId avatar").sort({ publishedAt: -1, createdAt: -1 }).limit(limit);
   return json(blogs.map((item: any) => formatBlogSummary(item)));
 }
@@ -621,6 +694,34 @@ async function reactions(request: Request, slug: string, action?: "like" | "favo
   return json(reactionState(blog, user._id));
 }
 
+async function reportBlog(request: Request, slug: string) {
+  const user = await authenticatedUser(request);
+  await enforceRateLimit("report-blog", String(user._id), 10, 60 * 60 * 1000);
+  const input = await body(request);
+  const reason = cleanText(input.reason, 40);
+  const details = cleanText(input.details, 1000);
+  const allowedReasons = new Set(["spam", "harassment", "misinformation", "copyright", "other"]);
+  if (!allowedReasons.has(reason)) throw new ApiError(400, "Please choose a valid report reason");
+
+  const blog = await Blog.findOne({ slug, status: "published" }).select("author title slug");
+  if (!blog) throw new ApiError(404, "Blog not found");
+  if (String(blog.author) === String(user._id)) throw new ApiError(403, "You cannot report your own blog");
+  if (await BlogReport.exists({ blog: blog._id, reporter: user._id })) {
+    throw new ApiError(409, "You have already reported this blog");
+  }
+
+  await BlogReport.create({ blog: blog._id, reporter: user._id, reason, details });
+  await sendBlogReportEmail({
+    blogTitle: blog.title,
+    blogSlug: blog.slug,
+    reporterName: user.name,
+    reporterEmail: user.email,
+    reason,
+    details
+  });
+  return json({ message: "Report submitted. Thank you for helping keep OrangeType safe." }, 201);
+}
+
 async function profile(request: Request) {
   const user = await authenticatedUser(request);
   await ensureUserPublicId(user);
@@ -736,14 +837,53 @@ async function notifications(request: Request, notificationId?: string) {
     await notification.save();
     return json({ message: "Notification marked as read." });
   }
-  const records = await Notification.find({ recipient: user._id }).sort({ createdAt: -1 }).limit(50).populate("actor", "name publicId avatar").populate("blog", "slug title");
-  const unreadCount = await Notification.countDocuments({ recipient: user._id, isRead: false });
-  return json({ unreadCount, notifications: records.map((item: any) => ({
+  const url = new URL(request.url);
+  const dateFilter: JsonRecord = {};
+  const startDate = url.searchParams.get("startDate");
+  const endDate = url.searchParams.get("endDate");
+  const sortDirection = url.searchParams.get("sort") === "oldest" ? 1 : -1;
+
+  if (startDate) {
+    const parsedStartDate = new Date(startDate);
+    if (Number.isNaN(parsedStartDate.getTime())) throw new ApiError(400, "Invalid start date");
+    dateFilter.$gte = parsedStartDate;
+  }
+  if (endDate) {
+    const parsedEndDate = new Date(endDate);
+    if (Number.isNaN(parsedEndDate.getTime())) throw new ApiError(400, "Invalid end date");
+    dateFilter.$lte = parsedEndDate;
+  }
+
+  const filter: JsonRecord = { recipient: user._id };
+  if (Object.keys(dateFilter).length > 0) filter.createdAt = dateFilter;
+  const [records, unreadCount, notificationYears] = await Promise.all([
+    Notification.find(filter).sort({ createdAt: sortDirection }).limit(50).populate("actor", "name publicId avatar").populate("blog", "slug title"),
+    Notification.countDocuments({ recipient: user._id, isRead: false }),
+    Notification.aggregate([
+      { $match: { recipient: user._id } },
+      { $group: { _id: { $year: { date: "$createdAt", timezone: "Asia/Kolkata" } } } },
+      { $sort: { _id: -1 } }
+    ])
+  ]);
+  return json({ unreadCount, availableYears: notificationYears.map((item: any) => Number(item._id)), notifications: records.map((item: any) => ({
     _id: item._id, type: item.type, message: item.message, isRead: Boolean(item.isRead), createdAt: item.createdAt,
     actor: { _id: item.actor?._id || "", name: item.actor?.name || "OrangeType User", publicId: item.actor?.publicId || "", avatar: item.actor?.avatar || "" },
     blog: item.blog ? { _id: item.blog._id, slug: item.blog.slug, title: item.blog.title } : null,
     comment: item.comment ? { _id: item.comment } : null
   })) });
+}
+
+async function deleteNotification(request: Request, notificationId: string) {
+  const user = await authenticatedUser(request);
+  if (!mongoose.isValidObjectId(notificationId)) throw new ApiError(400, "Invalid notification id");
+
+  const notification = await Notification.findOneAndDelete({
+    _id: notificationId,
+    recipient: user._id
+  });
+  if (!notification) throw new ApiError(404, "Notification not found");
+
+  return json({ message: "Notification deleted." });
 }
 
 async function passwordChange(request: Request, verify: boolean) {
@@ -883,6 +1023,7 @@ export async function handleApiRequest(request: Request, segments: string[]) {
     if (root === "blogs" && third === "reactions" && method === "GET") return reactions(request, second);
     if (root === "blogs" && third === "like" && method === "POST") return reactions(request, second, "like");
     if (root === "blogs" && third === "favorite" && method === "POST") return reactions(request, second, "favorite");
+    if (root === "blogs" && third === "report" && method === "POST") return reportBlog(request, second);
     if (root === "blogs" && third === "publish" && method === "POST") return publishBlog(request, second);
     if (root === "blogs" && third === "schedule" && method === "POST") return scheduleBlog(request, second);
     if (root === "blogs" && third === "status" && method === "PATCH") return updateBlogStatus(request, second);
@@ -893,6 +1034,7 @@ export async function handleApiRequest(request: Request, segments: string[]) {
     if (root === "users" && second === "authors" && method === "GET") return authors();
     if (root === "users" && second === "notifications" && !third && method === "GET") return notifications(request);
     if (root === "users" && second === "notifications" && fourth === "read" && method === "PATCH") return notifications(request, third);
+    if (root === "users" && second === "notifications" && third && !fourth && method === "DELETE") return deleteNotification(request, third);
     if (root === "users" && second === "public" && third && !fourth && method === "GET") return publicProfile(request, third);
     if (root === "users" && second === "public" && third && fourth === "follow-status" && method === "GET") return follow(request, third, false);
     if (root === "users" && second === "public" && third && fourth === "follow" && method === "POST") return follow(request, third, true);

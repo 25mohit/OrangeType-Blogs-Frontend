@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { TopWriter } from "@/lib/types";
-import { formatPublishedDate } from "@/lib/format-date";
+import { formatPublishedDate, formatPublishedDateTime } from "@/lib/format-date";
 import { Avatar } from "@/components/avatar";
 
 export function TopWriters({ writers }: { writers: TopWriter[] }) {
@@ -28,7 +28,7 @@ export function TopWriters({ writers }: { writers: TopWriter[] }) {
                 {writer.blogCount > 0 && <p className="mt-4 text-xs font-medium text-stone-500">{writer.blogCount} {writer.blogCount === 1 ? "story" : "stories"}</p>}
                 {writer.createdAt && (
                   <p className="mt-1 text-xs text-stone-400">
-                    Writing since <time dateTime={writer.createdAt}>{formatPublishedDate(writer.createdAt)}</time>
+                    Writing since <time dateTime={writer.createdAt} title={`Writing since ${formatPublishedDateTime(writer.createdAt)}`}>{formatPublishedDate(writer.createdAt)}</time>
                   </p>
                 )}
               </Link>
