@@ -1,13 +1,40 @@
+const TRANSIENT_REQUEST_ATTEMPTS = 3;
+
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 async function postJob(baseUrl, secret, job, payload, timeoutMs) {
-  const response = await fetch(`${baseUrl}/api/cron/${job}`, {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-cron-secret": secret },
-    body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(timeoutMs)
-  });
-  const body = await response.text();
-  if (!response.ok) throw new Error(`${job} returned ${response.status}: ${body}`);
-  return body ? JSON.parse(body) : {};
+  let lastError;
+  for (let attempt = 1; attempt <= TRANSIENT_REQUEST_ATTEMPTS; attempt += 1) {
+    try {
+      const response = await fetch(`${baseUrl}/api/cron/${job}`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-cron-secret": secret },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(timeoutMs)
+      });
+      const body = await response.text();
+      if (response.ok) return body ? JSON.parse(body) : {};
+
+      const error = Object.assign(new Error(`${job} returned ${response.status}: ${body}`), {
+        retryable: response.status >= 500
+      });
+      if (response.status < 500 || attempt === TRANSIENT_REQUEST_ATTEMPTS) throw error;
+      lastError = error;
+      console.warn("Transient cron request failed; retrying", { job, attempt, status: response.status });
+    } catch (error) {
+      lastError = error;
+      if (error?.retryable === false || attempt === TRANSIENT_REQUEST_ATTEMPTS) throw error;
+      console.warn("Transient cron request failed; retrying", {
+        job,
+        attempt,
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+    await wait(500 * (2 ** (attempt - 1)));
+  }
+  throw lastError;
 }
 
 async function runWithConcurrency(items, concurrency, worker) {
