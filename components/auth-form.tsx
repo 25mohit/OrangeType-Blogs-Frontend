@@ -4,8 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
-import { getProviders, signIn, signOut, useSession } from "next-auth/react";
-import { getCategories, loginUser, registerUser, socialLogin } from "@/lib/api";
+import { getCategories, getOAuthProviders, getOAuthStartUrl, loginUser, registerUser } from "@/lib/api";
 import type { Category } from "@/lib/types";
 import { useToast } from "@/components/toast-provider";
 import { AuthProviderIcon } from "@/components/auth-provider-icon";
@@ -37,17 +36,10 @@ export function AuthForm({ mode }: AuthFormProps) {
   const [availableSocialProviders, setAvailableSocialProviders] = useState<SocialProvider[]>([]);
   const [availableCategories, setAvailableCategories] = useState<Category[]>([]);
   const submitLockRef = useRef(false);
-  const socialExchangeRef = useRef(false);
-  const { data, status } = useSession();
 
   useEffect(() => {
-    getProviders()
-      .then((configured) => {
-        const available = socialProviderOptions
-          .map(({ id }) => id)
-          .filter((id) => Boolean(configured?.[id]));
-        setAvailableSocialProviders(available);
-      })
+    getOAuthProviders()
+      .then((configured) => setAvailableSocialProviders(configured))
       .catch(() => setAvailableSocialProviders([]));
   }, []);
 
@@ -57,44 +49,17 @@ export function AuthForm({ mode }: AuthFormProps) {
   }, [mode]);
 
   useEffect(() => {
-    async function exchangeSocialSession() {
-      const provider = data?.user?.provider as SocialProvider | undefined;
-      const providerId = data?.user?.providerId;
-      const email = data?.user?.email;
-      const name = data?.user?.name;
-
-      if (status !== "authenticated" || socialExchangeRef.current || !provider || !providerId || !email || !name) {
-        return;
-      }
-
-      socialExchangeRef.current = true;
-      setIsSubmitting(true);
-
-      try {
-        const result = await socialLogin();
-
-        if (result.authenticated) {
-          window.localStorage.setItem("orangetype_token", "cookie");
-          window.dispatchEvent(new Event("orangetype-auth-change"));
-          toast.success("Social login successful. Redirecting…");
-          window.setTimeout(() => {
-            router.push("/");
-          }, 600);
-          return;
-        }
-
-        toast.info(result.message || "Social login completed.");
-      } catch (error) {
-        await signOut({ redirect: false });
-        socialExchangeRef.current = false;
-        toast.error(error instanceof Error ? error.message : "Social login could not be completed.");
-        setIsSubmitting(false);
-        setSocialLoading(null);
-      }
+    const oauth = new URLSearchParams(window.location.search).get("oauth");
+    if (oauth === "success") {
+      window.localStorage.setItem("orangetype_token", "cookie");
+      window.dispatchEvent(new Event("orangetype-auth-change"));
+      toast.success("Social login successful. Redirecting…");
+      router.replace("/");
+    } else if (oauth === "error") {
+      toast.error("Social login could not be completed.");
+      router.replace(`/${mode}`);
     }
-
-    exchangeSocialSession();
-  }, [data, router, status, toast]);
+  }, [mode, router, toast]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -157,18 +122,10 @@ export function AuthForm({ mode }: AuthFormProps) {
     }
   }
 
-  async function handleSocialLogin(provider: SocialProvider) {
-    try {
-      socialExchangeRef.current = false;
-      setSocialLoading(provider);
-      setIsSubmitting(true);
-      await signIn(provider, { redirect: false });
-    } catch (error) {
-      console.error(error);
-      toast.error("Social login failed.");
-      setIsSubmitting(false);
-      setSocialLoading(null);
-    }
+  function handleSocialLogin(provider: SocialProvider) {
+    setSocialLoading(provider);
+    setIsSubmitting(true);
+    window.location.assign(getOAuthStartUrl(provider));
   }
 
   return (

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, Menu, Search, X } from "lucide-react";
-import { signOut } from "next-auth/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Logo } from "./branding/logo";
 import { Avatar } from "@/components/avatar";
@@ -146,7 +145,7 @@ export function SiteHeader() {
   }
 
   async function handleLogout() {
-    await Promise.allSettled([logoutUser(), signOut({ redirect: false })]);
+    await Promise.allSettled([logoutUser()]);
     window.localStorage.removeItem("orangetype_token");
     window.dispatchEvent(new Event("orangetype-auth-change"));
     setIsMenuOpen(false);

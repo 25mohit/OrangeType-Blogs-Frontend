@@ -27,8 +27,7 @@ const nextConfig: NextConfig = {
         hostname: "gitlab.com"
       }
     ]
-  },
-  serverExternalPackages: ["mongoose", "@aws-sdk/client-sesv2"]
+  }
 };
 
 export default nextConfig;
