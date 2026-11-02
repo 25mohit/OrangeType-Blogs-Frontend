@@ -49,9 +49,11 @@ export function AuthForm({ mode }: AuthFormProps) {
   }, [mode]);
 
   useEffect(() => {
-    const oauth = new URLSearchParams(window.location.search).get("oauth");
+    const searchParams = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const oauth = hashParams.get("oauth") || searchParams.get("oauth");
     if (oauth === "success") {
-      window.localStorage.setItem("orangetype_token", "cookie");
+      window.localStorage.setItem("orangetype_token", hashParams.get("token") || "cookie");
       window.dispatchEvent(new Event("orangetype-auth-change"));
       toast.success("Social login successful. Redirecting…");
       router.replace("/");
@@ -101,7 +103,7 @@ export function AuthForm({ mode }: AuthFormProps) {
             router.push("/login");
           }, 900);
         } else {
-          window.localStorage.setItem("orangetype_token", "cookie");
+          window.localStorage.setItem("orangetype_token", result.token || "cookie");
           window.dispatchEvent(new Event("orangetype-auth-change"));
           toast.success("Login successful. Redirecting…");
           keepLocked = true;
