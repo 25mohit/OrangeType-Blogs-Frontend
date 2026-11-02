@@ -7,7 +7,6 @@ import { TopLoader } from "@/components/top-loader";
 import { Analytics } from "@vercel/analytics/next";
 import { isProductionSeo } from "@/lib/seo-environment";
 import { getSiteUrl } from "@/lib/site-url";
-import SessionProvider from "@/providers/SessionProvider";
 import { ToastProvider } from "@/components/toast-provider";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -36,8 +35,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className="scroll-smooth">
       <body className="min-h-screen selection:bg-orange-100 selection:text-orange-900">
-        <SessionProvider>
-          <ToastProvider>
+        <ToastProvider>
             <Analytics />
             <Suspense fallback={null}>
               <TopLoader />
@@ -45,8 +43,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <SiteHeader />
             <main className="min-h-[calc(100vh-80px-400px)]">{children}</main>
             <SiteFooter />
-          </ToastProvider>
-        </SessionProvider>
+        </ToastProvider>
       </body>
     </html>
   );

@@ -14,7 +14,6 @@ import {
 } from "@/lib/api";
 import type { Category } from "@/lib/types";
 import { canonicalCategoryName } from "@/lib/categories";
-import { signOut } from "next-auth/react";
 import { useToast } from "@/components/toast-provider";
 import { AuthProviderIcon } from "@/components/auth-provider-icon";
 import { PasswordField } from "@/components/password-field";
@@ -191,7 +190,7 @@ export default function AccountSettingsPage() {
   }
 
   async function handleLogout() {
-    await Promise.allSettled([logoutUser(), signOut({ redirect: false })]);
+    await Promise.allSettled([logoutUser()]);
     window.localStorage.removeItem("orangetype_token");
     window.dispatchEvent(new Event("orangetype-auth-change"));
     toast.success("Signed out successfully.");

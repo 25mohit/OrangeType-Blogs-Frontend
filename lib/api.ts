@@ -16,6 +16,14 @@ export const API_BASE = configuredApiBase ||
     ? `${(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "")}/api`
     : "/api");
 
+function fetch(input: RequestInfo | URL, init: RequestInit = {}) {
+  const target = typeof input === "string" ? input : input.toString();
+  return globalThis.fetch(input, {
+    ...init,
+    credentials: target.startsWith(API_BASE) ? "include" : init.credentials
+  });
+}
+
 export type BlogReactionState = {
   likesCount: number;
   favoritesCount: number;
@@ -78,7 +86,7 @@ async function safeGetJson<T>(
 
 export async function getPosts(): Promise<BlogPost[]> {
   return safeGetJson<BlogPost[]>("/blogs", [], {
-    next: { revalidate: 300, tags: ["blogs"] }
+    next: { revalidate: 60, tags: ["blogs"] }
   });
 }
 
@@ -96,7 +104,7 @@ export async function getPaginatedPosts(params?: { page?: number; limit?: number
   const endpoint = `/blogs${queryString ? `?${queryString}` : ""}`;
 
   return safeGetJson<any>(endpoint, undefined, {
-    next: { revalidate: 300, tags: ["blogs"] }
+    next: { revalidate: 60, tags: ["blogs"] }
   });
 }
 
@@ -127,7 +135,7 @@ export async function searchPosts(query: string, limit = 7): Promise<BlogPost[]>
 
 export async function getPostBySlug(slug: string): Promise<BlogPost | undefined> {
   return safeGetJson<BlogPost | undefined>(`/blogs/${slug}`, undefined, {
-    next: { revalidate: 300, tags: [`blog:${slug}`, "blogs"] }
+    next: { revalidate: 60, tags: [`blog:${slug}`, "blogs"] }
   });
 }
 
@@ -391,12 +399,12 @@ export async function reportBlog(slug: string, token: string, input: { reason: s
   return parseJsonResponse(response);
 }
 
-export async function socialLogin() {
-  const response = await fetch(`${API_BASE}/app-auth/social`, {
-    method: "POST"
-  });
+export async function getOAuthProviders(): Promise<Array<"google" | "github" | "gitlab">> {
+  return safeGetJson(`${API_BASE}/oauth/providers`.slice(API_BASE.length), [], { cache: "no-store" });
+}
 
-  return parseJsonResponse(response);
+export function getOAuthStartUrl(provider: "google" | "github" | "gitlab") {
+  return `${API_BASE}/oauth/${provider}/start`;
 }
 
 export async function getProfile(
@@ -489,18 +497,9 @@ export async function deleteNotification(notificationId: string, token: string) 
 }
 
 async function revalidatePublishedContent(slug?: string, publicId?: string, token?: string) {
-  try {
-    await fetch("/api/revalidate-content", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...authHeaders(token)
-      },
-      body: JSON.stringify({ slug, publicId })
-    });
-  } catch {
-    // Ignore cache refresh failures and allow normal TTL-based refresh.
-  }
+  void slug;
+  void publicId;
+  void token;
 }
 
 export async function updateBlogStatus(token: string, slug: string, status: "inactive" | "published") {
@@ -570,18 +569,6 @@ export async function verifyPasswordChange(token: string, payload: { otp: string
       ...authHeaders(token)
     },
     body: JSON.stringify(payload)
-  });
-
-  return parseJsonResponse(response);
-}
-
-export async function triggerCronJob(): Promise<{ message: string; run?: { totals: { assigned: number; generated: number; skipped: number; failed: number } } }> {
-  const response = await fetch(`${API_BASE}/blogs/cron-trigger`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    cache: "no-store"
   });
 
   return parseJsonResponse(response);
