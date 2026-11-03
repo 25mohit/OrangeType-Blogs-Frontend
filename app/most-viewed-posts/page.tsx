@@ -5,12 +5,14 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Most Viewed Posts",
-  description: "Browse all most-viewed blogs on OrangeType Blogs."
+  description: "Browse the most-viewed blogs on OrangeType Blogs."
 };
 
 export default async function MostViewedPostsPage() {
   const posts = await getPosts();
-  const mostViewedPosts = [...posts].sort((a, b) => b.views - a.views);
+  const mostViewedPosts = [...posts]
+    .sort((a, b) => b.views - a.views)
+    .slice(0, 60);
 
   return (
     <section>
