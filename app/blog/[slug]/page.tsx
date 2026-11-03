@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BlogComments } from "@/components/blog-comments";
 import { BlogActions } from "@/components/blog-actions";
-import { getPostBySlug } from "@/lib/api";
+import { getPostBySlug, getPosts } from "@/lib/api";
 import { getFallbackPostCoverImage, getPostCoverImage } from "@/lib/post-cover";
 import { PostCoverImage } from "@/components/post-cover-image";
 import { CoverImageAttribution } from "@/components/cover-image-attribution";
@@ -14,6 +14,15 @@ import type { Metadata } from "next";
 import { BlogMeta } from "@/components/blog-meta";
 import { Avatar } from "@/components/avatar";
 import { findCategory } from "@/lib/categories";
+
+export const dynamic = "force-static";
+export const dynamicParams = true;
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ slug: post.slug }));
+}
 
 function buildSeoTitle(title: string, brand = "OrangeType Blogs") {
   const maxLength = 60;

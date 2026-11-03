@@ -13,19 +13,21 @@ interface LatestPostsBlogsProps {
   initialPagination: { page: number; totalPages: number; totalPosts: number; limit: number };
   availableCategories: string[];
   initialCategory?: string;
+  fixedCategory?: string;
 }
 
 export default function LatestPostsBlogs({
   initialPosts,
   initialPagination,
   availableCategories,
-  initialCategory = ""
+  initialCategory = "",
+  fixedCategory = ""
 }: LatestPostsBlogsProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const firstLoadRef = useRef(true);
-  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
+  const [selectedCategory, setSelectedCategory] = useState<string>(fixedCategory || initialCategory);
   const [currentPage, setCurrentPage] = useState<number>(initialPagination.page);
   const [pageSize, setPageSize] = useState<number>(initialPagination.limit);
   const [posts, setPosts] = useState<BlogPost[]>(initialPosts);
@@ -60,17 +62,18 @@ export default function LatestPostsBlogs({
   }, [currentPage, selectedCategory, loadData]);
 
   useEffect(() => {
-    const nextCategory = searchParams.get("category") || "";
+    const nextCategory = fixedCategory || searchParams.get("category") || "";
     const nextPage = Math.max(1, Number.parseInt(searchParams.get("page") || "1", 10) || 1);
     const nextLimit = Math.min(50, Math.max(1, Number.parseInt(searchParams.get("limit") || String(initialPagination.limit), 10) || initialPagination.limit));
     setSelectedCategory(nextCategory);
     setCurrentPage(nextPage);
     setPageSize(nextLimit);
-  }, [initialPagination.limit, searchParams]);
+  }, [fixedCategory, initialPagination.limit, searchParams]);
 
   function updateUrl(category: string, page: number, limit: number) {
     const params = new URLSearchParams(searchParams.toString());
-    if (category) params.set("category", category);
+    if (fixedCategory) params.delete("category");
+    else if (category) params.set("category", category);
     else params.delete("category");
     if (page > 1) params.set("page", String(page));
     else params.delete("page");

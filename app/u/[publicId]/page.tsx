@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getPublicProfile } from "@/lib/api";
+import { getAllAuthors, getPublicProfile } from "@/lib/api";
 import { PublicWriterProfileSrOnlySupplement } from "@/components/seo-sr-only-supplements";
 import { buildPublicWriterMetadata } from "@/lib/seo-metadata";
 import Link from "next/link";
@@ -23,13 +23,22 @@ const socialNetworks: Array<{ key: SocialNetwork; label: string }> = [
   { key: "website", label: "Personal website" },
 ];
 
+export const dynamic = "force-static";
+export const dynamicParams = true;
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  const authors = await getAllAuthors();
+  return authors.map((author) => ({ publicId: author.publicId }));
+}
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ publicId: string }>;
 }): Promise<Metadata> {
   const { publicId } = await params;
-  const profile = await getPublicProfile(publicId);
+  const profile = await getPublicProfile(publicId, { page: 1, limit: 9 });
   if (!profile) {
     return {
       title: "Writer profile",
@@ -50,20 +59,13 @@ export async function generateMetadata({
 
 export default async function PublicProfilePage({
   params,
-  searchParams,
 }: {
   params: Promise<{ publicId: string }>;
-  searchParams: Promise<{ page?: string; category?: string; limit?: string }>;
 }) {
   const { publicId } = await params;
-  const query = await searchParams;
-  const requestedPage = Math.max(1, Number.parseInt(query.page || "1", 10) || 1);
-  const requestedLimit = Math.min(50, Math.max(1, Number.parseInt(query.limit || "9", 10) || 9));
-  const requestedCategory = String(query.category || "").trim();
   const profile = await getPublicProfile(publicId, {
-    page: requestedPage,
-    limit: requestedLimit,
-    category: requestedCategory || undefined,
+    page: 1,
+    limit: 9,
   });
 
   if (!profile) {
@@ -122,11 +124,10 @@ export default async function PublicProfilePage({
       <div className="page-shell"><Suspense fallback={<div className="my-12 min-h-[400px] animate-pulse rounded-3xl bg-stone-100" />}>
         <PublicProfileBlogs
           initialPosts={profile.posts}
-          initialPagination={profile.pagination || { page: 1, totalPages: 1, totalPosts: profile.posts.length, limit: requestedLimit }}
+          initialPagination={profile.pagination || { page: 1, totalPages: 1, totalPosts: profile.posts.length, limit: 9 }}
           availableCategories={profile.availableCategories || []}
           publicId={publicId}
           writerName={profile.user.name}
-          initialCategory={requestedCategory}
         />
       </Suspense></div>
       <PublicWriterProfileSrOnlySupplement writerName={profile.user.name} />

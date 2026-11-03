@@ -2,13 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
-import { PostCard } from "@/components/post-card";
-import { PaginationControls } from "@/components/pagination-controls";
+import { Suspense } from "react";
+import LatestPostsBlogs from "@/components/latest-posts-blogs";
 import { CATEGORY_DEFINITIONS, findCategory } from "@/lib/categories";
 import { getPaginatedPosts } from "@/lib/api";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 900;
 
 export function generateStaticParams() {
   return CATEGORY_DEFINITIONS.map(({ slug }) => ({ slug }));
@@ -26,13 +26,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   });
 }
 
-export default async function TopicPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ page?: string }> }) {
+export default async function TopicPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const category = findCategory(slug);
   if (!category || category.slug !== slug) notFound();
-  const query = await searchParams;
-  const requestedPage = Math.max(1, Number.parseInt(query.page || "1", 10) || 1);
-  const data = await getPaginatedPosts({ page: requestedPage, limit: 12, category: category.name });
+  const data = await getPaginatedPosts({ page: 1, limit: 12, category: category.name });
   const posts = data?.posts || [];
   const pagination = data?.pagination || { page: 1, totalPages: 1, totalPosts: 0, limit: 12 };
 
@@ -50,17 +48,15 @@ export default async function TopicPage({ params, searchParams }: { params: Prom
 
       <section className="page-shell py-12 sm:py-16">
         {posts.length ? (
-          <>
-            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">{posts.map((post) => <PostCard key={post._id} post={post} />)}</div>
-            <PaginationControls
-              currentPage={pagination.page}
-              totalPages={pagination.totalPages}
-              totalItems={pagination.totalPosts}
-              basePath={`/topics/${category.slug}`}
-              ariaLabel={`${category.name} pagination`}
-              className="mt-12 border-t border-stone-200 pt-7"
+          <Suspense fallback={<div className="min-h-[400px] animate-pulse rounded-3xl bg-stone-100" />}>
+            <LatestPostsBlogs
+              initialPosts={posts}
+              initialPagination={pagination}
+              availableCategories={[]}
+              initialCategory={category.name}
+              fixedCategory={category.name}
             />
-          </>
+          </Suspense>
         ) : (
           <div className="rounded-2xl border border-dashed border-stone-300 bg-stone-50 px-6 py-16 text-center">
             <h2 className="font-display text-3xl font-bold text-stone-950">This topic is ready for its first story.</h2>
