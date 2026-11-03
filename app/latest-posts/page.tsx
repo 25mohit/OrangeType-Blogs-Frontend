@@ -3,30 +3,22 @@ import { getPaginatedPosts } from "@/lib/api";
 import type { Metadata } from "next";
 import LatestPostsBlogs from "@/components/latest-posts-blogs";
 import { Suspense } from "react";
-import { canonicalCategoryName } from "@/lib/categories";
+
+export const revalidate = 900;
 
 export const metadata: Metadata = {
   title: "Latest Posts",
   description: "Browse the newest ideas, experiences, guides, and perspectives from across the OrangeType community."
 };
 
-export default async function LatestPostsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ page?: string; category?: string; limit?: string }>;
-}) {
-  const params = await searchParams;
-  const requestedPage = Math.max(1, Number.parseInt(params.page || "1", 10) || 1);
-  const requestedLimit = Math.min(50, Math.max(1, Number.parseInt(params.limit || "9", 10) || 9));
-  const requestedCategory = canonicalCategoryName(String(params.category || "").trim());
+export default async function LatestPostsPage() {
   const data = await getPaginatedPosts({
-    page: requestedPage,
-    limit: requestedLimit,
-    category: requestedCategory || undefined,
+    page: 1,
+    limit: 9,
   });
 
   const posts = data?.posts || [];
-  const pagination = data?.pagination || { page: 1, totalPages: 1, totalPosts: posts.length, limit: requestedLimit };
+  const pagination = data?.pagination || { page: 1, totalPages: 1, totalPosts: posts.length, limit: 9 };
   const availableCategories = data?.availableCategories || [];
 
   return (
@@ -46,7 +38,6 @@ export default async function LatestPostsPage({
             initialPosts={posts}
             initialPagination={pagination}
             availableCategories={availableCategories}
-            initialCategory={requestedCategory}
           />
         </Suspense>
       </div>

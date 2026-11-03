@@ -1,13 +1,13 @@
 import { API_BASE } from "@/lib/api";
 import { NextResponse } from "next/server";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 600; // Revalidate every 10 minutes
+export const dynamic = "force-static";
+export const revalidate = 3600;
 
 export async function GET() {
   try {
     const response = await fetch(`${API_BASE}/blogs/rss`, {
-      next: { revalidate: 600 }
+      next: { revalidate: 3600 }
     });
 
     if (!response.ok) {
@@ -19,7 +19,7 @@ export async function GET() {
     return new NextResponse(rssText, {
       headers: {
         "Content-Type": "application/rss+xml",
-        "Cache-Control": "public, s-maxage=600, stale-while-revalidate=1200"
+        "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400"
       }
     });
   } catch (error) {

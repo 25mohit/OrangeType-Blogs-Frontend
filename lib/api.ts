@@ -86,7 +86,7 @@ async function safeGetJson<T>(
 
 export async function getPosts(): Promise<BlogPost[]> {
   return safeGetJson<BlogPost[]>("/blogs", [], {
-    next: { revalidate: 60, tags: ["blogs"] }
+    next: { revalidate: 3600, tags: ["blogs"] }
   });
 }
 
@@ -104,19 +104,19 @@ export async function getPaginatedPosts(params?: { page?: number; limit?: number
   const endpoint = `/blogs${queryString ? `?${queryString}` : ""}`;
 
   return safeGetJson<any>(endpoint, undefined, {
-    next: { revalidate: 60, tags: ["blogs"] }
+    next: { revalidate: 900, tags: ["blogs"] }
   });
 }
 
 export async function getTopWriters(): Promise<TopWriter[]> {
   return safeGetJson<TopWriter[]>("/users/top-writers", [], {
-    next: { revalidate: 600, tags: ["top-writers"] }
+    next: { revalidate: 3600, tags: ["top-writers"] }
   });
 }
 
 export async function getAllAuthors(): Promise<PublicUser[]> {
   return safeGetJson<PublicUser[]>("/users/authors", [], {
-    next: { revalidate: 600, tags: ["authors"] }
+    next: { revalidate: 3600, tags: ["authors"] }
   });
 }
 
@@ -135,7 +135,7 @@ export async function searchPosts(query: string, limit = 7): Promise<BlogPost[]>
 
 export async function getPostBySlug(slug: string): Promise<BlogPost | undefined> {
   return safeGetJson<BlogPost | undefined>(`/blogs/${slug}`, undefined, {
-    next: { revalidate: 60, tags: [`blog:${slug}`, "blogs"] }
+    next: { revalidate: 3600, tags: [`blog:${slug}`, "blogs"] }
   });
 }
 
@@ -158,15 +158,9 @@ export async function getOwnedBlog(slug: string, token: string): Promise<BlogPos
 }
 
 export async function getCategories(): Promise<Category[]> {
-  const response = await fetch(`${API_BASE}/categories`, {
-    cache: "no-store"
+  return safeGetJson<Category[]>("/categories", [], {
+    next: { revalidate: 21600, tags: ["categories"] }
   });
-
-  if (!response.ok) {
-    return [];
-  }
-
-  return response.json();
 }
 
 export async function registerUser(payload: {
@@ -439,7 +433,7 @@ export async function getPublicProfile(
   const endpoint = `/users/public/${publicId}${queryString ? `?${queryString}` : ""}`;
 
   return safeGetJson<PublicProfileResponse | undefined>(endpoint, undefined, {
-    next: { revalidate: 300, tags: [`public-profile:${publicId}`, "blogs"] }
+    next: { revalidate: 3600, tags: [`public-profile:${publicId}`, "blogs"] }
   });
 }
 
