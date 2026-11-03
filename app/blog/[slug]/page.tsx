@@ -19,9 +19,17 @@ export const dynamic = "force-static";
 export const dynamicParams = true;
 export const revalidate = 3600;
 
+const STATIC_BLOG_BUILD_LIMIT = 200;
+
 export async function generateStaticParams() {
   const posts = await getPosts();
-  return posts.map((post) => ({ slug: post.slug }));
+  // The API returns newest posts first. Pre-render the hottest build-time set
+  // and let dynamicParams + ISR generate the long tail on first request. This
+  // keeps Amplify's deployment artifact below its Web Compute size limit as
+  // the publication archive grows.
+  return posts
+    .slice(0, STATIC_BLOG_BUILD_LIMIT)
+    .map((post) => ({ slug: post.slug }));
 }
 
 function buildSeoTitle(title: string, brand = "OrangeType Blogs") {
