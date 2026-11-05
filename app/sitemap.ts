@@ -1,9 +1,10 @@
 // app/sitemap.ts
-import { getCategories, getPosts } from "@/lib/api";
+import { requiredGetJson } from "@/lib/api";
+import type { BlogPost, Category } from "@/lib/types";
 import { isProductionSeo } from "@/lib/seo-environment";
 import { getSiteUrl } from "@/lib/site-url";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 /** Indexable static routes (blog URLs are appended from the API). */
 const STATIC_PATHS: { path: string; changeFrequency: "weekly" | "monthly"; priority: number }[] = [
@@ -22,7 +23,12 @@ export default async function sitemap() {
   }
 
   const base = getSiteUrl();
-  const [posts, categories] = await Promise.all([getPosts(), getCategories()]);
+  // A failed upstream request must produce an error response. Returning the
+  // static subset would let crawlers cache an incomplete sitemap as valid.
+  const [posts, categories] = await Promise.all([
+    requiredGetJson<BlogPost[]>("/blogs"),
+    requiredGetJson<Category[]>("/categories"),
+  ]);
 
   const staticEntries = STATIC_PATHS.map(({ path, changeFrequency, priority }) => ({
     url: `${base}${path === "/" ? "" : path}`,

@@ -9,19 +9,27 @@ import {
   TopWriter,
   PublicUser
 } from "@/lib/types";
+import { backendUrl } from "@/lib/backend";
 
-const configuredApiBase = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
-export const API_BASE = configuredApiBase ||
-  (typeof window === "undefined"
-    ? `${(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "")}/api`
-    : "/api");
+export const API_BASE = typeof window === "undefined" ? backendUrl("/api") : "/api";
 
 function fetch(input: RequestInfo | URL, init: RequestInit = {}) {
   const target = typeof input === "string" ? input : input.toString();
+  const headers = new Headers(init.headers);
+  if (typeof window === "undefined" && target.startsWith(API_BASE)) {
+    const secret = process.env.BACKEND_PROXY_SECRET?.trim();
+    if (secret) headers.set("x-backend-proxy-secret", secret);
+  }
   return globalThis.fetch(input, {
     ...init,
+    headers,
     credentials: target.startsWith(API_BASE) ? "include" : init.credentials
   });
+}
+
+export async function requiredGetJson<T>(path: string): Promise<T> {
+  const response = await fetch(`${API_BASE}${path}`, { cache: "no-store" });
+  return parseJsonResponse(response) as Promise<T>;
 }
 
 export type BlogReactionState = {

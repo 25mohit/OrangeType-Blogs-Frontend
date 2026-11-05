@@ -7,7 +7,7 @@ frontend:
         - npm ci
     build:
       commands:
-        - env | grep -E '^(NEXT_PUBLIC_API_URL|NEXT_PUBLIC_SITE_URL|NEXT_PUBLIC_DISABLE_SEO|NEXT_PUBLIC_ENABLE_PRODUCTION_SEO)=' >> .env.production || true
+        - env | grep -E '^(BACKEND_API_URL|BACKEND_PROXY_SECRET|BACKEND_PROXY_TIMEOUT_MS|NEXT_PUBLIC_SITE_URL|NEXT_PUBLIC_DISABLE_SEO|NEXT_PUBLIC_ENABLE_PRODUCTION_SEO)=' >> .env.production || true
         - npm run build
   artifacts:
     baseDirectory: .next
