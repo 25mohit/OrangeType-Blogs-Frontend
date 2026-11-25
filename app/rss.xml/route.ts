@@ -1,4 +1,4 @@
-import { API_BASE } from "@/lib/api";
+import { API_BASE, authenticatedApiFetch } from "@/lib/api";
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-static";
@@ -6,7 +6,7 @@ export const revalidate = 3600;
 
 export async function GET() {
   try {
-    const response = await fetch(`${API_BASE}/blogs/rss`, {
+    const response = await authenticatedApiFetch(`${API_BASE}/blogs/rss`, {
       next: { revalidate: 3600 }
     });
 
