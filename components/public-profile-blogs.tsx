@@ -60,10 +60,11 @@ export default function PublicProfileBlogs({
   useEffect(() => {
     if (firstLoadRef.current) {
       firstLoadRef.current = false;
+      if (initialPosts.length === 0) void loadData();
       return;
     }
     loadData();
-  }, [currentPage, selectedCategory, loadData]);
+  }, [currentPage, selectedCategory, initialPosts.length, loadData]);
 
   useEffect(() => {
     setSelectedCategory(searchParams.get("category") || "");

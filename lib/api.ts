@@ -27,6 +27,10 @@ function fetch(input: RequestInfo | URL, init: RequestInit = {}) {
   });
 }
 
+// Route handlers that need to call the protected backend directly must use
+// the same authenticated fetch path as the rest of this module.
+export { fetch as authenticatedApiFetch };
+
 export async function requiredGetJson<T>(path: string): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, { cache: "no-store" });
   return parseJsonResponse(response) as Promise<T>;
@@ -75,7 +79,8 @@ function authHeaders(token?: string): Record<string, string> {
 async function safeGetJson<T>(
   path: string,
   fallback: T,
-  init?: RequestInit & { next?: { revalidate?: number; tags?: string[] } }
+  init?: RequestInit & { next?: { revalidate?: number; tags?: string[] } },
+  fallbackStatuses: number[] = []
 ): Promise<T> {
   try {
     const response = await fetch(`${API_BASE}${path}`, {
@@ -83,11 +88,21 @@ async function safeGetJson<T>(
     });
 
     if (!response.ok) {
-      return fallback;
+      if (fallbackStatuses.includes(response.status)) return fallback;
+      return await parseJsonResponse(response) as T;
     }
 
     return response.json();
-  } catch {
+  } catch (error) {
+    console.error("API read failed", {
+      path,
+      message: error instanceof Error ? error.message : "Unknown error"
+    });
+
+    // Server failures must escape so ISR keeps the last successful page and
+    // retries later. Returning an empty fallback here would cache a fake
+    // successful response and make a temporary outage look like no content.
+    if (typeof window === "undefined") throw error;
     return fallback;
   }
 }
@@ -144,7 +159,7 @@ export async function searchPosts(query: string, limit = 7): Promise<BlogPost[]>
 export async function getPostBySlug(slug: string): Promise<BlogPost | undefined> {
   return safeGetJson<BlogPost | undefined>(`/blogs/${slug}`, undefined, {
     next: { revalidate: 3600, tags: [`blog:${slug}`, "blogs"] }
-  });
+  }, [404]);
 }
 
 export async function getDraftPreview(slug: string, token: string): Promise<BlogPost> {
@@ -442,7 +457,7 @@ export async function getPublicProfile(
 
   return safeGetJson<PublicProfileResponse | undefined>(endpoint, undefined, {
     next: { revalidate: 3600, tags: [`public-profile:${publicId}`, "blogs"] }
-  });
+  }, [404]);
 }
 
 export async function getFollowStatus(publicId: string, token: string): Promise<FollowState> {

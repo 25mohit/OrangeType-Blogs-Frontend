@@ -56,10 +56,13 @@ export default function LatestPostsBlogs({
   useEffect(() => {
     if (firstLoadRef.current) {
       firstLoadRef.current = false;
+      // Recover in the browser if an older deployment served an empty ISR
+      // snapshot. A valid empty publication also only incurs this one check.
+      if (initialPosts.length === 0) void loadData();
       return;
     }
     loadData();
-  }, [currentPage, selectedCategory, loadData]);
+  }, [currentPage, selectedCategory, initialPosts.length, loadData]);
 
   useEffect(() => {
     const nextCategory = fixedCategory || searchParams.get("category") || "";
