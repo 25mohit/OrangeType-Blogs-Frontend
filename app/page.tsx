@@ -19,6 +19,8 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/",
 });
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   const [blogData, topWriters, allCategories] = await Promise.all([
     getPaginatedPosts({ page: 1, limit: 50 }),

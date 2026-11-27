@@ -127,7 +127,7 @@ export async function getPaginatedPosts(params?: { page?: number; limit?: number
   const endpoint = `/blogs${queryString ? `?${queryString}` : ""}`;
 
   return safeGetJson<any>(endpoint, undefined, {
-    next: { revalidate: 900, tags: ["blogs"] }
+    cache: "no-store"
   });
 }
 
@@ -456,7 +456,7 @@ export async function getPublicProfile(
   const endpoint = `/users/public/${publicId}${queryString ? `?${queryString}` : ""}`;
 
   return safeGetJson<PublicProfileResponse | undefined>(endpoint, undefined, {
-    next: { revalidate: 3600, tags: [`public-profile:${publicId}`, "blogs"] }
+    cache: "no-store"
   }, [404]);
 }
 
