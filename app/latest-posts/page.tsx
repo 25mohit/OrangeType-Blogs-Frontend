@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import LatestPostsBlogs from "@/components/latest-posts-blogs";
 import { Suspense } from "react";
 
-export const revalidate = 900;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Latest Posts",

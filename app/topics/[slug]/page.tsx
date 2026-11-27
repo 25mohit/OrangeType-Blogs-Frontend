@@ -4,15 +4,11 @@ import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
 import { Suspense } from "react";
 import LatestPostsBlogs from "@/components/latest-posts-blogs";
-import { CATEGORY_DEFINITIONS, findCategory } from "@/lib/categories";
+import { findCategory } from "@/lib/categories";
 import { getPaginatedPosts } from "@/lib/api";
 import { buildPageMetadata } from "@/lib/seo-metadata";
 
-export const revalidate = 900;
-
-export function generateStaticParams() {
-  return CATEGORY_DEFINITIONS.map(({ slug }) => ({ slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;

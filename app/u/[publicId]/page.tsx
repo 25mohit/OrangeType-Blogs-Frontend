@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getAllAuthors, getPublicProfile } from "@/lib/api";
+import { getPublicProfile } from "@/lib/api";
 import { PublicWriterProfileSrOnlySupplement } from "@/components/seo-sr-only-supplements";
 import { buildPublicWriterMetadata } from "@/lib/seo-metadata";
 import Link from "next/link";
@@ -23,14 +23,7 @@ const socialNetworks: Array<{ key: SocialNetwork; label: string }> = [
   { key: "website", label: "Personal website" },
 ];
 
-export const dynamic = "force-static";
-export const dynamicParams = true;
-export const revalidate = 3600;
-
-export async function generateStaticParams() {
-  const authors = await getAllAuthors();
-  return authors.map((author) => ({ publicId: author.publicId }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
