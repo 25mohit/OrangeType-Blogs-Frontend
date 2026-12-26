@@ -1,48 +1,43 @@
 # OrangeType Blogs Frontend
 
-Next.js 16/React 19 frontend hosted by AWS Amplify at `https://blogs.orangetype.in`.
+[OrangeType Blogs](https://blogs.orangetype.in) is a publishing platform frontend built with Next.js, React, TypeScript and Tailwind CSS. It supports browsing articles and topics, searching stories, and composing content.
 
-All application APIs, authentication, MongoDB access, email, AI generation, and scheduled jobs live in the separate `OrangeType-Blogs-Backend` service at `https://api.blogs.orangetype.in`. This repository must not contain backend credentials.
+Backend services are maintained separately and are not included in this repository. The frontend uses a server-side backend proxy; secrets belong only in server-side environment configuration.
 
 ## Local development
 
+Use Node.js 20–24 and npm, as specified in `package.json`.
+
 ```bash
-npm install
+npm ci
 cp .env.example .env.local
 npm run dev
 ```
 
-Run the backend on port 5000 and use:
+Configure `.env.local` for an authorized local or demo backend using the variables documented in `.env.example`. Keep credentials out of Git and out of client-side environment variables. Do not point development tests or write actions at production, and never use actual user data in fixtures.
 
-```env
-NEXT_PUBLIC_API_URL=http://localhost:5000/api
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
-NEXT_PUBLIC_DISABLE_SEO=true
-```
+Open http://localhost:3000. Fully independent fixture-based development without backend access is not yet implemented or verified. API-dependent features may be unavailable without an authorized backend.
 
-## Amplify configuration
-
-Production variables:
-
-```env
-NEXT_PUBLIC_API_URL=https://api.blogs.orangetype.in/api
-NEXT_PUBLIC_SITE_URL=https://blogs.orangetype.in
-NEXT_PUBLIC_ENABLE_PRODUCTION_SEO=true
-```
-
-`amplify.yml` copies only these public frontend variables into the Next.js build environment. Do not configure MongoDB, JWT, OAuth client secrets, SES, Gemini, Unsplash, cron, or AI author secrets in Amplify after backend cutover.
-
-## Commands
+## Checks
 
 ```bash
-npm run dev
+npm run lint
 npm run typecheck
 npm run build
-npm start
 ```
 
-## Authentication
+There is no automated test script currently configured. For production-like local testing, run `npm start` after a successful build with local/demo configuration.
 
-Email/password calls go directly to the backend with credentialed requests. Social-login buttons redirect to backend-owned Google, GitHub, or GitLab OAuth flows. The backend keeps a secure HTTP-only cookie for same-site deployments and also returns a bearer session for cross-site deployments such as the temporary Tailscale Funnel. OAuth delivers that bearer session in the redirect URL fragment, which the login page stores before immediately removing the fragment from the address bar.
+## Project layout
 
-Users will need to sign in once after migration because the old frontend-hosted cookie cannot be transferred safely between hosts.
+- `app/` — pages and API route handlers.
+- `components/` — reusable interface components.
+- `lib/` — backend adapter and shared utilities.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local development and review guidance.
+
+## License
+
+Original eligible frontend software and documentation are licensed under [MIT](LICENSE). See [LICENSE-SCOPE.md](LICENSE-SCOPE.md) for exclusions, including branding, hosted article content, third-party assets and private backend code.
