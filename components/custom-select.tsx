@@ -18,32 +18,36 @@ type CustomSelectProps = {
 };
 
 export function CustomSelect({ value, options, placeholder, ariaLabel, disabled = false, onChange }: CustomSelectProps) {
-  const [open, setOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeValue, setActiveValue] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const listboxId = useId();
-  const selectedIndex = options.findIndex((option) => option.value === value);
-  const selectedOption = selectedIndex >= 0 ? options[selectedIndex] : undefined;
+  const selectedOption = options.find((option) => option.value === value);
+  const activeIndex = options.findIndex((option) => option.value === activeValue);
+  const open = activeValue !== null && !disabled && activeIndex >= 0;
+
+  // Discard a removed or disabled choice so it cannot reopen the menu later.
+  if (!open && activeValue !== null) setActiveValue(null);
 
   useEffect(() => {
     const handleOutsideClick = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+      if (!rootRef.current?.contains(event.target as Node)) setActiveValue(null);
     };
     document.addEventListener("pointerdown", handleOutsideClick);
     return () => document.removeEventListener("pointerdown", handleOutsideClick);
   }, []);
 
-  function openMenu() {
-    if (disabled) return;
-    setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0);
-    setOpen(true);
+  function optionId(optionValue: string) {
+    return `${listboxId}-option-${encodeURIComponent(optionValue)}`;
   }
 
-  function selectOption(index: number) {
-    const option = options[index];
-    if (!option) return;
-    onChange(option.value);
-    setOpen(false);
+  function openMenu() {
+    if (disabled || !options.length) return;
+    setActiveValue((selectedOption ?? options[0]).value);
+  }
+
+  function selectOption(optionValue: string) {
+    onChange(optionValue);
+    setActiveValue(null);
   }
 
   return (
@@ -52,11 +56,16 @@ export function CustomSelect({ value, options, placeholder, ariaLabel, disabled 
         type="button"
         role="combobox"
         aria-label={ariaLabel}
-        aria-controls={listboxId}
+        aria-controls={open ? listboxId : undefined}
+        aria-activedescendant={open ? optionId(activeValue) : undefined}
         aria-expanded={open}
         aria-haspopup="listbox"
         disabled={disabled}
-        onClick={() => open ? setOpen(false) : openMenu()}
+        onClick={(event) => {
+          event.currentTarget.focus();
+          if (open) setActiveValue(null);
+          else openMenu();
+        }}
         onKeyDown={(event) => {
           if (event.key === "ArrowDown" || event.key === "ArrowUp") {
             event.preventDefault();
@@ -65,13 +74,17 @@ export function CustomSelect({ value, options, placeholder, ariaLabel, disabled 
               return;
             }
             const direction = event.key === "ArrowDown" ? 1 : -1;
-            setActiveIndex((current) => (current + direction + options.length) % options.length);
+            const nextIndex = (activeIndex + direction + options.length) % options.length;
+            setActiveValue(options[nextIndex].value);
           } else if (event.key === "Enter" && open) {
             event.preventDefault();
-            selectOption(activeIndex);
+            selectOption(activeValue);
           } else if (event.key === "Escape" && open) {
             event.preventDefault();
-            setOpen(false);
+            event.stopPropagation();
+            setActiveValue(null);
+          } else if (event.key === "Tab") {
+            setActiveValue(null);
           }
         }}
         className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border bg-white px-3 text-left text-sm font-medium outline-none transition-colors ${open ? "border-orange-500 ring-2 ring-orange-100" : "border-stone-200 hover:border-stone-300"} ${selectedOption ? "text-stone-800" : "text-stone-400"}`}
@@ -81,18 +94,26 @@ export function CustomSelect({ value, options, placeholder, ariaLabel, disabled 
       </button>
 
       {open && (
-        <div id={listboxId} role="listbox" aria-label={ariaLabel} className="absolute z-30 mt-2 w-full overflow-hidden rounded-xl border border-stone-200 bg-white p-1.5 shadow-[0_16px_45px_rgba(28,25,23,0.16)]">
-          {options.map((option, index) => {
+        <div
+          id={listboxId}
+          role="listbox"
+          aria-label={ariaLabel}
+          onMouseDown={(event) => event.preventDefault()}
+          className="absolute z-30 mt-2 w-full overflow-hidden rounded-xl border border-stone-200 bg-white p-1.5 shadow-[0_16px_45px_rgba(28,25,23,0.16)]"
+        >
+          {options.map((option) => {
             const selected = option.value === value;
-            const active = index === activeIndex;
+            const active = option.value === activeValue;
             return (
               <button
                 key={option.value}
+                id={optionId(option.value)}
                 type="button"
                 role="option"
+                tabIndex={-1}
                 aria-selected={selected}
-                onMouseEnter={() => setActiveIndex(index)}
-                onClick={() => selectOption(index)}
+                onMouseEnter={() => setActiveValue(option.value)}
+                onClick={() => selectOption(option.value)}
                 className={`flex min-h-10 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-sm font-medium transition-colors ${active ? "bg-stone-100 text-stone-950" : "text-stone-600"}`}
               >
                 <span>{option.label}</span>
