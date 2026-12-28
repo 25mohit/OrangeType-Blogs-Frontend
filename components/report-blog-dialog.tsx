@@ -36,6 +36,10 @@ export function ReportBlogDialog({ open, isSubmitting, onClose, onSubmit }: Repo
     if (!open) return;
     setReason("");
     setDetails("");
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const handleKeyDown = (event: KeyboardEvent) => {
