@@ -150,8 +150,10 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
         });
         toast.success("Shared successfully.");
         return;
-      } catch {
-        // If user cancels share, keep silent.
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
       }
     }
 
