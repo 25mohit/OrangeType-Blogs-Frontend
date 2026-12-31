@@ -98,3 +98,28 @@ for (const [first, delayed] of [["like", true], ["favorite", true], ["like", fal
     assert.equal(await favorite.locator("svg.fill-current").count(), 1);
   });
 }
+
+test("late initial reactions fill untouched fields without undoing a confirmed Like", async (t) => {
+  const { page, mount } = await setup(t);
+  const initial = { likesCount: 3, favoritesCount: 2, isLiked: false, isFavorited: true, canReact: true };
+  await page.evaluate(() => localStorage.setItem("orangetype_token", "test-only"));
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  await page.route("**/sample/reactions", async route => {
+    await pending;
+    await route.fulfill({ json: initial });
+  });
+  await page.route("**/sample/like", route => route.fulfill({ json: { ...initial, likesCount: 4, isLiked: true } }));
+  const loading = page.waitForRequest("**/sample/reactions");
+  await mount();
+  await loading;
+  const like = page.getByRole("button", { name: "Like this blog" });
+  const favorite = page.getByRole("button", { name: "Favorite this blog" });
+  await like.click();
+  await like.filter({ hasText: "Like (4)" }).waitFor();
+  release();
+  await favorite.filter({ hasText: "Favorite (2)" }).waitFor();
+  assert.equal(await like.textContent(), "Like (4)");
+  assert.equal(await like.locator("svg.fill-current").count(), 1);
+  assert.equal(await favorite.locator("svg.fill-current").count(), 1);
+});
