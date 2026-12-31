@@ -87,7 +87,12 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
 
     try {
       const state = await toggleBlogLike(slug, token);
-      setReactionState(state);
+      setReactionState(current => ({
+        ...current,
+        likesCount: state.likesCount,
+        isLiked: state.isLiked,
+        canReact: state.canReact ?? current.canReact
+      }));
       toast.success(state.isLiked ? "Blog liked." : "Like removed.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unable to update like.");
@@ -119,7 +124,12 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
 
     try {
       const state = await toggleBlogFavorite(slug, token);
-      setReactionState(state);
+      setReactionState(current => ({
+        ...current,
+        favoritesCount: state.favoritesCount,
+        isFavorited: state.isFavorited,
+        canReact: state.canReact ?? current.canReact
+      }));
       toast.success(state.isFavorited ? "Saved to favorites." : "Removed from favorites.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unable to update favorite.");
