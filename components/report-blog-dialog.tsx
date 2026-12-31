@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
@@ -18,15 +18,24 @@ const reportReasons = [
 type ReportBlogDialogProps = {
   open: boolean;
   isSubmitting: boolean;
+  returnFocusRef: RefObject<HTMLButtonElement | null>;
   onClose: () => void;
   onSubmit: (reason: string, details: string) => void | Promise<void>;
 };
 
-export function ReportBlogDialog({ open, isSubmitting, onClose, onSubmit }: ReportBlogDialogProps) {
+// All interactive controls in this dialog are buttons or the textarea.
+// CustomSelect options intentionally have tabIndex=-1 and keep focus on the combobox.
+function getTabStops(dialog: HTMLDivElement) {
+  return [...dialog.querySelectorAll<HTMLElement>("button:not(:disabled), textarea:not(:disabled)")]
+    .filter((element) => element.tabIndex >= 0);
+}
+
+export function ReportBlogDialog({ open, isSubmitting, returnFocusRef, onClose, onSubmit }: ReportBlogDialogProps) {
   const [mounted, setMounted] = useState(false);
   const [reason, setReason] = useState("");
   const [details, setDetails] = useState("");
   const dialogRef = useRef<HTMLDivElement>(null);
+  const lastFocusedControlRef = useRef<HTMLElement | null>(null);
   const titleId = useId();
   const descriptionId = useId();
 
@@ -38,19 +47,83 @@ export function ReportBlogDialog({ open, isSubmitting, onClose, onSubmit }: Repo
     setDetails("");
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
+  // Keep the opening/closing lifecycle separate from submit state and callback changes.
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!mounted || !open || !dialog) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    dialog.inert = false;
+
+    const handleFocusIn = (event: FocusEvent) => {
+      const target = event.target;
+      const tabStops = getTabStops(dialog);
+      if (target instanceof HTMLElement && tabStops.includes(target)) {
+        lastFocusedControlRef.current = target;
+      } else if (target instanceof Node && !dialog.contains(target)) {
+        const previous = lastFocusedControlRef.current;
+        (previous && tabStops.includes(previous) ? previous : tabStops[0] ?? dialog).focus();
+      }
+    };
+
+    document.addEventListener("focusin", handleFocusIn);
+    (getTabStops(dialog)[0] ?? dialog).focus();
+    return () => {
+      document.removeEventListener("focusin", handleFocusIn);
+      document.body.style.overflow = previousOverflow;
+      lastFocusedControlRef.current = null;
+      // AnimatePresence can keep the exiting dialog in the DOM briefly.
+      dialog.inert = true;
+    };
+  }, [mounted, open]);
+
+  useEffect(() => {
+    if (!mounted || !open) return;
+    const trigger = returnFocusRef.current;
+    return () => {
+      // Restore after the closing commit, so React's selection restoration cannot
+      // move focus back to an element that remains mounted during the exit animation.
+      if (trigger?.isConnected) trigger.focus();
+    };
+  }, [mounted, open, returnFocusRef]);
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!mounted || !open || !dialog) return;
+    const tabStops = getTabStops(dialog);
+    if (isSubmitting) {
+      // Every control is disabled while submitting, so the dialog itself is the fallback.
+      dialog.focus();
+    } else if (document.activeElement === dialog || !dialog.contains(document.activeElement)) {
+      // On failure, resume at the previously focused control without resetting form state.
+      const previous = lastFocusedControlRef.current;
+      (previous && tabStops.includes(previous) ? previous : tabStops[0] ?? dialog).focus();
+    }
+  }, [mounted, open, isSubmitting]);
+
+  useEffect(() => {
+    if (!open || !mounted) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !isSubmitting) onClose();
+      if (event.defaultPrevented) return;
+      if (event.key === "Escape" && !isSubmitting) {
+        onClose();
+      } else if (event.key === "Tab") {
+        const dialog = dialogRef.current;
+        if (!dialog) return;
+        const tabStops = getTabStops(dialog);
+        const first = tabStops[0];
+        const last = tabStops[tabStops.length - 1];
+        const active = document.activeElement;
+        if (!tabStops.length || !tabStops.some((element) => element === active) ||
+          (event.shiftKey ? active === first : active === last)) {
+          event.preventDefault();
+          (event.shiftKey ? last ?? dialog : first ?? dialog).focus();
+        }
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isSubmitting, onClose, open]);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isSubmitting, mounted, onClose, open]);
 
   if (!mounted) return null;
 
@@ -69,6 +142,7 @@ export function ReportBlogDialog({ open, isSubmitting, onClose, onSubmit }: Repo
           <motion.div
             ref={dialogRef}
             role="dialog"
+            tabIndex={-1}
             aria-modal="true"
             aria-labelledby={titleId}
             aria-describedby={descriptionId}

@@ -38,6 +38,7 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
   const [isReporting, setIsReporting] = useState(false);
   const likeLockRef = useRef(false);
   const favoriteLockRef = useRef(false);
+  const reportTriggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const token = window.localStorage.getItem("orangetype_token");
@@ -225,13 +226,14 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
         </div>
         <button
           type="button"
+          ref={reportTriggerRef}
           onClick={openReportDialog}
           className={`${baseButtonClass} shrink-0 text-stone-400 hover:text-rose-700`}
         >
           Report
         </button>
       </div>
-      <ReportBlogDialog open={isReportOpen} isSubmitting={isReporting} onClose={() => setIsReportOpen(false)} onSubmit={handleReport} />
+      <ReportBlogDialog open={isReportOpen} isSubmitting={isReporting} returnFocusRef={reportTriggerRef} onClose={() => setIsReportOpen(false)} onSubmit={handleReport} />
     </div>
   );
 }
