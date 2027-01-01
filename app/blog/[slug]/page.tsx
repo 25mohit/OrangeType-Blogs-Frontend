@@ -149,6 +149,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
           </div>
           <div className="mx-auto w-full max-w-5xl px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
             <BlogActions
+              key={post.slug}
               slug={post.slug}
               initialLikesCount={post.likesCount || 0}
               initialFavoritesCount={post.favoritesCount || 0}

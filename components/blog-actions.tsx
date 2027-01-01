@@ -24,13 +24,16 @@ function getBlogUrl(slug: string) {
 }
 
 export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: BlogActionsProps) {
-  const [reactionState, setReactionState] = useState<BlogReactionState>({
+  const [loaded, setLoaded] = useState<BlogReactionState>({
     likesCount: initialLikesCount,
     favoritesCount: initialFavoritesCount,
     isLiked: false,
     isFavorited: false,
     canReact: true
   });
+  // The initial request may finish after a toggle. Keep confirmed fields on top.
+  const [confirmed, setConfirmed] = useState<Partial<BlogReactionState>>({});
+  const reactionState = { ...loaded, ...confirmed, canReact: confirmed.canReact ?? loaded.canReact };
   const toast = useToast();
   const [isLiking, setIsLiking] = useState(false);
   const [isFavoriting, setIsFavoriting] = useState(false);
@@ -51,7 +54,7 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
     async function loadReactions() {
       try {
         const state = await getBlogReactions(slug, authToken);
-        setReactionState(state);
+        setLoaded(state);
       } catch {
         // Keep post payload counts as fallback.
       }
@@ -87,7 +90,12 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
 
     try {
       const state = await toggleBlogLike(slug, token);
-      setReactionState(state);
+      setConfirmed(current => ({
+        ...current,
+        likesCount: state.likesCount,
+        isLiked: state.isLiked,
+        canReact: state.canReact ?? current.canReact
+      }));
       toast.success(state.isLiked ? "Blog liked." : "Like removed.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unable to update like.");
@@ -119,7 +127,12 @@ export function BlogActions({ slug, initialLikesCount, initialFavoritesCount }: 
 
     try {
       const state = await toggleBlogFavorite(slug, token);
-      setReactionState(state);
+      setConfirmed(current => ({
+        ...current,
+        favoritesCount: state.favoritesCount,
+        isFavorited: state.isFavorited,
+        canReact: state.canReact ?? current.canReact
+      }));
       toast.success(state.isFavorited ? "Saved to favorites." : "Removed from favorites.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unable to update favorite.");
