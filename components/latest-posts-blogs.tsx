@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { PostCard } from "@/components/post-card";
@@ -34,35 +34,35 @@ export default function LatestPostsBlogs({
   const [pagination, setPagination] = useState(initialPagination);
   const [loading, setLoading] = useState(false);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const result = await getPaginatedPosts({
-        page: currentPage,
-        limit: pageSize,
-        category: selectedCategory || undefined
-      });
-      if (result) {
-        setPosts(result.posts);
-        setPagination(result.pagination);
-      }
-    } catch (error) {
-      console.error("Failed to load latest posts:", error);
-    } finally {
-      setLoading(false);
-    }
-  }, [currentPage, pageSize, selectedCategory]);
-
   useEffect(() => {
     if (firstLoadRef.current) {
       firstLoadRef.current = false;
       // Recover in the browser if an older deployment served an empty ISR
       // snapshot. A valid empty publication also only incurs this one check.
-      if (initialPosts.length === 0) void loadData();
-      return;
+      if (initialPosts.length > 0) return;
     }
-    loadData();
-  }, [currentPage, selectedCategory, initialPosts.length, loadData]);
+
+    let cancelled = false;
+    setLoading(true);
+    getPaginatedPosts({
+      page: currentPage,
+      limit: pageSize,
+      category: selectedCategory || undefined
+    })
+      .then((result) => {
+        if (cancelled || !result) return;
+        setPosts(result.posts);
+        setPagination(result.pagination);
+      })
+      .catch((error) => {
+        if (!cancelled) console.error("Failed to load latest posts:", error);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => { cancelled = true; };
+  }, [currentPage, initialPosts.length, pageSize, selectedCategory]);
 
   useEffect(() => {
     const nextCategory = fixedCategory || searchParams.get("category") || "";
