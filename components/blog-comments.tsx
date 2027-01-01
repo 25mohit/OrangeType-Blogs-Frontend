@@ -235,10 +235,14 @@ export function BlogComments({ slug }: BlogCommentsProps) {
   const [now, setNow] = useState(() => Date.now());
   const submitLockRef = useRef(false);
   const commentLikeLockRef = useRef(false);
+  const latestCommentsRequestRef = useRef(0);
 
   const loadComments = useCallback(async (nextPage: number) => {
+    const requestId = ++latestCommentsRequestRef.current;
     const token = window.localStorage.getItem("orangetype_token");
     const result = await getComments(slug, nextPage, 30, sortOrder, token);
+    // A response for an earlier blog, sort or page must not replace the current selection.
+    if (requestId !== latestCommentsRequestRef.current) return;
     setComments(result.comments);
     setPage(result.page);
     setTotalPages(result.totalPages);
