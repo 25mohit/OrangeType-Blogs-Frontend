@@ -170,12 +170,18 @@ test("ignores a response from the previous blog and renders a normal request", a
   assert.equal(document.querySelector('[aria-label="Page 1, current page"]')?.textContent ?? "1", "1");
 });
 
-test("refreshes the active sort after a comment is posted", async t => {
-  const { window, requests, respond, setSort, act, document, text } = await setup(t);
+test("refreshes the active sort and page after a comment is posted", async t => {
+  const { window, requests, respond, setSort, goToPage, act, document, text } = await setup(t);
   await respond(requests[0], 1, [comment("c1", "Existing comment")]);
 
   await setSort("oldest");
   await respond(requests[1], 1, [comment("c1", "Existing comment")], 3);
+
+  await goToPage(2);
+  assert.match(requests[2].url, /sort=oldest/);
+  assert.match(requests[2].url, /page=2/);
+  await respond(requests[2], 2, [comment("c3", "Page two comment")], 3);
+  await waitFor(() => text().includes("Page two comment"), "page two comments were not rendered");
 
   const textarea = document.querySelector("form textarea");
   await act(() => {
@@ -184,16 +190,18 @@ test("refreshes the active sort after a comment is posted", async t => {
   });
   await act(() => document.querySelector('button[type="submit"]').click());
 
-  assert.equal(requests.length, 3);
-  assert.equal(requests[2].init.method, "POST");
-  await act(() => requests[2].resolve(new window.Response(JSON.stringify(comment("c2", "Fresh comment")), {
+  assert.equal(requests.length, 4);
+  assert.equal(requests[3].init.method, "POST");
+  await act(() => requests[3].resolve(new window.Response(JSON.stringify(comment("c2", "Fresh comment")), {
     headers: { "Content-Type": "application/json" }
   })));
 
-  await waitFor(() => requests.length === 4, "no refresh request after posting a comment");
-  assert.match(requests[3].url, /sort=oldest/);
-  assert.match(requests[3].url, /page=3/);
+  await waitFor(() => requests.length === 5, "no refresh request after posting a comment");
+  assert.match(requests[4].url, /sort=oldest/);
+  assert.match(requests[4].url, /page=2/);
 
-  await respond(requests[3], 3, [comment("c2", "Fresh comment")], 3);
-  await waitFor(() => text().includes("Fresh comment"), "posted comment was not rendered");
+  await respond(requests[4], 2, [comment("c3", "Page two comment")], 3);
+  await waitFor(() => text().includes("Page two comment"), "page two comments were not rendered");
+  assert.equal(document.querySelector('[aria-label="Page 2, current page"]')?.textContent ?? "2", "2");
+  assert.equal(text().includes("Existing comment"), false);
 });
