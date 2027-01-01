@@ -46,6 +46,14 @@ First-time and experienced contributors are welcome. Start with the [open issues
 
 If you would like to collaborate on a task, describe the part you can contribute in the relevant issue. Agree on the scope with your collaborator, credit actual shared work using GitHub's [co-author guidance](https://docs.github.com/en/pull-requests/how-tos/commit-changes/creating-a-commit-with-multiple-authors), and keep reviews constructive. Use local or authorized demo data and do not access production accounts or credentials.
 
+## Contributors
+
+Thank you to everyone who has contributed to this project!
+
+[![GitHub contributors](https://contrib.rocks/image?repo=25mohit/OrangeType-Blogs-Frontend)](https://github.com/25mohit/OrangeType-Blogs-Frontend/graphs/contributors)
+
+Want to contribute? See [open issues](https://github.com/25mohit/OrangeType-Blogs-Frontend/issues) and [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 Original eligible frontend software and documentation are licensed under [MIT](LICENSE). See [LICENSE-SCOPE.md](LICENSE-SCOPE.md) for exclusions, including branding, hosted article content, third-party assets and private backend code.
