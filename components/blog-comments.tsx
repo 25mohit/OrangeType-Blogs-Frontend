@@ -284,7 +284,9 @@ export function BlogComments({ slug }: BlogCommentsProps) {
     try {
       await createComment(slug, token, { content: commentText.trim() });
       setCommentText("");
-      await loadComments(1);
+      // Refresh the view the reader is on: newest puts the new comment on page 1,
+      // oldest puts it on the last page.
+      await loadComments(sortOrder === "newest" ? 1 : totalPages);
       toast.success("Comment posted.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unable to add comment.");

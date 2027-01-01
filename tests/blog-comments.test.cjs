@@ -74,10 +74,10 @@ async function setup(t) {
   window.process = { env: {} }; // Next client modules read process.env at import time.
 
   const requests = [];
-  window.fetch = (url) => {
+  window.fetch = (url, init) => {
     let resolve;
     const promise = new Promise(done => { resolve = done; });
-    requests.push({ url, resolve, promise });
+    requests.push({ url, init, resolve, promise });
     return promise;
   };
 
@@ -168,4 +168,32 @@ test("ignores a response from the previous blog and renders a normal request", a
   await waitFor(() => text().includes("Latest sample comment"), "latest blog comments were not rendered");
   assert.equal(text().includes("Stale other blog comment"), false);
   assert.equal(document.querySelector('[aria-label="Page 1, current page"]')?.textContent ?? "1", "1");
+});
+
+test("refreshes the active sort after a comment is posted", async t => {
+  const { window, requests, respond, setSort, act, document, text } = await setup(t);
+  await respond(requests[0], 1, [comment("c1", "Existing comment")]);
+
+  await setSort("oldest");
+  await respond(requests[1], 1, [comment("c1", "Existing comment")], 3);
+
+  const textarea = document.querySelector("form textarea");
+  await act(() => {
+    Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value").set.call(textarea, "Fresh comment");
+    textarea.dispatchEvent(new window.Event("input", { bubbles: true }));
+  });
+  await act(() => document.querySelector('button[type="submit"]').click());
+
+  assert.equal(requests.length, 3);
+  assert.equal(requests[2].init.method, "POST");
+  await act(() => requests[2].resolve(new window.Response(JSON.stringify(comment("c2", "Fresh comment")), {
+    headers: { "Content-Type": "application/json" }
+  })));
+
+  await waitFor(() => requests.length === 4, "no refresh request after posting a comment");
+  assert.match(requests[3].url, /sort=oldest/);
+  assert.match(requests[3].url, /page=3/);
+
+  await respond(requests[3], 3, [comment("c2", "Fresh comment")], 3);
+  await waitFor(() => text().includes("Fresh comment"), "posted comment was not rendered");
 });
