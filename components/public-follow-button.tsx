@@ -18,6 +18,7 @@ export function PublicFollowButton({ publicId, initialFollowers }: PublicFollowB
   const [isLoading, setIsLoading] = useState(false);
   const toast = useToast();
   const actionLockRef = useRef(false);
+  const confirmedToggleVersion = useRef(0);
 
   useEffect(() => {
     const token = window.localStorage.getItem("orangetype_token");
@@ -26,13 +27,16 @@ export function PublicFollowButton({ publicId, initialFollowers }: PublicFollowB
       return;
     }
     const authToken = token;
+    const versionAtRequest = confirmedToggleVersion.current;
 
     async function loadStatus() {
       try {
         const status = await getFollowStatus(publicId, authToken);
-        setIsFollowing(status.isFollowing);
         setCanFollow(status.canFollow);
-        setFollowersCount(status.followersCount);
+        if (confirmedToggleVersion.current === versionAtRequest) {
+          setIsFollowing(status.isFollowing);
+          setFollowersCount(status.followersCount);
+        }
       } catch {
         // Keep initial values.
       }
@@ -58,6 +62,7 @@ export function PublicFollowButton({ publicId, initialFollowers }: PublicFollowB
 
     try {
       const result = await toggleFollow(publicId, token);
+      confirmedToggleVersion.current += 1;
       setIsFollowing(result.isFollowing);
       setFollowersCount(result.followersCount);
       toast.success(result.isFollowing ? "You are now following this writer." : "Writer unfollowed.");
