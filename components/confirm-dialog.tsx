@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
+import { lockBodyScroll } from "@/lib/body-scroll-lock";
 import { AlertTriangle, X } from "lucide-react";
 
 type ConfirmDialogProps = {
@@ -48,8 +49,7 @@ export function ConfirmDialog({
     if (!open) return;
 
     previousFocusRef.current = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockBodyScroll();
     window.requestAnimationFrame(() => cancelRef.current?.focus());
 
     function handleKeyDown(event: KeyboardEvent) {
@@ -79,7 +79,7 @@ export function ConfirmDialog({
 
     document.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
+      unlock();
       document.removeEventListener("keydown", handleKeyDown);
       previousFocusRef.current?.focus();
     };

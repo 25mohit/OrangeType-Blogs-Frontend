@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Bell, Menu, Search, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Logo } from "./branding/logo";
+import { lockBodyScroll } from "@/lib/body-scroll-lock";
 import { Avatar } from "@/components/avatar";
 import { BlogSearch } from "./blog-search";
 import { NotificationContent } from "./notification-content";
@@ -106,8 +107,21 @@ export function SiteHeader() {
   }, [isLoggedIn]);
 
   useEffect(() => {
+    if (!isMobileOpen) return;
+
+    // The md:hidden drawer no longer has a visible close button at this width.
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setIsMobileOpen(false);
+    };
+    closeOnDesktop();
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, [isMobileOpen]);
+
+  useEffect(() => {
     const hasOverlay = isMobileOpen || isSearchOpen;
-    document.body.style.overflow = hasOverlay ? "hidden" : "";
+    const unlock = hasOverlay ? lockBodyScroll() : undefined;
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       setIsMobileOpen(false);
@@ -117,7 +131,7 @@ export function SiteHeader() {
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => {
-      document.body.style.overflow = "";
+      unlock?.();
       window.removeEventListener("keydown", closeOnEscape);
     };
   }, [isMobileOpen, isSearchOpen]);
@@ -298,7 +312,7 @@ export function SiteHeader() {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute right-0 top-0 flex h-full w-[min(22rem,88vw)] flex-col bg-[#fcfbf9] p-5 shadow-2xl"
+            className="absolute right-0 top-0 flex h-full w-[min(22rem,88vw)] flex-col overflow-y-auto bg-[#fcfbf9] p-5 shadow-2xl"
           >
             <div className="flex items-center justify-end pb-5"><button type="button" onClick={() => setIsMobileOpen(false)} className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-stone-100" aria-label="Close menu"><X className="h-5 w-5" /></button></div>
             <nav className="flex-1 py-6" aria-label="Mobile navigation links">

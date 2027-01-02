@@ -4,6 +4,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } f
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
+import { lockBodyScroll } from "@/lib/body-scroll-lock";
 import { CustomSelect } from "@/components/custom-select";
 import { CustomTextarea } from "@/components/custom-textarea";
 
@@ -51,8 +52,7 @@ export function ReportBlogDialog({ open, isSubmitting, returnFocusRef, onClose, 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
     if (!mounted || !open || !dialog) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const unlock = lockBodyScroll();
     dialog.inert = false;
 
     const handleFocusIn = (event: FocusEvent) => {
@@ -70,7 +70,7 @@ export function ReportBlogDialog({ open, isSubmitting, returnFocusRef, onClose, 
     (getTabStops(dialog)[0] ?? dialog).focus();
     return () => {
       document.removeEventListener("focusin", handleFocusIn);
-      document.body.style.overflow = previousOverflow;
+      unlock();
       lastFocusedControlRef.current = null;
       // AnimatePresence can keep the exiting dialog in the DOM briefly.
       dialog.inert = true;
